@@ -721,6 +721,10 @@ const TRANSIENT_CODES: Record<string, AppErrorMessageKey> = {
 
 export function getLocalizedApiError(code: unknown, status: unknown): string | null {
   if (typeof code !== 'string') return null;
+  // The catalog route refuses generation when no configured image model is currently usable.
+  if (code === 'generation_models_unavailable' && [500, 502, 503].includes(Number(status))) {
+    return getAppErrorMessage('aiProviderNotConfigured');
+  }
   if (Number(status) === 422 && code === 'password_reset_link_invalid') {
     return getAppErrorMessage('passwordResetLinkInvalid');
   }
