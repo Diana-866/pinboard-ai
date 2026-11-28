@@ -1632,7 +1632,8 @@ export const PinGenerator: React.FC<PinGeneratorProps> = ({
                     setIsAddingToReview(true);
                     setReviewBatchProgress({ completed: 0, total: generatedPins.length, failed: 0 });
                     setReviewQueueSuccess(false);
-                    const result = await runBatchWithPartialFailures(
+                    try {
+                      const result = await runBatchWithPartialFailures(
                       generatedPins,
                       async (pin) => {
                         const pending = readPendingPinDescription(board.id, pin.id);
