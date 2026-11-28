@@ -9,7 +9,6 @@ import {
   ExternalLink,
   ChevronRight,
   ChevronLeft,
-  ChevronLeft,
   ArrowRight,
   Plus,
   Minus,
@@ -48,6 +47,7 @@ import {
   SupportedAspectRatio,
 } from '../../types/pinGeneration';
 import { PinCanvas, PinCanvasData, ASPECT_RATIO_SPECS } from './PinCanvas';
+import type { SupportedAspectRatio } from '../../types/pinGeneration';
 import { useAuth } from '../../context/AuthContext';
 import { readAuthToken } from '../../lib/authStorage';
 import { runBatchWithPartialFailures } from '../../utils/batchPinReview';
@@ -908,7 +908,14 @@ export const PinGenerator: React.FC<PinGeneratorProps> = ({
 
   // Canvas data binding
   const activeRatio = currentPin?.aspectRatio || selectedSingleRatio;
-  const canvasData: PinCanvasData = {
+  const SUPPORTED_ASPECT_RATIOS = Object.entries(ASPECT_RATIO_SPECS).map(([id, spec]) => ({
+  id: id as SupportedAspectRatio,
+  label: spec.label,
+  name: spec.nameKey,
+  res: spec.desc,
+}));
+
+const canvasData: PinCanvasData = {
     imageUrl: currentPin?.imageUrl || '/src/assets/images/pin_home_decor_1790670043705.jpg',
     headline: currentPin?.headlineOverlay || currentPin?.selectedTitle || topic,
     subheadline: currentPin?.subheadlineOverlay || 'Essential tips and aesthetic breakdown',
