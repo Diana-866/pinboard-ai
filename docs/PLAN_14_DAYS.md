@@ -258,3 +258,9 @@ worker: удаление    →  Supabase
 
 - `d1fd3222` (`d1fd322`) — docs(plan): record CI follow-up commits
 - `cdcd3600` (`cdcd360`) — test(auth): accept required terms in email verification flow
+
+### Additional CI follow-up commits (round 3)
+
+- `b5c3d765` (`b5c3d76`) — docs(plan): record consent test follow-up
+- `ea603698` (`ea60369`) — fix(test-db): use supported maintenance database option
+- `2067208d` (`2067208`) — test(test-db): guard supported disposable database options
