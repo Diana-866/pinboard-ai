@@ -130,13 +130,13 @@ export const PinGenerator: React.FC<PinGeneratorProps> = ({
         setSelectedImageModel((current) => rows.some((model: any) => model.id === current)
           ? current
           : rows[0]?.id || '');
-        if (!rows.length) setModelCatalogError('Провайдер не вернул доступные модели изображений.');
+        if (!rows.length) setModelCatalogError(t.generator.modelCatalogUnavailable);
       })
       .catch((error) => {
         if (!active) return;
         setImageModels([]);
         setSelectedImageModel('');
-        setModelCatalogError(error instanceof Error ? error.message : 'Не удалось загрузить модели изображений.');
+        setModelCatalogError(error instanceof Error ? error.message : t.generator.modelCatalogLoadFailed);
       });
     return () => { active = false; };
   }, [userId]);
@@ -1149,7 +1149,7 @@ const canvasData: PinCanvasData = {
                   <button key={item.id} type="button" onClick={() => setSelectedSingleRatio(item.id)}
                     className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${selectedSingleRatio === item.id ? 'border-accent bg-surface font-bold text-primary-theme ring-1 ring-accent' : 'border-subtle bg-surface/50 text-secondary-theme'}`}>
                     <span className="block text-sm font-mono font-bold">{item.label} · {item.name}</span>
-                    <span className="block text-[11px] text-muted-theme mt-1">{item.res} · выбранный вертикальный формат</span>
+                    <span className="block text-[11px] text-muted-theme mt-1">{item.res} · {t.generator.selectedFormatLabel}</span>
                   </button>
                 ))}
                 </div>
@@ -1331,13 +1331,13 @@ const canvasData: PinCanvasData = {
 
             {/* Backend-confirmed model catalogue and per-image credit cost */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-secondary-theme uppercase tracking-wider">Модель изображения</label>
+              <label className="block text-xs font-semibold text-secondary-theme uppercase tracking-wider">{t.generator.imageModelLabel}</label>
               <select value={selectedImageModel} onChange={(e) => setSelectedImageModel(e.target.value)}
                 disabled={!imageModels.length || isGenerating}
                 className="w-full px-3 py-2 text-xs md:text-sm bg-app-input border border-subtle rounded-xl text-primary-theme disabled:opacity-60">
-                {imageModels.map((model) => <option key={model.id} value={model.id}>{model.id} · {model.creditsPerImage} кредитов / изображение</option>)}
+                {imageModels.map((model) => <option key={model.id} value={model.id}>{model.id} · {t.generator.imageModelCreditsTemplate.replace('{perImage}', String(model.creditsPerImage)).replace('{total}', String(model.creditsPerImage * pinCount)).replace('{count}', String(pinCount))}</option>)}
               </select>
-              {selectedImageModelDetails && <p className="text-[11px] text-muted-theme">{selectedImageModelDetails.creditsPerImage} кредитов за изображение · {selectedImageModelDetails.creditsPerImage * pinCount} за {pinCount} шт.</p>}
+              {selectedImageModelDetails && <p className="text-[11px] text-muted-theme">{t.generator.imageModelCreditsTemplate.replace('{perImage}', String(selectedImageModelDetails.creditsPerImage)).replace('{total}', String(selectedImageModelDetails.creditsPerImage * pinCount)).replace('{count}', String(pinCount))}</p>}
               {modelCatalogError && <p role="alert" className="text-[11px] text-red-600">{modelCatalogError}</p>}
             </div>
 
@@ -1401,13 +1401,13 @@ const canvasData: PinCanvasData = {
                 <h3 className="text-base font-bold text-primary-theme font-heading">
                   {t.generator.resultsTitle}
                 </h3>
-                <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-subtle text-secondary-theme">{activePinIndex + 1} из {generatedPins.length}</span>
+                <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-subtle text-secondary-theme">{t.generator.pinCounterTemplate.replace('{current}', String(activePinIndex + 1)).replace('{total}', String(generatedPins.length))}</span>
               </div>
 
               <div className="flex items-center justify-between gap-3">
-                <button type="button" onClick={() => setActivePinIndex((index) => Math.max(0, index - 1))} disabled={activePinIndex === 0 || isSchedulingPin} aria-label="Предыдущий пин" className="p-2.5 rounded-xl border border-subtle bg-surface hover:bg-subtle disabled:opacity-30"><ChevronLeft className="w-5 h-5" /></button>
-                <span className="text-xs text-secondary-theme">← / → на клавиатуре</span>
-                <button type="button" onClick={() => setActivePinIndex((index) => Math.min(generatedPins.length - 1, index + 1))} disabled={activePinIndex >= generatedPins.length - 1 || isSchedulingPin} aria-label="Следующий пин" className="p-2.5 rounded-xl border border-subtle bg-surface hover:bg-subtle disabled:opacity-30"><ChevronRight className="w-5 h-5" /></button>
+                <button type="button" onClick={() => setActivePinIndex((index) => Math.max(0, index - 1))} disabled={activePinIndex === 0 || isSchedulingPin} aria-label={t.generator.previousPin} className="p-2.5 rounded-xl border border-subtle bg-surface hover:bg-subtle disabled:opacity-30"><ChevronLeft className="w-5 h-5" /></button>
+                <span className="text-xs text-secondary-theme">{t.generator.keyboardNavigationHint}</span>
+                <button type="button" onClick={() => setActivePinIndex((index) => Math.min(generatedPins.length - 1, index + 1))} disabled={activePinIndex >= generatedPins.length - 1 || isSchedulingPin} aria-label={t.generator.nextPin} className="p-2.5 rounded-xl border border-subtle bg-surface hover:bg-subtle disabled:opacity-30"><ChevronRight className="w-5 h-5" /></button>
               </div>
 
               {/* Ratio switcher for active pin */}
@@ -1446,7 +1446,7 @@ const canvasData: PinCanvasData = {
               {/* Editable pin title */}
               {currentPin && (
                 <div>
-                  <label htmlFor="pin-title" className="block text-xs font-semibold text-secondary-theme uppercase tracking-wider mb-1.5">Название пина</label>
+                  <label htmlFor="pin-title" className="block text-xs font-semibold text-secondary-theme uppercase tracking-wider mb-1.5">{t.generator.pinTitleLabel}</label>
                   <input id="pin-title" type="text" value={currentPin.selectedTitle} maxLength={100} disabled={isSchedulingPin}
                     onChange={(event) => {
                       const value = event.target.value;
@@ -1643,7 +1643,7 @@ const canvasData: PinCanvasData = {
                         const description = pending?.description ?? pin.description;
                         if (pending) {
                           const saved = await savePinDescription(board.id, pin.id, pending.description, ++descriptionSaveRevisionRef.current);
-                          if (!saved) throw new Error('Не удалось сохранить описание');
+                          if (!saved) throw new Error(t.generator.errorSaveReviewDescription);
                         }
                         const pendingSave = pendingPinSavesRef.current.get(pin.id);
                         if (pendingSave) await pendingSave;
@@ -1675,10 +1675,11 @@ const canvasData: PinCanvasData = {
                     setReviewQueueSuccess(result.failures.length === 0);
                     if (result.failures.length) {
                       const details = result.failures.slice(0, 5).map(({ item, error }) =>
-                        `${item.selectedTitle || item.id}: ${error instanceof Error ? error.message : 'ошибка добавления'}`);
-                      window.alert(`Добавлено ${result.succeeded} из ${generatedPins.length}. Ошибок: ${result.failures.length}.\n${details.join('\n')}`);
+                        `${item.selectedTitle || item.id}: ${error instanceof Error ? error.message : t.generator.addToReviewBatchUnknownError}`);
+                      const summary = t.generator.addToReviewBatchPartialTemplate.replace('{succeeded}', String(result.succeeded)).replace('{total}', String(generatedPins.length)).replace('{failed}', String(result.failures.length));
+                      window.alert(`${summary}\n${details.join('\n')}`);
                     } else {
-                      window.alert(`Все ${result.succeeded} пинов добавлены в очередь проверки.`);
+                      window.alert(t.generator.addToReviewBatchSuccessTemplate.replace('{succeeded}', String(result.succeeded)));
                     }
                     } finally {
                       setIsAddingToReview(false);
@@ -1688,8 +1689,8 @@ const canvasData: PinCanvasData = {
                   className="w-full py-2.5 px-4 rounded-xl text-xs md:text-sm font-semibold border border-accent text-accent hover:bg-accent/10 disabled:opacity-50"
                 >
                   {isAddingToReview && reviewBatchProgress
-                    ? `Добавление в проверку: ${reviewBatchProgress.completed} из ${reviewBatchProgress.total}`
-                    : 'Отправить все пины на проверку'}
+                    ? t.generator.addToReviewBatchProgressTemplate.replace('{completed}', String(reviewBatchProgress.completed)).replace('{total}', String(reviewBatchProgress.total))
+                    : t.generator.addToReviewBatchBtn}
                 </button>
               )}
 
