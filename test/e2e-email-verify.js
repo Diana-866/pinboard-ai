@@ -171,7 +171,7 @@ function tokenFromMail(mail) {
 
 (async () => {
   console.log("\n1) Регистрация");
-  const reg = await auth.register("user@example.com", "superpass123", "Анна", "Иванова");
+  const reg = await auth.register("user@example.com", "superpass123", "Анна", "Иванова", "ru", true);
   ok("ответ без JWT", !reg.token && reg.needVerification === true, `token=${reg.token}`);
   ok("письмо отправлено", sentMails.length === 1, `получатель: ${sentMails[0]?.to}`);
   ok("это письмо подтверждения", /подтвердите email/i.test(sentMails[0].subject), sentMails[0].subject);
@@ -240,7 +240,7 @@ function tokenFromMail(mail) {
   ok("токен сброса пароля не подходит для подтверждения email", e6 && e6.httpStatus === 422);
 
   console.log("\n10) Повторная отправка из кабинета (Authorization) + гашение старых ссылок");
-  const reg3 = await auth.register("third@example.com", "superpass789");
+  const reg3 = await auth.register("third@example.com", "superpass789", undefined, undefined, "en", true);
   const u3 = db.users.find((u) => u.email === "third@example.com");
   ok("третий аккаунт не подтверждён", reg3.ok === true && u3.email_verified === false);
   const firstTok3 = tokenFromMail(sentMails[sentMails.length - 1]);
@@ -267,7 +267,7 @@ function tokenFromMail(mail) {
   ok("для подтверждённого — alreadyVerified", r3.alreadyVerified === true, r3.message);
 
   console.log("\n11) Второй пользователь + анонимный resend не раскрывает email");
-  const reg2 = await auth.register("second@example.com", "superpass456");
+  const reg2 = await auth.register("second@example.com", "superpass456", undefined, undefined, "en", true);
   ok("второй аккаунт создан", reg2.ok === true);
   const anonKnown = await emailVerify.resendVerification("second@example.com");
   const anonUnknown = await emailVerify.resendVerification("nobody@example.com");
