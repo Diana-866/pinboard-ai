@@ -284,3 +284,8 @@ worker: удаление    →  Supabase
 - `e5dc3940` (`e5dc394`) — test(api): allocate isolated ephemeral backend ports
 - `07487904` (`0748790`) — fix(logging): allowlist safe address-in-use error code
 - `22c4378a` (`22c4378`) — test(logging): capture safe address-in-use diagnostic
+
+### Additional CI follow-up commits (round 2)
+
+- `568dff70` (`568dff7`) — docs(plan): record CI follow-up commits
+- `30f5e2df` (`30f5e2d`) — test(auth): accept required terms in email verification flow
