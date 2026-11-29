@@ -295,3 +295,5 @@ worker: удаление    →  Supabase
 - `99b543e4` (`99b543e`) — docs(plan): record consent test follow-up
 - `94b43d69` (`94b43d6`) — fix(test-db): use supported maintenance database option
 - `92395a13` (`92395a1`) — test(test-db): guard supported disposable database options
+
+- `a18c58c1` — добавлен HTTP-статус ответа AI-провайдера в журнал диагностики отказов.
