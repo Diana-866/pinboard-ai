@@ -230,3 +230,17 @@ worker: удаление    →  Supabase
 - Файлы развёртывания созданы (`deploy/`), но **ни один образ не собирался**: Docker на машине разработки отсутствует. Статус `[~]` — сделано, не проверено.
 - Бэкенд запускается как `node index.js`, воркеры — отдельными процессами (`npm run worker`, `npm run worker:account-deletion`).
 - Публикации в Pinterest Trial идут в песочницу. Реальный пин на реальной доске в Trial не появляется — это не обещание и не проверка.
+
+## 2026-11-29 — CI and generator PR work receipts
+
+### PR #105 — CI verification
+
+- `faf39d45` (`faf39d4`) — test(docs): scope chronology guard to branch changes
+- `21bf8fc7` (`21bf8fc`) — ci(postgres): align fixture comment with role setup
+- `a87134db` (`a87134d`) — docs(db-test): clarify disposable role provisioning
+- `b2e177f4` (`b2e177f`) — test(logging): assert address-in-use code is safely logged
+- `c5740035` (`c574003`) — fix(logging): include safe address-in-use error code
+- `89f4fe5d` (`89f4fe5`) — test(inventory): record model fallback regression tests
+- `5a8ac01c` (`5a8ac01`) — ci(postgres): provision Supabase roles in disposable service
+- `b265d93b` (`b265d93`) — ci: fetch full history for backend integrity tests
+- `f57de04f` (`f57de04`) — ci: fetch full history for backend integrity tests
