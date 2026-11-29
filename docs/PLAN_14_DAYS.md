@@ -230,3 +230,39 @@ worker: удаление    →  Supabase
 - Файлы развёртывания созданы (`deploy/`), но **ни один образ не собирался**: Docker на машине разработки отсутствует. Статус `[~]` — сделано, не проверено.
 - Бэкенд запускается как `node index.js`, воркеры — отдельными процессами (`npm run worker`, `npm run worker:account-deletion`).
 - Публикации в Pinterest Trial идут в песочницу. Реальный пин на реальной доске в Trial не появляется — это не обещание и не проверка.
+
+## 2026-11-29 — CI and generator PR work receipts
+
+### PR #105 — CI verification
+
+- `faf39d45` (`faf39d4`) — test(docs): scope chronology guard to branch changes
+- `21bf8fc7` (`21bf8fc`) — ci(postgres): align fixture comment with role setup
+- `a87134db` (`a87134d`) — docs(db-test): clarify disposable role provisioning
+- `b2e177f4` (`b2e177f`) — test(logging): assert address-in-use code is safely logged
+- `c5740035` (`c574003`) — fix(logging): include safe address-in-use error code
+- `89f4fe5d` (`89f4fe5`) — test(inventory): record model fallback regression tests
+- `5a8ac01c` (`5a8ac01`) — ci(postgres): provision Supabase roles in disposable service
+- `b265d93b` (`b265d93`) — ci: fetch full history for backend integrity tests
+- `f57de04f` (`f57de04`) — ci: fetch full history for backend integrity tests
+
+### Additional CI follow-up commits
+
+- `f88f503d` (`f88f503`) — docs(plan): record current PR work receipts
+- `2ec1e543` (`2ec1e54`) — fix(db-test): replay complete migration chain through 167
+- `a2c08c49` (`a2c08c4`) — test(db): expect migrations 010 through 167
+- `267b3ee1` (`267b3ee`) — ci(postgres): apply migrations 162 through 167
+- `5299b67c` (`5299b67`) — test(api): allocate isolated ephemeral backend ports
+- `0a9c7ec1` (`0a9c7ec`) — test(logging): capture safe address-in-use diagnostic
+
+### Additional CI follow-up commits (round 2)
+
+- `d1fd3222` (`d1fd322`) — docs(plan): record CI follow-up commits
+- `cdcd3600` (`cdcd360`) — test(auth): accept required terms in email verification flow
+
+### Additional CI follow-up commits (round 3)
+
+- `b5c3d765` (`b5c3d76`) — docs(plan): record consent test follow-up
+- `ea603698` (`ea60369`) — fix(test-db): use supported maintenance database option
+- `2067208d` (`2067208`) — test(test-db): guard supported disposable database options
+
+- `a18c58c1` — добавлен HTTP-статус ответа AI-провайдера в журнал диагностики отказов.
