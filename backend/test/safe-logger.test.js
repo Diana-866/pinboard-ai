@@ -11,14 +11,21 @@ test("logs only the allowlisted event, status, and normalized error code", () =>
   } finally {
     console.error = original;
   }
-  assert.equal(output.length, 1);
+  logError("server.listen_failed", { code: "EADDRINUSE", message: "port=secret-value" }, 500);
+  assert.equal(output.length, 2);
   assert.deepEqual(JSON.parse(output[0]), {
     level: "error",
     event: "billing.webhook_failed",
     status: 503,
     error_code: "ECONNRESET",
   });
-  assert.equal(output[0].includes("secret-value"), false);
+  assert.deepEqual(JSON.parse(output[1]), {
+    level: "error",
+    event: "server.listen_failed",
+    status: 500,
+    error_code: "EADDRINUSE",
+  });
+  assert.equal(output.join("\n").includes("secret-value"), false);
 });
 
 test("does not serialize nested causes, provider payloads, or stack traces", () => {
