@@ -42,12 +42,8 @@ import {
   resolvePinTitleSelection,
   restorePinTitleSelectionIfCurrent,
 } from '../../utils/pinTitleSelection';
-import {
-  GeneratedPinVariation,
-  SupportedAspectRatio,
-} from '../../types/pinGeneration';
+import type { GeneratedPinVariation, SupportedAspectRatio } from '../../types/pinGeneration';
 import { PinCanvas, PinCanvasData, ASPECT_RATIO_SPECS } from './PinCanvas';
-import type { SupportedAspectRatio } from '../../types/pinGeneration';
 import { useAuth } from '../../context/AuthContext';
 import { readAuthToken } from '../../lib/authStorage';
 import { runBatchWithPartialFailures } from '../../utils/batchPinReview';
