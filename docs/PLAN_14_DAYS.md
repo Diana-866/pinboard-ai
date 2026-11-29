@@ -253,3 +253,8 @@ worker: удаление    →  Supabase
 - `267b3ee1` (`267b3ee`) — ci(postgres): apply migrations 162 through 167
 - `5299b67c` (`5299b67`) — test(api): allocate isolated ephemeral backend ports
 - `0a9c7ec1` (`0a9c7ec`) — test(logging): capture safe address-in-use diagnostic
+
+### Additional CI follow-up commits (round 2)
+
+- `d1fd3222` (`d1fd322`) — docs(plan): record CI follow-up commits
+- `cdcd3600` (`cdcd360`) — test(auth): accept required terms in email verification flow
