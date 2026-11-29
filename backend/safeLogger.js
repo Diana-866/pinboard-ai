@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const { AsyncLocalStorage } = require("node:async_hooks");
 const correlationStorage = new AsyncLocalStorage();
 const SAFE_ERROR_CODES = new Set([
-  "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED", "EPIPE",
+  "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED", "EADDRINUSE", "EPIPE",
   "ABORT_ERR", "ERR_NETWORK", "ERR_CANCELED", "ERR_BAD_REQUEST", "ERR_BAD_RESPONSE",
   "ERR_INVALID_URL", "23505", "23503", "23514", "22P02", "PGRST116",
 ]);
