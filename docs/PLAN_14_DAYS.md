@@ -274,3 +274,13 @@ worker: удаление    →  Supabase
 - `f50d5697` (`f50d569`) — feat(pin-generator): simplify pin editor and add keyboard navigation
 - `aec546b8` (`aec546b`) — feat(pin-generator): load available image models and default to 9:16
 - `31297d92` (`31297d9`) — feat(generation): expose available image models and credit cost
+
+### Additional CI follow-up commits
+
+- `23662bb5` (`23662bb`) — docs(plan): record current PR work receipts
+- `dbf3663f` (`dbf3663`) — fix(db-test): replay complete migration chain through 167
+- `813c8013` (`813c801`) — test(db): expect migrations 010 through 167
+- `fb047a91` (`fb047a9`) — ci(postgres): apply migrations 162 through 167
+- `e5dc3940` (`e5dc394`) — test(api): allocate isolated ephemeral backend ports
+- `07487904` (`0748790`) — fix(logging): allowlist safe address-in-use error code
+- `22c4378a` (`22c4378`) — test(logging): capture safe address-in-use diagnostic
