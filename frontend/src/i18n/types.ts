@@ -281,6 +281,20 @@ export interface TranslationSchema {
     errorAddToReview: string;
     schedulingSaving: string;
     reviewQueueReason: string;
+    imageModelLabel: string;
+    imageModelCreditsTemplate: string;
+    selectedFormatLabel: string;
+    modelCatalogUnavailable: string;
+    modelCatalogLoadFailed: string;
+    pinTitleLabel: string;
+    previousPin: string;
+    nextPin: string;
+    keyboardNavigationHint: string;
+    addToReviewBatchSuccessTemplate: string;
+    addToReviewBatchPartialTemplate: string;
+    addToReviewBatchProgressTemplate: string;
+    addToReviewBatchBtn: string;
+    addToReviewBatchUnknownError: string;
     untitledPin: string;
 
   };

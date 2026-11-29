@@ -230,3 +230,70 @@ worker: удаление    →  Supabase
 - Файлы развёртывания созданы (`deploy/`), но **ни один образ не собирался**: Docker на машине разработки отсутствует. Статус `[~]` — сделано, не проверено.
 - Бэкенд запускается как `node index.js`, воркеры — отдельными процессами (`npm run worker`, `npm run worker:account-deletion`).
 - Публикации в Pinterest Trial идут в песочницу. Реальный пин на реальной доске в Trial не появляется — это не обещание и не проверка.
+
+## 2026-11-29 — CI and generator PR work receipts
+
+### PR #104 — Pin generator
+
+- `89cc3e5a` (`89cc3e5`) — test(docs): scope chronology guard to branch changes
+- `a7227f4c` (`a7227f4`) — ci(postgres): align fixture comment with role setup
+- `4d4d407e` (`4d4d407`) — docs(db-test): clarify disposable role provisioning
+- `8eee113d` (`8eee113`) — fix(generator): localize model and batch review feedback
+- `b25dbe87` (`b25dbe8`) — i18n(generator): add zh model and batch messages
+- `112bb1da` (`112bb1d`) — i18n(generator): add pt model and batch messages
+- `d168d5c2` (`d168d5c`) — i18n(generator): add fr model and batch messages
+- `69b90e92` (`69b90e9`) — i18n(generator): add es model and batch messages
+- `69e1dfeb` (`69e1dfe`) — i18n(generator): add de model and batch messages
+- `da4a932c` (`da4a932`) — i18n(generator): add ru model and batch messages
+- `b6212039` (`b621203`) — i18n(generator): add en model and batch messages
+- `18c756ab` (`18c756a`) — i18n(generator): type batch and model catalog messages
+- `3999b897` (`3999b89`) — ci(postgres): provision Supabase roles in disposable service
+- `a1368b31` (`a1368b3`) — ci: fetch full history for backend commit integrity test
+- `507d2c17` (`507d2c1`) — ci: fetch full history for backend commit integrity test
+- `5d90e95a` (`5d90e95`) — fix(generator): remove duplicate aspect ratio type import
+- `2ec12e1e` (`2ec12e1`) — fix(generator): define ratio options and remove duplicate icon
+- `e10c757a` (`e10c757`) — test: refresh recorded backend test declaration total
+- `edc24616` (`edc2461`) — fix(i18n): localize unavailable image model catalog
+- `0ad44e9d` (`0ad44e9`) — fix(generator): close batch review try/finally
+- `645793ca` (`645793c`) — fix(pin-generator): hide unsupported canvas aspect ratios
+- `3c533566` (`3c53356`) — test(generation): ensure catalog excludes unaccepted provider models
+- `ceb26b4c` (`ceb26b4`) — fix(generation): expose only models accepted by generation route
+- `2364f6f9` (`2364f6f`) — fix(generation): restrict catalogue to backend-accepted model ids
+- `02333cb3` (`02333cb`) — refactor(pin-generator): use tested batch review helper
+- `61ae4293` (`61ae429`) — test(pin-generator): cover batch review progress and partial failures
+- `45a03845` (`45a0384`) — test(pin-generator): add sequential partial-failure batch helper
+- `d2397e21` (`d2397e2`) — fix(pin-generator): correct format selector markup and icon import
+- `736f9c74` (`736f9c7`) — refactor(pin-generator): simplify format selection to validated 9:16 default
+- `87222dda` (`87222dd`) — refactor(generation): use tested image model catalogue helper
+- `8549476f` (`8549476`) — test(generation): cover available model catalogue filtering
+- `60312c71` (`60312c7`) — test(generation): extract available model catalogue filtering
+- `91df4333` (`91df433`) — fix(pin-generator): preserve edited descriptions in batch review
+- `6a7e0f61` (`6a7e0f6`) — fix(generation): return actionable provider failure messages
+- `57357a15` (`57357a1`) — feat(pin-generator): focus preview on the pin card and remove canvas clutter
+- `b383d251` (`b383d25`) — feat(pin-generator): add batch review queue with progress and partial failure handling
+- `f50d5697` (`f50d569`) — feat(pin-generator): simplify pin editor and add keyboard navigation
+- `aec546b8` (`aec546b`) — feat(pin-generator): load available image models and default to 9:16
+- `31297d92` (`31297d9`) — feat(generation): expose available image models and credit cost
+
+### Additional CI follow-up commits
+
+- `23662bb5` (`23662bb`) — docs(plan): record current PR work receipts
+- `dbf3663f` (`dbf3663`) — fix(db-test): replay complete migration chain through 167
+- `813c8013` (`813c801`) — test(db): expect migrations 010 through 167
+- `fb047a91` (`fb047a9`) — ci(postgres): apply migrations 162 through 167
+- `e5dc3940` (`e5dc394`) — test(api): allocate isolated ephemeral backend ports
+- `07487904` (`0748790`) — fix(logging): allowlist safe address-in-use error code
+- `22c4378a` (`22c4378`) — test(logging): capture safe address-in-use diagnostic
+
+### Additional CI follow-up commits (round 2)
+
+- `568dff70` (`568dff7`) — docs(plan): record CI follow-up commits
+- `30f5e2df` (`30f5e2d`) — test(auth): accept required terms in email verification flow
+
+### Additional CI follow-up commits (round 3)
+
+- `99b543e4` (`99b543e`) — docs(plan): record consent test follow-up
+- `94b43d69` (`94b43d6`) — fix(test-db): use supported maintenance database option
+- `92395a13` (`92395a1`) — test(test-db): guard supported disposable database options
+
+- `a18c58c1` — добавлен HTTP-статус ответа AI-провайдера в журнал диагностики отказов.

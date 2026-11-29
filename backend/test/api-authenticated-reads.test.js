@@ -10,6 +10,7 @@ const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const path = require("node:path");
 const http = require("node:http");
+const net = require("node:net");
 const { startFakePostgrest } = require("./helpers/fake-postgrest");
 const { signSessionToken } = require("../sessionToken");
 
@@ -52,10 +53,26 @@ function activatePaidPlan(backend, { credits = 500, plan = "pro" } = {}) {
   backend.db.table("GET", "subscriptions", { status: 200, body: [] });
 }
 
+async function getAvailablePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      if (!address || typeof address === "string") {
+        server.close(() => reject(new Error("Could not allocate a test port")));
+        return;
+      }
+      const { port } = address;
+      server.close((error) => error ? reject(error) : resolve(port));
+    });
+  });
+}
+
 async function startBackend({ tokenVersion = 0, extraEnv = {} } = {}) {
   const db = startFakePostgrest();
   const dbUrl = await db.listen();
-  const port = 36000 + Math.floor(Math.random() * 2000);
+  const port = await getAvailablePort();
 
   // supabase-js uses one path per table, so a route must look at the query to tell the profile
   // read, the token-version read and the entitlement read apart.
