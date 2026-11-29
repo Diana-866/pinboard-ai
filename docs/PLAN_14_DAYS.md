@@ -244,3 +244,12 @@ worker: удаление    →  Supabase
 - `5a8ac01c` (`5a8ac01`) — ci(postgres): provision Supabase roles in disposable service
 - `b265d93b` (`b265d93`) — ci: fetch full history for backend integrity tests
 - `f57de04f` (`f57de04`) — ci: fetch full history for backend integrity tests
+
+### Additional CI follow-up commits
+
+- `f88f503d` (`f88f503`) — docs(plan): record current PR work receipts
+- `2ec1e543` (`2ec1e54`) — fix(db-test): replay complete migration chain through 167
+- `a2c08c49` (`a2c08c4`) — test(db): expect migrations 010 through 167
+- `267b3ee1` (`267b3ee`) — ci(postgres): apply migrations 162 through 167
+- `5299b67c` (`5299b67`) — test(api): allocate isolated ephemeral backend ports
+- `0a9c7ec1` (`0a9c7ec`) — test(logging): capture safe address-in-use diagnostic
