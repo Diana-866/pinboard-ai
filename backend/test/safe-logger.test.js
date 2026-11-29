@@ -8,10 +8,10 @@ test("logs only the allowlisted event, status, and normalized error code", () =>
   console.error = (value) => output.push(value);
   try {
     logError("billing.webhook_failed", { code: "ECONNRESET", message: "token=secret-value" }, 503);
+    logError("server.listen_failed", { code: "EADDRINUSE", message: "port=secret-value" }, 500);
   } finally {
     console.error = original;
   }
-  logError("server.listen_failed", { code: "EADDRINUSE", message: "port=secret-value" }, 500);
   assert.equal(output.length, 2);
   assert.deepEqual(JSON.parse(output[0]), {
     level: "error",
