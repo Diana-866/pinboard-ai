@@ -17,7 +17,23 @@ identity="$("${psql_base[@]}" -At -F '|' -c "select current_database(), coalesce
 actual_database="${identity%%|*}"
 actual_address="${identity#*|}"
 [[ "$actual_database" == "$PGDATABASE" ]] || { echo "Refusing tests: connected database does not match PGDATABASE." >&2; exit 2; }
-case "$actual_address" in 127.*|::1) ;; *) echo "Refusing tests: PostgreSQL server address '$actual_address' is not loopback." >&2; exit 2 ;; esac
+is_explicit_docker_bridge_address() {
+  [[ "${PINPOSY_ALLOW_DOCKER_BRIDGE:-0}" == "1" ]] || return 1
+  [[ "$actual_address" =~ ^172\.([0-9]{1,2})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] || return 1
+  local second="${BASH_REMATCH[1]}" third="${BASH_REMATCH[2]}" fourth="${BASH_REMATCH[3]}"
+  ((10#$second >= 16 && 10#$second <= 31 &&
+    10#$third >= 0 && 10#$third <= 255 &&
+    10#$fourth >= 0 && 10#$fourth <= 255))
+}
+case "$actual_address" in
+  127.*|::1) ;;
+  *)
+    if ! is_explicit_docker_bridge_address; then
+      echo "Refusing tests: PostgreSQL server address '$actual_address' is neither loopback nor an explicitly allowed private Docker bridge." >&2
+      exit 2
+    fi
+    ;;
+esac
 TEST_TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/pinposy-concurrency.XXXXXX")"
 cleanup_test_tmp_dir() {
   if [[ -n "${TEST_TMP_DIR:-}" && -d "$TEST_TMP_DIR" && "$TEST_TMP_DIR" == "${TMPDIR:-/tmp}"/pinposy-concurrency.* ]]; then
