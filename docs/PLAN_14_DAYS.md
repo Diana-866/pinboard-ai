@@ -237,6 +237,10 @@ worker: удаление    →  Supabase
 - `8c6af87e` — уточнено описание runtime-поведения sandbox для backend и worker.
 - Sandbox-only создание тестовой доски доступно в настройках Pinterest; список досок по-прежнему загружается существующим пагинатором, а созданная доска появляется в существующем селекторе доски при публикации.
 - Перед включением после merge: применить миграцию `168_pinterest_account_api_environment.sql`, установить `PINTEREST_ENV=sandbox` в `deploy/.env`, перезапустить backend и worker публикаций, затем переподключить Pinterest-аккаунт. Реальные публикации в production не создаются этим режимом.
+- `432ae64c` — исправлен baseline backend test inventory: учтены две существующие проверки fallback-модели из `main` (`ai-provider-base.test.js`, всего 1570 объявлений).
+- `c040e280` — тестовый backend в `api-authenticated-reads.test.js` получает свободный loopback-порт от ОС вместо конфликтующего случайного диапазона.
+- `de3e719f` — проверка хронологии документации на GitHub Actions ограничена коммитами PR относительно base branch, а не всей старой локальной историей.
+- `ce2679bd` — disposable PostgreSQL CI создаёт роли Supabase и проверяет миграции 162–168, включая новую Pinterest environment migration.
 
 ## История после тега before-finish, перенесённая в план
 
