@@ -181,7 +181,7 @@ migration_replay() {
     base="$(basename "$migration")"
     actual_sequence+="${base%%_*},"
   done
-  if (("${#active_migrations[@]}" != 159)) || [[ "$actual_sequence" != "$expected_sequence" ]]; then
+  if (("${#active_migrations[@]}" != 160)) || [[ "$actual_sequence" != "$expected_sequence" ]]; then
     echo "Expected exactly the contiguous migration sequence 010-169 (160 files); found ${#active_migrations[@]} files: ${actual_sequence%,}. Refusing replay."
     return 1
   fi
