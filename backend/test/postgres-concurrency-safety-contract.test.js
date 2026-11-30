@@ -27,7 +27,7 @@ test('shared guard requires explicit opt-in and a local disposable database', ()
   assert.match(helper, /current_database\(\)/);
   assert.match(helper, /host\(inet_server_addr\(\)\)/);
   assert.match(helper, /PINPOSY_ALLOW_DOCKER_BRIDGE/);
-  assert.match(helper, /172\\\.\(\[0-9\]\{1,2\}\)/);
+  assert.ok(helper.includes('^172\\.([0-9]{1,2})'), 'Docker bridge exception must be restricted to 172.16/12');
   assert.match(helper, /psql_base=\(psql .* -h "\$PGHOST" .* -d "\$PGDATABASE"\)/);
   assert.match(helper, /mktemp -d/);
   assert.match(helper, /stop_test_children\(\)/);
