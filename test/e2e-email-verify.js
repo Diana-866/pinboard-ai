@@ -80,8 +80,8 @@ require.cache[supabasePath] = {
       // This focused auth-flow fixture represents a legacy deployment before migration 164.
       // Match PostgREST's real missing-function response so loginLockout can safely fall back
       // to its process-local limiter instead of treating the mock as an unexpected DB outage.
-      if (name === "login_lock_state") {
-        return { data: null, error: { code: "PGRST202", message: "Could not find the function public.login_lock_state" } };
+      if (["login_lock_state", "record_failed_login", "clear_login_failures"].includes(name)) {
+        return { data: null, error: { code: "PGRST202", message: `Could not find the function public.${name}` } };
       }
       if (name === "issue_password_reset_token") {
         const user = db.users.find((row) => String(row.id) === String(args.p_user_id));
@@ -177,12 +177,12 @@ function tokenFromMail(mail) {
 
 (async () => {
   console.log("\n1) Регистрация");
-  const reg = await auth.register("user@example.com", "superpass123", "Анна", "Иванова", undefined, true);
+  const reg = await auth.register("user@example.com", "superpass123", "Анна", "Иванова", "ru", true);
   ok("ответ без JWT", !reg.token && reg.needVerification === true, `token=${reg.token}`);
   ok("письмо отправлено", sentMails.length === 1, `получатель: ${sentMails[0]?.to}`);
   ok("это письмо подтверждения", /подтвердите email/i.test(sentMails[0].subject), sentMails[0].subject);
   const tok1 = tokenFromMail(sentMails[0]);
-  ok("ссылка ведёт на фронт /verify-email", sentMails[0].text.includes("https://pinposy.com/verify-email?token="), tok1 ? tok1.slice(0, 10) + "…" : "нет токена");
+  ok("ссылка ведёт на фронт /verify-email", sentMails[0].text.includes("https://pinposy.com/verify-email#token="), tok1 ? tok1.slice(0, 10) + "…" : "нет токена");
   ok("в БД только sha256-хэш", db.auth_tokens[0].token_hash === emailVerify.sha256(tok1) && !JSON.stringify(db.auth_tokens).includes(tok1));
   ok("purpose=email_verify", db.auth_tokens[0].purpose === "email_verify");
   const ttlH = (new Date(db.auth_tokens[0].expires_at) - Date.now()) / 3600000;
