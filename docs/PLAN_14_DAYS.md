@@ -340,3 +340,5 @@ worker: удаление    →  Supabase
 
 - `8b616152` — E2E-сценарий email verification синхронизирован с реальным контрактом: тест явно выбирает русский язык, ожидает `#token=` в URL (токен хранится во fragment, не в query) и моделирует отсутствие RPC миграции 164 для `login_lock_state`, `record_failed_login` и `clear_login_failures` через `PGRST202`. Это тестовая заглушка, не изменение production auth.
 - 2026-11-30: GitHub Actions `postgres-atomicity` на коде PR #106 подтвердил все десять disposable concurrency-тестов: auth recovery, password reset issuance, email verification, subscription, credits, payment/deletion races, generation, Pinterest OAuth, Pinterest publication и Pinterest schedule claim. Результат: **10/10 passed**, временная БД очищена.
+
+- `81230a16` — E2E-проверка уточнена по текущему API-контракту: повторное подтверждение возвращает `{ ok: true }` без дополнительного `already`-поля; ссылка сброса пароля также передаёт одноразовый токен во fragment `#token=`, а не в query. Это исправляет устаревшие ожидания теста, не меняя endpoint.
