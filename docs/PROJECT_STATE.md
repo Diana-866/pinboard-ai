@@ -4436,3 +4436,6 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 
 - The first PostgreSQL atomicity workflow after the migration-range update exposed two stale assertions in `backend/test/postgres-integration-runner-contract.test.js`, still expecting 159 migrations and `010–168`. Updated the test name and both assertions to 160 migrations / `010–169` in commit `8c1b082cc2453f5945c1a9411653c256190e3404`.
 - This was a test-contract mismatch, not a PostgreSQL migration execution failure: the job failed in the Node contract suite before the SQL replay step. A rerun on the corrected branch head is pending. Do not mark migration 169 runtime-verified until that run completes.
+
+
+- Follow-up review of the updated `postgres-integration-runner-contract.test.js` caught an unrelated historical assertion that also contains the number 159 (Prodamus receipt migration). Restored that reference to migration 159 while keeping the migration-chain count at 160 and endpoint at 169; commit `b0f1fec271cad5425481a31806db8a48d311dd9b`. CI after this correction remains pending.
