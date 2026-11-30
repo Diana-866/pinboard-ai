@@ -342,3 +342,5 @@ worker: удаление    →  Supabase
 - 2026-11-30: GitHub Actions `postgres-atomicity` на коде PR #106 подтвердил все десять disposable concurrency-тестов: auth recovery, password reset issuance, email verification, subscription, credits, payment/deletion races, generation, Pinterest OAuth, Pinterest publication и Pinterest schedule claim. Результат: **10/10 passed**, временная БД очищена.
 
 - `81230a16` — E2E-проверка уточнена по текущему API-контракту: повторное подтверждение возвращает `{ ok: true }` без дополнительного `already`-поля; ссылка сброса пароля также передаёт одноразовый токен во fragment `#token=`, а не в query. Это исправляет устаревшие ожидания теста, не меняя endpoint.
+
+- 2026-11-30, контрольный CI на HEAD `dc52c487`: `npm test` — 1575 tests, 1573 pass, 0 fail, 2 skipped; отдельный `test/e2e-email-verify.js` — 50 passed, 0 failed; PostgreSQL atomicity — все 10 concurrency-сценариев passed; persisted boards backend + frontend — success; Pinterest one-shot scheduler — success; Prodamus webhook — success. Все четыре workflow на этом HEAD завершились `success`. PR #106 остаётся открытым, base `main`; merge не выполнялся.
