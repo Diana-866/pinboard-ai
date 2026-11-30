@@ -230,3 +230,10 @@ worker: удаление    →  Supabase
 - Файлы развёртывания созданы (`deploy/`), но **ни один образ не собирался**: Docker на машине разработки отсутствует. Статус `[~]` — сделано, не проверено.
 - Бэкенд запускается как `node index.js`, воркеры — отдельными процессами (`npm run worker`, `npm run worker:account-deletion`).
 - Публикации в Pinterest Trial идут в песочницу. Реальный пин на реальной доске в Trial не появляется — это не обещание и не проверка.
+
+## Pinterest Trial Sandbox — 30.11.2026
+
+- `89a3a07a` — реализован переключатель `PINTEREST_ENV=production|sandbox`: API v5 и OAuth token exchange/refresh используют соответствующий фиксированный адрес; OAuth consent остаётся на `www.pinterest.com`. Среда токенов хранится в `pinterest_accounts.api_environment`; при смене среды старые токены блокируются до повторного OAuth-подключения.
+- `8c6af87e` — уточнено описание runtime-поведения sandbox для backend и worker.
+- Sandbox-only создание тестовой доски доступно в настройках Pinterest; список досок по-прежнему загружается существующим пагинатором, а созданная доска появляется в существующем селекторе доски при публикации.
+- Перед включением после merge: применить миграцию `168_pinterest_account_api_environment.sql`, установить `PINTEREST_ENV=sandbox` в `deploy/.env`, перезапустить backend и worker публикаций, затем переподключить Pinterest-аккаунт. Реальные публикации в production не создаются этим режимом.
