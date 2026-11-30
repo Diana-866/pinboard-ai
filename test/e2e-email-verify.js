@@ -77,6 +77,12 @@ require.cache[supabasePath] = {
   exports: {
     from: (t) => makeQuery(t),
     rpc: async (name, args) => {
+      // This focused auth-flow fixture represents a legacy deployment before migration 164.
+      // Match PostgREST's real missing-function response so loginLockout can safely fall back
+      // to its process-local limiter instead of treating the mock as an unexpected DB outage.
+      if (name === "login_lock_state") {
+        return { data: null, error: { code: "PGRST202", message: "Could not find the function public.login_lock_state" } };
+      }
       if (name === "issue_password_reset_token") {
         const user = db.users.find((row) => String(row.id) === String(args.p_user_id));
         if (!user || new Date(args.p_expires_at).getTime() <= Date.now()) return { data: false, error: null };
