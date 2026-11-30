@@ -236,11 +236,11 @@ worker: удаление    →  Supabase
 - `89a3a07a` — реализован переключатель `PINTEREST_ENV=production|sandbox`: API v5 и OAuth token exchange/refresh используют соответствующий фиксированный адрес; OAuth consent остаётся на `www.pinterest.com`. Среда токенов хранится в `pinterest_accounts.api_environment`; при смене среды старые токены блокируются до повторного OAuth-подключения.
 - `8c6af87e` — уточнено описание runtime-поведения sandbox для backend и worker.
 - Sandbox-only создание тестовой доски доступно в настройках Pinterest; список досок по-прежнему загружается существующим пагинатором, а созданная доска появляется в существующем селекторе доски при публикации.
-- Перед включением после merge: применить миграцию `168_pinterest_account_api_environment.sql`, установить `PINTEREST_ENV=sandbox` в `deploy/.env`, перезапустить backend и worker публикаций, затем переподключить Pinterest-аккаунт. Реальные публикации в production не создаются этим режимом.
+- Перед включением после merge: применить миграции `168_pinterest_account_api_environment.sql` и `169_pinterest_oauth_environment_atomicity.sql`, установить `PINTEREST_ENV=sandbox` в `deploy/.env`, перезапустить backend и worker публикаций, затем переподключить Pinterest-аккаунт. Реальные публикации в production не создаются этим режимом.
 - `432ae64c` — исправлен baseline backend test inventory: учтены две существующие проверки fallback-модели из `main` (`ai-provider-base.test.js`, всего 1570 объявлений).
 - `c040e280` — тестовый backend в `api-authenticated-reads.test.js` получает свободный loopback-порт от ОС вместо конфликтующего случайного диапазона.
 - `de3e719f` — проверка хронологии документации на GitHub Actions ограничена коммитами PR относительно base branch, а не всей старой локальной историей.
-- `ce2679bd` — disposable PostgreSQL CI создаёт роли Supabase и проверяет миграции 162–168, включая новую Pinterest environment migration.
+- `ce2679bd` — disposable PostgreSQL CI создаёт роли Supabase и проверяет миграции 162–169, включая атомарное сохранение Pinterest environment.
 
 ## История после тега before-finish, перенесённая в план
 
@@ -326,8 +326,8 @@ worker: удаление    →  Supabase
 - `be7d101b` — CI запускает проверки документационной целостности и при изменении `docs/PLAN_14_DAYS.md`, а не пропускает их вместе со всеми документами.
 - `4fa8a2ba` — Prodamus backend regression workflow получает полную Git-историю, необходимую проверке исторических ссылок документации.
 - `dec2d3d8` — CI сохраняет исходный комментарий upgrade-fixture; роли Supabase создаются отдельными SQL-командами и не расходят fixture с эталоном.
-- `7447960f` — Windows PG18 replay runner обновлён до 159 миграций `010–168`; его запуск остаётся ограничен синхронизированной `main` и безопасной временной БД.
-- `850b7e3b` — контрактные тесты синхронизированы с CI и локальным replay runner для полного диапазона `010–168`.
+- `7447960f` — Windows PG18 replay runner обновлён до 160 миграций `010–169`; его запуск остаётся ограничен синхронизированной `main` и безопасной временной БД.
+- `850b7e3b` — контрактные тесты синхронизированы с CI и локальным replay runner для полного диапазона `010–169`.
 - `9e6bf051` — исправлена проверка списка изменённых файлов в guard хронологии; полный backend suite теперь проверяет docs-коммиты без ReferenceError.
 - `a93b5db5` — исправлен синтаксис регулярного выражения, распознающего коммиты с темой `docs(...)` в guard хронологии.
 
@@ -344,3 +344,7 @@ worker: удаление    →  Supabase
 - `81230a16` — E2E-проверка уточнена по текущему API-контракту: повторное подтверждение возвращает `{ ok: true }` без дополнительного `already`-поля; ссылка сброса пароля также передаёт одноразовый токен во fragment `#token=`, а не в query. Это исправляет устаревшие ожидания теста, не меняя endpoint.
 
 - 2026-11-30, контрольный CI на HEAD `dc52c487`: `npm test` — 1575 tests, 1573 pass, 0 fail, 2 skipped; отдельный `test/e2e-email-verify.js` — 50 passed, 0 failed; PostgreSQL atomicity — все 10 concurrency-сценариев passed; persisted boards backend + frontend — success; Pinterest one-shot scheduler — success; Prodamus webhook — success. Все четыре workflow на этом HEAD завершились `success`. PR #106 остаётся открытым, base `main`; merge не выполнялся.
+
+- 2026-11-30, PR #106 — дополнительный security review OAuth environment persistence. Найден дефект: callback сначала сохранял токены через `commit_pinterest_oauth_attempt_v2`, а затем отдельным запросом обновлял `api_environment`. Если второй запрос завершался ошибкой, строка оставалась с DB default `production`; после возврата backend к production sandbox-токен мог быть ошибочно принят как production. Исправлено атомарно: миграция `169_pinterest_oauth_environment_atomicity.sql` добавляет RPC v3-обёртку, которая вызывает проверенный v2 commit и в той же транзакции записывает `api_environment`; отсутствие строки/ошибка marker update откатывает весь commit. Backend теперь передаёт `p_api_environment: PINTEREST_ENV` в v3, отдельного post-commit update больше нет. Route regression test запускает OAuth callback в sandbox и проверяет переданное значение; security contract test фиксирует атомарный путь. Диапазон replay обновлён на 160 активных миграций 010–169 во всех Linux/Windows runners и контрактных тестах. Коммиты: `19165cc7a92dfc3748903c770e9b465bd870981b`, `4091492a8b5dd1e4c84ea8984d74728e90b00777`, `77abcc5737118279216638342f57b8e21067165d`, `94fd5fd1927e044c85e4f2eb2f533c50cfb4d926`, `9968b45e80ec0dc236895c4d78cbb5de625f8c6f`, `028b93179ba0c98ecedc3224ecbdfef032efd50f`, `1d5a2e1930f5f5569a746b64802c84e44ff4676b`, `e4dcd01f526c7bea5394d6c3a8c119314c7d4765`, `eb4e9cda2da290791fabf2d78e51a1b45de0dcbc`, `34125fc5c5708ef89bd21a13045922fa905e1877`, `6f6a6bc6713b4799a299d06694ede020431041ca`. **Проверки новой миграции и CI после этих изменений ожидаются; runtime PASS не заявляется.** Изменения только в `fix/pinterest-trial-sandbox`; `main`, production DB, deployment и внешние аккаунты не затрагивались.
+
+- 2026-11-30, официальная документация Pinterest перепроверена: Trial access создаёт Pins/Boards, видимые только создателю как Sandbox entities при обычном API; отдельный API Sandbox использует `api-sandbox.pinterest.com` и отдельный sandbox token. Это два разных режима. Отдельная API Sandbox не поддерживает создание video Pins; для Standard Access demo Pinterest требует показать OAuth authentication flow и реальную интеграцию приложения с Pinterest. Источники: Pinterest Access tiers и Developer Sandbox docs.
