@@ -1125,7 +1125,10 @@ function registerRoutes(app, deps) {
       if (!tariff.active) {
         return res.redirect(back("plan_required"));
       }
-      const { data: committed, error: commitError } = await supabase.rpc("commit_pinterest_oauth_attempt_v2", {
+      // The v3 RPC commits credentials and their issuing API environment in one
+      // database transaction. A failed environment marker write rolls back the
+      // credential update, so a sandbox token can never be mistaken for production.
+      const { data: committed, error: commitError } = await supabase.rpc("commit_pinterest_oauth_attempt_v3", {
         p_user_id: String(userId),
         p_attempt_id: String(stateClaims.attemptId || ""),
         p_generation: Number(stateClaims.generation),
@@ -1136,6 +1139,7 @@ function registerRoutes(app, deps) {
         p_refresh_token: encryptToken(tokenResponse.refresh_token || null),
         p_scopes: tokenResponse.scope || SCOPES.join(","),
         p_expires_at: expiresAt,
+        p_api_environment: PINTEREST_ENV,
       });
       if (commitError) throw commitError;
       if (!committed || committed.ok !== true) {
@@ -1146,20 +1150,6 @@ function registerRoutes(app, deps) {
           return res.redirect(back("plan_required"));
         }
         throw httpError(409, "Попытка подключения Pinterest устарела или не прошла проверку. Начните подключение заново.");
-      }
-      // Persist the API environment alongside the credentials. The database default
-      // is production, so a failed sandbox marker write leaves the account fenced:
-      // it cannot accidentally use a token against the other Pinterest environment.
-      const { data: environmentSaved, error: environmentSaveError } = await supabase
-        .from("pinterest_accounts")
-        .update({ api_environment: PINTEREST_ENV, updated_at: new Date().toISOString() })
-        .eq("id", String(committed.account_id || ""))
-        .eq("user_id", String(userId))
-        .select("id")
-        .maybeSingle();
-      if (environmentSaveError || !environmentSaved) {
-        logError("pinterest.event_031");
-        throw pinterestTransientError("pinterest_unavailable", "Не удалось сохранить среду Pinterest. Повторите подключение.", 503);
       }
       logInfo("pinterest.event_025");
       res.redirect(back("connected"));
