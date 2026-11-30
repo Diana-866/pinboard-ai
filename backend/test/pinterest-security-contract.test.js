@@ -46,7 +46,7 @@ test("public OAuth entry points are protected by signed state and browser bindin
   assert.match(pinterest, /commit_pinterest_oauth_attempt_v3/);
   assert.match(pinterest, /p_api_environment: PINTEREST_ENV/);
   assert.doesNotMatch(pinterest, /environmentSaveError|environmentSaved/);
-  const migration = read("..\\db\\migrations\\169_pinterest_oauth_environment_atomicity.sql");
+  const migration = read("../db/migrations/169_pinterest_oauth_environment_atomicity.sql");
   assert.match(migration, /commit_pinterest_oauth_attempt_v2/);
   assert.match(migration, /set api_environment = p_api_environment/);
   assert.match(migration, /if not found then[\\s\\S]*raise exception/);
