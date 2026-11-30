@@ -122,14 +122,14 @@ test('runner refuses unsafe targets and documents the unexecuted Bash concurrenc
   assert.match(runner, /NOT RUN: ten Bash concurrency scripts/);
 });
 
-test('runner logs migration progress through migration 168 and inspects the preferred-language constraint before migration 018', () => {
+test('runner logs migration progress through migration 169 and inspects the preferred-language constraint before migration 018', () => {
   assert.match(runner, /Applying migration /);
   assert.match(runner, /Diagnostic: database and public\.users constraints immediately before migration 018:/);
   assert.match(runner, /users_preferred_language_check/);
   assert.match(runner, /pg_get_constraintdef\(c\.oid\)/);
-  assert.match(runner, /\$migrations\.Count -ne 159/);
-  assert.match(runner, /Expected 159 active migrations 010-168/);
-  assert.match(runner, /Applying 159 migrations 010-168/);
+  assert.match(runner, /\$migrations\.Count -ne 160/);
+  assert.match(runner, /Expected 160 active migrations 010-169/);
+  assert.match(runner, /Applying 160 migrations 010-169/);
   assert.match(runner, /\$sqlTests\.Count -ne 49/);
 });
 
@@ -189,11 +189,11 @@ test('durable account deletion queue test expects the Storage manifest guard add
   assert.ok(stageGuards.indexOf("raise exception 'account deletion Storage manifest is required';") < stageGuards.indexOf('update public.account_deletion_jobs'));
 });
 
-test('CI migration list remains the complete contiguous 010-168 chain', () => {
+test('CI migration list remains the complete contiguous 010-169 chain', () => {
   const prefixes = [...workflow.matchAll(/db\/migrations\/(\d{3})_[A-Za-z0-9._-]+\.sql/g)]
     .map((match) => Number(match[1]));
-  assert.equal(prefixes.length, 159);
-  assert.deepEqual(prefixes, Array.from({ length: 159 }, (_, index) => index + 10));
+  assert.equal(prefixes.length, 160);
+  assert.deepEqual(prefixes, Array.from({ length: 160 }, (_, index) => index + 10));
 });
 
 test('upgrade fixture preserves every canonical baseline column except fields introduced by later migrations', () => {
@@ -351,8 +351,8 @@ test('Pinterest publication fixtures satisfy the approved-pin precondition befor
 });
 
 
-test('migrations 159 and 161 atomically bind grants to receipt fulfillment and deny direct grant RPCs', () => {
-  const migration = read('db/migrations/159_atomic_prodamus_receipt_entitlement_fulfillment.sql');
+test('migrations 160 and 161 atomically bind grants to receipt fulfillment and deny direct grant RPCs', () => {
+  const migration = read('db/migrations/160_atomic_prodamus_receipt_entitlement_fulfillment.sql');
   const integration = read('backend/test/payment-provider-receipt-fulfillment.integration.sql');
   const grantGuard = read('db/migrations/161_restrict_granted_decisions_to_atomic_fulfillment.sql');
   assert.match(migration, /create or replace function public\.credit_paid_purchase_with_receipt/i);
@@ -381,7 +381,7 @@ test('migrations 159 and 161 atomically bind grants to receipt fulfillment and d
   assert.match(integration, /authenticated must not execute non-grant decision RPC/i);
   assert.match(integration, /direct granted transition/i);
   assert.match(integration, /direct granted-decision helper must remain private/i);
-  assert.ok(workflow.includes('db/migrations/159_atomic_prodamus_receipt_entitlement_fulfillment.sql'));
+  assert.ok(workflow.includes('db/migrations/160_atomic_prodamus_receipt_entitlement_fulfillment.sql'));
   assert.ok(workflow.includes('db/migrations/161_restrict_granted_decisions_to_atomic_fulfillment.sql'));
   assert.ok(workflow.includes('backend/test/payment-provider-receipt-fulfillment.integration.sql'));
 });
