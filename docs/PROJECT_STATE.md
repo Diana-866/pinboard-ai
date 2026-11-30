@@ -4439,3 +4439,6 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 
 
 - Follow-up review of the updated `postgres-integration-runner-contract.test.js` caught an unrelated historical assertion that also contains the number 159 (Prodamus receipt migration). Restored that reference to migration 159 while keeping the migration-chain count at 160 and endpoint at 169; commit `b0f1fec271cad5425481a31806db8a48d311dd9b`. CI after this correction remains pending.
+
+
+- The next CI run exposed the final missing piece in the explicit PostgreSQL migration fixture: `.github/workflows/atomic-payment-integration.yml` listed migrations only through 168, while the runner-contract now requires all 160 migrations. Added the ordered 169 migration invocation immediately after 168 in commit `a144fb596513b613c25ddc9f230556db20012953`. The workflow should now execute migration 169 as part of the disposable PostgreSQL setup; rerun is pending.
