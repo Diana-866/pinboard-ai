@@ -1,6 +1,6 @@
 {
   "files": 191,
-  "total": 1568,
+  "total": 1570,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
