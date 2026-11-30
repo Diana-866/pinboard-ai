@@ -4430,3 +4430,9 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - **Not verified:** real Pinterest Sandbox OAuth, test-board creation, and publication using the owner's app/token. No live credentials were available to this review.
 - **Safety:** `main` still points to the base SHA above. No merge, production deployment, production DB operation, DNS change, or external Pinterest account mutation was performed.
 - **Next:** wait for all CI workflows on the updated branch, inspect failures if any, then perform a manual Sandbox OAuth/board test only with the owner's dedicated Sandbox token/account and after applying migrations 168–169 to the intended test database.
+
+
+### CI follow-up — migration 169 runner contract
+
+- The first PostgreSQL atomicity workflow after the migration-range update exposed two stale assertions in `backend/test/postgres-integration-runner-contract.test.js`, still expecting 159 migrations and `010–168`. Updated the test name and both assertions to 160 migrations / `010–169` in commit `8c1b082cc2453f5945c1a9411653c256190e3404`.
+- This was a test-contract mismatch, not a PostgreSQL migration execution failure: the job failed in the Node contract suite before the SQL replay step. A rerun on the corrected branch head is pending. Do not mark migration 169 runtime-verified until that run completes.
