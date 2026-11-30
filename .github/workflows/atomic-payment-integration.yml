@@ -105,7 +105,7 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d pinposy_test -v ON_ERROR_STOP=1 <<'SQL'
-          -- CI upgrade-compatibility fixture; provision the Supabase roles used by the migrations.
+          -- CI upgrade-compatibility fixture. Cluster roles are provisioned by verify-integration.ps1.
           CREATE ROLE anon NOLOGIN;
           CREATE ROLE authenticated NOLOGIN;
           CREATE ROLE service_role NOLOGIN BYPASSRLS;
