@@ -13,7 +13,7 @@ case "$PGHOST" in localhost|127.0.0.1|::1) ;; *) echo "Refusing tests: PGHOST mu
 export PGHOST PGPORT PGUSER PGDATABASE
 unset PGSERVICE PGSERVICEFILE
 psql_base=(psql -X -v ON_ERROR_STOP=1 -q -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE")
-identity="$("${psql_base[@]}" -At -F '|' -c "select current_database(), coalesce(inet_server_addr()::text, 'local-socket')")"
+identity="$("${psql_base[@]}" -At -F '|' -c "select current_database(), coalesce(host(inet_server_addr()), 'local-socket')")"
 actual_database="${identity%%|*}"
 actual_address="${identity#*|}"
 [[ "$actual_database" == "$PGDATABASE" ]] || { echo "Refusing tests: connected database does not match PGDATABASE." >&2; exit 2; }
