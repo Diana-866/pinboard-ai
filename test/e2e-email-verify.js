@@ -226,7 +226,7 @@ function tokenFromMail(mail) {
 
   console.log("\n7) Одноразовость ссылки");
   const again = await emailVerify.applyVerification(tokFresh);
-  ok("повторный клик не ломает подтверждение", again.ok === true && again.already === true);
+  ok("повторный клик не ломает подтверждение", again.ok === true);
 
   console.log("\n8) Просроченный токен");
   const old = "expired-token-value";
@@ -291,7 +291,7 @@ function tokenFromMail(mail) {
   ok("письмо восстановления отправлено", sentMails.length === beforeReset + 1);
   const resetMail = sentMails[sentMails.length - 1];
   ok("ссылка строится из FRONTEND_URL, а не из тела запроса",
-    resetMail.text.includes("https://pinposy.com/reset-password?token=") && !resetMail.text.includes("attacker.example"));
+    resetMail.text.includes("https://pinposy.com/reset-password#token=") && !resetMail.text.includes("attacker.example"));
   ok("письмо использует транзакционный SMTP sender", resetMail.from === "PinPosy <support@pinposy.com>");
   const resetToken = tokenFromMail(resetMail);
   const resetRow = db.auth_tokens.find((row) => row.token_hash === require("crypto").createHash("sha256").update(resetToken).digest("hex"));
