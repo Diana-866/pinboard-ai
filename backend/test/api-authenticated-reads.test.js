@@ -10,6 +10,7 @@ const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const path = require("node:path");
 const http = require("node:http");
+const net = require("node:net");
 const { startFakePostgrest } = require("./helpers/fake-postgrest");
 const { signSessionToken } = require("../sessionToken");
 
