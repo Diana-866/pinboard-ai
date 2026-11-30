@@ -351,8 +351,8 @@ test('Pinterest publication fixtures satisfy the approved-pin precondition befor
 });
 
 
-test('migrations 160 and 161 atomically bind grants to receipt fulfillment and deny direct grant RPCs', () => {
-  const migration = read('db/migrations/160_atomic_prodamus_receipt_entitlement_fulfillment.sql');
+test('migrations 159 and 161 atomically bind grants to receipt fulfillment and deny direct grant RPCs', () => {
+  const migration = read('db/migrations/159_atomic_prodamus_receipt_entitlement_fulfillment.sql');
   const integration = read('backend/test/payment-provider-receipt-fulfillment.integration.sql');
   const grantGuard = read('db/migrations/161_restrict_granted_decisions_to_atomic_fulfillment.sql');
   assert.match(migration, /create or replace function public\.credit_paid_purchase_with_receipt/i);
@@ -381,7 +381,7 @@ test('migrations 160 and 161 atomically bind grants to receipt fulfillment and d
   assert.match(integration, /authenticated must not execute non-grant decision RPC/i);
   assert.match(integration, /direct granted transition/i);
   assert.match(integration, /direct granted-decision helper must remain private/i);
-  assert.ok(workflow.includes('db/migrations/160_atomic_prodamus_receipt_entitlement_fulfillment.sql'));
+  assert.ok(workflow.includes('db/migrations/159_atomic_prodamus_receipt_entitlement_fulfillment.sql'));
   assert.ok(workflow.includes('db/migrations/161_restrict_granted_decisions_to_atomic_fulfillment.sql'));
   assert.ok(workflow.includes('backend/test/payment-provider-receipt-fulfillment.integration.sql'));
 });
