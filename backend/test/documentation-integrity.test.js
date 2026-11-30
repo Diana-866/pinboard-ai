@@ -205,7 +205,7 @@ test("every change of this session has a row, and every row points at a reason",
   const missing = [];
   for (const { hash, subject } of commits) {
     const files = commitFiles(hash);
-    const isDocs = /^docs(\\(|:)/.test(subject);
+    const isDocs = /^docs(\(|:)/.test(subject);
     if (isDocs) {
       // Checked for every documentation commit, not only for the exempt ones: the exemption
       // (a commit cannot cite itself) must not become a way to land behaviour without a reason,
