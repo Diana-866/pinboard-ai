@@ -1,5 +1,6 @@
-function isPinterestReauthRequired(account, now = Date.now()) {
+function isPinterestReauthRequired(account, now = Date.now(), expectedEnvironment = "production") {
   if (!account) return false;
+  if (String(account.api_environment || "production") !== expectedEnvironment) return true;
   // An uncertain refresh may have consumed a rotating refresh token. Only a
   // fresh OAuth authorization can safely recover that state.
   if (account.refresh_state === "uncertain") return true;
@@ -13,13 +14,13 @@ function isPinterestReauthRequired(account, now = Date.now()) {
   return accessTokenExpired && !account.refresh_token;
 }
 
-function toPublicPinterestAccount(account, now = Date.now()) {
+function toPublicPinterestAccount(account, now = Date.now(), expectedEnvironment = "production") {
   return {
     id: account.id,
     pinterest_user_id: account.pinterest_user_id,
     username: account.username,
     expires_at: account.expires_at,
-    needs_reauth: isPinterestReauthRequired(account, now),
+    needs_reauth: isPinterestReauthRequired(account, now, expectedEnvironment),
   };
 }
 

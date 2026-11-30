@@ -15,6 +15,7 @@ test("Pinterest account and publication routes require an authenticated user", (
     'app.post("/integrations/pinterest/link", requireAuth,',
     'app.post("/integrations/pinterest/disconnect", requireAuth,',
     'app.get("/integrations/pinterest/boards", requireAuth,',
+    'app.post("/integrations/pinterest/boards", requireAuth,',
   ]) assert.ok(pinterest.includes(route), route);
   for (const route of [
     '"/pins/:id/publish",',
