@@ -4267,3 +4267,46 @@ npm.cmd test
 - Audit: `docs/audits/2026-12-01-current-main-and-pr106-recheck.md`.
 - AUD-429 plan/state synchronization: `docs/PLAN_14_DAYS.md` records the exact main CI run IDs and PR #106 chronology failure; the current state snapshot identifies its commit sequence rather than claiming the earlier audit SHA is still HEAD.
 
+## UA-101 — Runtime verification of Pinterest account-list fail-closed fix (AUD-430)
+
+- **Status:** [ ] Awaiting owner/local Windows execution. The code, regression tests and inventory are committed to `main`; runtime verification is not available from the current GitHub-only execution context.
+- **Relevant commits:** implementation `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3`; tests `5c3f43e5bfb1b38aa8bd290c1ba8248a712baa10`; inventory `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`.
+- **Purpose:** prove malformed successful PostgREST account-list responses return HTTP 503, preserve DB errors, and do not get mistaken for a legitimate empty Pinterest account list.
+
+### Steps
+
+1. Open PowerShell in the existing checkout:
+   ```powershell
+   cd "X:\!PROGECT\pinboard-ai"
+   git status --short
+   ```
+   If the worktree is not clean, stop and preserve local changes. Do not reset, clean, stash or overwrite them automatically.
+2. When the worktree is clean, sync the latest main:
+   ```powershell
+   git fetch origin main
+   git switch main
+   git pull --ff-only origin main
+   git rev-parse HEAD
+   ```
+   Confirm the checked-out branch is `main`. If fast-forward is refused, stop and report the current local and remote SHAs.
+3. Run focused regressions from the backend directory:
+   ```powershell
+   cd "X:\!PROGECT\pinboard-ai\backend"
+   node --test --test-name-pattern="account listing" test/pinterest-refresh.test.js
+   ```
+4. If the focused command exits 0, run the complete backend suite:
+   ```powershell
+   npm.cmd test
+   ```
+5. Capture each command's complete output and exit code. Do not include `.env`, credentials, tokens or database connection strings.
+
+### Expected result
+
+- Focused run: all three new account-list regressions pass; unrelated tests in the file may be skipped by the name filter.
+- Full backend suite: exit code 0, no failures, and the inventory guard confirms 1,570 declared tests across 190 files. Runtime test count may differ because some tests create nested subtests.
+- If either command fails, send the exact SHA, failing test name, complete relevant output and exit code. Do not change the inventory to make a failure disappear.
+
+### Safety
+
+- These commands run the backend Node test suite only; they do not apply migrations or access PIN_TRIAL/production by design.
+- Do not run live Pinterest OAuth/publication, Prodamus payments, DNS, VPS or deployment actions as part of this verification.
