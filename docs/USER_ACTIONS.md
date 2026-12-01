@@ -4258,3 +4258,11 @@ npm.cmd test
 - Send the exact final SHA, full error text, failing migration/test name and whether cleanup completed. Redact passwords, tokens and user data.
 - Do not manually drop any database or role unless the script identifies the exact generated disposable name and cleanup failure has been reviewed.
 
+### AUD-429 — current exact-main and PR #106 recheck (2026-12-01)
+
+- Current main HEAD after audit: `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f`; last implementation/test HEAD: `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`.
+- Main exact-head runs `46721931737`, `46721933342`, `46721931775` all passed.
+- PR #106 is **not green** despite its body summary: runs `46697285912` and `46697285888` failed backend chronology checks; job `142820685718` lists five missing branch commits. Do not merge. PR branch maintainer must reconcile the chronology and rerun exact-head CI.
+- No user action is needed for this PR correction. Owner-only tasks remain UA-100 (local Windows disposable PostgreSQL replay), Pinterest Trial OAuth/video capture, and VPS/production actions after explicit approval.
+- Audit: `docs/audits/2026-12-01-current-main-and-pr106-recheck.md`.
+
