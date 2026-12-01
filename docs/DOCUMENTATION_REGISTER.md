@@ -2,8 +2,8 @@
 
 **Repository:** Diana-866/pinboard-ai  
 **Branch:** main  
-**Latest code/test change commit (runtime verification pending):** `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`  
-**Latest documentation commit before this register update:** `890986e16605e5758ef9bd089f153fa8b1d55e23`  
+**Latest code/test change commit (runtime verification pending):** `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7`  
+**Latest documentation commit before this register update:** `8bf44e0732996e47db922eb636365689331994ff`  
 **Inventory refreshed:** 2026-12-01 (supplemental audit receipts appended; full metadata inventory refresh not performed)  
 **Scope:** all documentation files under docs/ (Markdown and SQL), excluding this register itself.
 
@@ -2558,3 +2558,6 @@ AUD-429 additionally recorded in `docs/PLAN_14_DAYS.md`; the state/action/regist
 | `docs/audits/2026-12-01-pinterest-account-list-fail-closed.md` | Root cause, exact commit/blob SHAs, static verification and runtime limitations |
 
 Code/test commits: `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3`, `5c3f43e5bfb1b38aa8bd290c1ba8248a712baa10`, `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`. Runtime verification is pending under UA-101; no test PASS is claimed.
+
+
+AUD-430 follow-up: the same fail-closed envelope rule now also covers `getAccount().maybeSingle()`. Malformed successful envelopes/data return HTTP 503, while a valid `data: null` remains a 404 missing-account result. Additional source/test/inventory commits: `e8284c1bd64732c1d3c51b80bb3ff5b65b7b8b71`, `d7c8ae9f74f9a2afeb375339d8fae3bb7b36504b`, `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7`. Total inventory: 1,572 declarations / 190 files. Five new regression declarations are pending runtime verification under UA-101.
