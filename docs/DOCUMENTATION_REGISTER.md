@@ -2522,4 +2522,4 @@ AUD-425 E2E follow-up: test-only mock now implements migration 164 login-lockout
 | `docs/audits/2026-12-01-open-pr-inventory.md` | 71-open-PR snapshot, high-impact overlap notes and merge safety guidance |
 
 No PR merged or closed; review backlog remains open.
-
+AUD-425 email E2E follow-up: stale query-string/idempotency expectations corrected to fragment links and `{ ok: true }`; current code/test HEAD `7d9714b549d29b31fe38861c8b8744d5fcc8463b`, runs `46720487177` and `46720487295` pending.
