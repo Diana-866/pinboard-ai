@@ -231,3 +231,22 @@
 - Источники: официальные страницы Access tiers, Sandbox, Rate limits и OAuth (ссылки в разделе 9).
 - Результат: уточнено, что Trial-created Pins/Boards ограничены sandbox creator visibility; Standard повышает лимиты и открывает production behaviour; Standard upgrade требует видео с authentication flow и реальной Pinterest API integration; Sandbox не поддерживает создание video Pins.
 - Изменения: добавлено уточнение по сценарию видео и ограничениям Trial.
+
+
+## 11. Найденный ключевой PR для Trial/Sandbox — PR #106 (не объединять автоматически)
+
+- PR: https://github.com/Diana-866/pinboard-ai/pull/106 — `Add Pinterest API Trial sandbox support`.
+- Base: `main` на SHA `d1b9231ea172901ea87b92288b367a5526b1bd64`.
+- Head: `fix/pinterest-trial-sandbox` на SHA `9f465410d6331d764ef4c602a7ca001bdc2f4bd3`.
+- На момент проверки PR открыт, 67 commits, 40 изменённых файлов, 859 additions / 105 deletions. GitHub вернул `mergeable=false`.
+- По сравнению с исходным base PR на 67 commits ahead и 0 behind. После добавления этого плана в main ветки разошлись: относительно нового main SHA `a20d9f8c172d57a7aba5aea1bd15631cfeea22c5` PR ahead на 67 и behind на 2. Это требует аккуратного обновления PR/base и повторной проверки; нельзя просто нажать merge.
+- PR включает не только sandbox feature: миграции 168 и 169, атомарную фиксацию Pinterest OAuth credentials + issuing environment, правки backend/frontend, тесты, Windows/Linux verification scripts и CI workflow. Это существенный набор изменений, который нужно ревьюить целиком.
+- В PR body автор сообщает о backend suite 1575 tests (1573 passed, 2 skipped), E2E email verification 50/50, disposable PostgreSQL concurrency 10/10 и других PASS; для обновлённого кода commit `b0f1fec271cad5425481a31806db8a48d311dd9b` часть CI была указана как in progress. Эти результаты пока не перепроверены независимо в этой сессии; не переносить их на main.
+- Предварительный вывод: PR #106 — вероятно необходимый путь для реального Trial Sandbox demo, потому что README/main не даёт подтверждённого отдельного sandbox environment toggle. Но сначала провести ревью всего diff, проверить migrations 168–169 на disposable PG, проверить OAuth token environment isolation, Trial token/endpoint contract, scheduler/worker configuration, CI result on exact head, затем обновить PR от текущего main. Не применять миграции к PIN_TRIAL/production и не включать sandbox на live без согласования.
+
+### Следующий конкретный инженерный шаг
+- [ ] Разобрать PR #106 по группам: Pinterest environment resolver/OAuth/token refresh; атомарная migration 169; frontend settings; migration chain/verification; workflow/fixtures; документация.
+- [ ] Проверить, что все 67 commits и 40 files нужны именно для Trial/Sandbox или отделить независимые изменения.
+- [ ] Получить полный актуальный CI result для exact head SHA `9f465410d6331d764ef4c602a7ca001bdc2f4bd3` и latest follow-up commit.
+- [ ] Провести локальный diff review и disposable PostgreSQL replay на согласованном verification cluster.
+- [ ] Только после clean review — обновить PR и подготовить merge; production enablement остаётся отдельным разрешением.
