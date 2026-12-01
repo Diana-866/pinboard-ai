@@ -33,3 +33,15 @@ The workflow still installs project Node.js 22. The backend checkout retains `fe
 ## Follow-up
 
 Wait for the two exact-head main workflows to finish. If green, mark the Node 24 action-runtime upgrade accepted. Keep immutable SHA pins for third-party GitHub Actions.
+
+## Final exact-head verification — PASS
+
+All required workflows completed successfully on main code/test HEAD `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`:
+
+- Persisted boards run `46721931737`: backend PASS, frontend PASS; 1,572 backend tests (1,570 pass, 0 fail, 2 skipped); email verification E2E 50/50.
+- PostgreSQL atomicity run `46721933342`: PASS.
+- Prodamus checkout/webhook regression run `46721931775`: PASS.
+- GitHub's Node20 deprecation warning was absent from the new backend run logs.
+
+All five workflow files contain the new immutable v7 pins; no old v4 action SHA remains. The code/test changes are limited to CI workflow pins. PRs #8 and #9 remain open but their proposed action upgrades are already applied on main; neither PR was merged or closed.
+
