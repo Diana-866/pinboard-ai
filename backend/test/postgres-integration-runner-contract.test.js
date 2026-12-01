@@ -441,5 +441,10 @@ test('CI provisions non-login Supabase roles before applying the upgrade fixture
   assert.match(roleStep, /create role anon nologin/i);
   assert.match(roleStep, /create role authenticated nologin/i);
   assert.match(roleStep, /create role service_role nologin bypassrls/i);
+  assert.match(roleStep, /if not exists \(select 1 from pg_roles where rolname = 'anon'\)/i);
+  for (let migration = 162; migration <= 167; migration += 1) {
+    const prefix = String(migration).padStart(3, "0");
+    assert.ok(workflow.includes(`db/migrations/${prefix}_`), `CI must replay migration ${prefix}`);
+  }
 });
 
