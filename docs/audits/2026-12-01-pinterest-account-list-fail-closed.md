@@ -82,3 +82,7 @@ Additional commits and blob SHAs:
 | `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7` | `backend/test/test-inventory.json` | `510279108dc90500176bca0593b14134d0cbae2a` |
 
 The total change now covers both list and single-row Pinterest account reads. Runtime verification remains pending; UA-101 is updated to expect five new regression declarations and the 1,572-declaration inventory.
+
+## Chronology-guard compatibility
+
+The repository's `documentation-integrity.test.js` requires every implementation/test commit after the `before-finish` boundary to be named in `docs/PLAN_14_DAYS.md` or the legacy chronology appendix. All six AUD-430 implementation/test/inventory SHAs have therefore been added to the plan, with their purpose and the runtime-verification boundary. This is a documentation-integrity prerequisite, not a claim that the guard has been executed successfully.
