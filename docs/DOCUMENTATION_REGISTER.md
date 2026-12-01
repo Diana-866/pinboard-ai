@@ -2531,3 +2531,5 @@ AUD-425 final acceptance (2026-12-01): `46720487177` backend/frontend PASS (1,57
 |---|---|
 | `docs/audits/2026-12-01-github-actions-node24-upgrade.md` | Node20 deprecation root cause, v7 immutable pins, five-workflow verification and PR #8/#9 disposition |
 
+AUD-428 final acceptance: main code/test HEAD `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`; persisted boards `46721931737`, PostgreSQL atomicity `46721933342`, and Prodamus checkout/webhook `46721931775` all PASS. No Node20 deprecation warning.
+
