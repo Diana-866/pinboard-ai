@@ -4492,3 +4492,10 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] PostgreSQL atomicity run `46717611382` passed on `f66d46bc16673445364fcd0b141e98113b6fdc18`.
 - [ ] Current code/test HEAD `e54417979f538bde91bed28f125880aff1bea64f`; exact-head Actions `46718224353` and `46718224670` queued. Backend must pass chronology, 1,567-test inventory, and email verification E2E before acceptance.
 
+### AUD-425 — exhaustive documentation chronology reconciliation
+
+- [x] Paged the GitHub compare API across all 714 commits after `SESSION_BASE`.
+- [x] Recorded all 47 additional implementation/test commits missing from the old chronology in `docs/PLAN_14_DAYS.md`, with full SHA and original subject.
+- [x] Updated the chronology matcher to recognize abbreviated and full SHA entries; added a regression test.
+- [ ] Current code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`; exact-head runs `46719206965` and `46719207118` are queued. Full backend acceptance is still pending.
+
