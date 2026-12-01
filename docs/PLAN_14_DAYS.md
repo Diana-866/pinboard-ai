@@ -275,4 +275,4 @@ worker: удаление    →  Supabase
 - Current official organic video Pin specs (help page checked 2026-12-01): web MP4/M4V; mobile MP4/MOV/M4V; H.264/H.265; 4 seconds–5 minutes; 9:16 / 1080×1920 recommended for full-bleed, with other listed ratios; title 100 chars, description 800 chars. API flow requires register media, upload signed form fields, confirm succeeded, then Create Pin with video_id, media_id and cover_image_url. API Sandbox cannot perform this video-Pin flow.
 - Current main's `backend/pinterest.js` contains image URL Pin creation only; no video media upload flow. No video feature is claimed.
 - Report: `docs/audits/2026-12-01-pinterest-trial-sandbox-video-requirements.md`. No live Pinterest calls or token use.
-
+- `422524326723ddfd99f920aee9554e58368cefcf` — replaces the fragile createdb regex with exact command assertions; CI then exposed two additional over-escaped regex assertions in the same test, corrected next.
