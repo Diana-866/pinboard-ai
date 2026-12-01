@@ -3,7 +3,7 @@
 **Repository:** Diana-866/pinboard-ai  
 **Branch:** main  
 **Latest code/test change commit (runtime verification pending):** `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7`  
-**Latest documentation commit before this register update:** `fa1715aee2d4642ea25004ee8dc4e5e4825b34f3`  
+**Latest documentation commit before this register update:** `c812372ef76a84179ae9e3edf7e32c506e5b7cda`  
 **Inventory refreshed:** 2026-12-01 (supplemental audit receipts appended; full metadata inventory refresh not performed)  
 **Scope:** all documentation files under docs/ (Markdown and SQL), excluding this register itself.
 
@@ -2563,3 +2563,5 @@ Code/test commits: `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3`, `5c3f43e5bfb1b38a
 AUD-430 follow-up: the same fail-closed envelope rule now also covers `getAccount().maybeSingle()`. Malformed successful envelopes/data return HTTP 503, while a valid `data: null` remains a 404 missing-account result. Additional source/test/inventory commits: `e8284c1bd64732c1d3c51b80bb3ff5b65b7b8b71`, `d7c8ae9f74f9a2afeb375339d8fae3bb7b36504b`, `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7`. Total inventory: 1,572 declarations / 190 files. Five new regression declarations are pending runtime verification under UA-101.
 
 UA-101 focused command was widened to match both `account listing` and `single-account lookup` test names; otherwise the two new single-row regressions would have been filtered out. The owner gate now exercises all five new declarations before the full backend suite.
+
+AUD-430 chronology closeout: `docs/PLAN_14_DAYS.md` now names all six implementation/test/inventory commits, as required by the backend documentation-integrity guard. This is static documentation alignment only; UA-101 still requires the focused five-case run and complete backend suite.
