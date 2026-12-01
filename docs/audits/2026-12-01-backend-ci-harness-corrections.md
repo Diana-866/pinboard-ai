@@ -106,3 +106,10 @@ Current code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`; exact-head ru
 
 On code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`, a fresh three-page GitHub comparison covered **716 commits** after `SESSION_BASE`. Every non-documentation implementation/test commit was found either in the audit chronology or in `docs/PLAN_14_DAYS.md`: **0 missing commits**. This matches the full-history chronology guard's acceptance contract. The exact-head Actions run remains the final runtime acceptance.
 
+## Email-verification E2E: migration 164 login-lockout mock
+
+Backend run `46719206965` passed the full 1,567-declaration backend suite and the chronology/inventory guards, then failed in `test/e2e-email-verify.js`. The fake Supabase adapter returned `unknown RPC` for migration 164 functions (`login_lock_state`, `record_failed_login`, `clear_login_failures`), causing the fail-closed 503 path and leaving the E2E assertion without `details.code`. The E2E is about email verification, not lockout, so its mock now returns a deterministic unlocked state and implements the three lockout RPC contracts (plus the admin reset RPC shape) without changing production code or weakening lockout behavior.
+
+- `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8` — add the migration 164 login-lockout RPC mock to the email verification E2E.
+- Current exact-head runs: `46719849366` (Persisted boards integration checks) and `46719849407` (Atomic payment fulfillment integration), queued/in progress on `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8`. No final backend PASS claimed.
+
