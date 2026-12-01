@@ -334,3 +334,13 @@ The full-history CI check surfaced nine pre-existing main commits after the `bef
 - `cd537c3cdb86f51f8c6c63dcc44de90d4720def6` — make billing REST pagination cap sentinel explicit.
 - `18ddcfc23a66d38240e1ebd84afd8c01430de633` — make admin REST pagination cap sentinel explicit.
 - `e54417979f538bde91bed28f125880aff1bea64f` — backend test checkout keeps full history for chronology checks while disabling persisted GitHub credentials.
+
+## Further earlier main commits surfaced by full-history comparison
+
+- `ca3ee79327080df60c2c27fa5a6ad227fafb3fa7` — test capped payment-match reads.
+- `1af375d1bb45fa54e502c688e726cd46d7f5a933` — update inventory for bounded reconciliation reads.
+- `649f6b7ab7a8bd8c442b44fc503a31bc18a52d5e` — fail closed when admin REST reads reach the configured row cap.
+- `3672f618d95c2909fcb489b3c642e76b812010fb` — fail closed when billing REST reads reach the configured row cap.
+- `39ace6f215d1c15dffdc61673078882101ba6171` — test exact admin REST row-cap behavior.
+- `4a4d7faaf31cf610c71c74c677e6b86950069083` — test exact billing REST row-cap behavior.
+
