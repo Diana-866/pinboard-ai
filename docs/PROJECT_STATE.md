@@ -7,7 +7,7 @@
 
 ## Актуальная сверка main — 2026-12-01 (перепроверено)
 
-- Текущий HEAD ветки `main`: `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f` (документальный commit AUD-429).
+- HEAD на момент создания отчёта AUD-429: `89ef9992970683766b9c38a42b752789a7e64f7d`; отчёт создан commit `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f`. Последующая синхронизация документации отражена коммитами `863581a0a482ce14641b50a86b344e9329c23771` (паспорт), `734e3cd0d534e3a7fc840cb49f3e05ddaa65c810` (USER_ACTIONS), `768b54d1600f15ec0a76d15e76e6f31478c7ce1b` (register) и последующим обновлением плана.
 - Последний проверенный implementation/test HEAD: `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`. Все последующие коммиты до `89ef9992970683766b9c38a42b752789a7e64f7d` были документационными; текущий HEAD добавляет только отчёт AUD-429.
 - Exact-head GitHub Actions для `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`: persisted boards `46721931737` PASS (backend/frontend; backend 1,570 passed, 0 failed, 2 skipped; email E2E 50/50); PostgreSQL atomicity `46721933342` PASS; Prodamus checkout/webhook `46721931775` PASS.
 - На текущем documentation-only HEAD `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f` отдельные CI checks не запускались/не требуются для изменения кода; production readiness не подтверждена.
