@@ -2512,7 +2512,7 @@ AUD-425 final backend acceptance: PostgreSQL atomicity run `46716979270` passed 
 
 AUD-425 chronology follow-up: nine additional prior main commits recorded; backend checkout retains full history with `persist-credentials: false`. Latest code/test HEAD `e54417979f538bde91bed28f125880aff1bea64f`; exact-head runs `46718224353` and `46718224670` pending.
 
-AUD-425 chronology: exhaustive comparison across 716 commits after `SESSION_BASE`; 47 missing implementation/test commits added to `docs/PLAN_14_DAYS.md`. Current code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`; runs `46719206965` and `46719207118` pending.
+AUD-425 chronology: exhaustive comparison across 742 commits after `SESSION_BASE`; 47 missing implementation/test commits added to `docs/PLAN_14_DAYS.md`. Current code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`; runs `46719206965` and `46719207118` pending.
 
 AUD-425 E2E follow-up: test-only mock now implements migration 164 login-lockout RPCs for the email verification flow; production enforcement unchanged. Current code/test HEAD `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8`, runs `46719849366` and `46719849407` pending.
 ### AUD-427 — open pull request inventory (2026-12-01)
