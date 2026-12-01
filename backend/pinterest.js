@@ -254,9 +254,16 @@ async function getAccounts(userId, { includeDisconnected = false } = {}) {
   if (!includeDisconnected) {
     query = query.is("disconnected_at", null).not("access_token", "is", null);
   }
-  const { data, error } = await query.order("created_at", { ascending: true });
+  const result = await query.order("created_at", { ascending: true });
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    throw httpError(503, "Не удалось получить список Pinterest-аккаунтов. Повторите запрос позже.");
+  }
+  const { data, error } = result;
   if (error) throw error;
-  return Promise.all((data || []).map(decodeAccountRecord));
+  if (!Array.isArray(data)) {
+    throw httpError(503, "Не удалось получить список Pinterest-аккаунтов. Повторите запрос позже.");
+  }
+  return Promise.all(data.map(decodeAccountRecord));
 }
 
 async function resolveAccount(userId, accountId = null) {
