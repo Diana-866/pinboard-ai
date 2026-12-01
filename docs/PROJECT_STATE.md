@@ -4554,3 +4554,9 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Additional commits: source `e8284c1bd64732c1d3c51b80bb3ff5b65b7b8b71`; tests `d7c8ae9f74f9a2afeb375339d8fae3bb7b36504b`; inventory `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7`.
 - [~] Runtime verification still pending under UA-101; no tests have been executed locally in this session.
 - Audit addendum: `docs/audits/2026-12-01-pinterest-account-list-fail-closed.md`.
+
+### AUD-430 chronology-guard closeout
+
+- [x] Added all six implementation/test/inventory commit SHAs to `docs/PLAN_14_DAYS.md` with their individual reasons. This satisfies the documentation-integrity guard's required evidence path; the test itself remains unexecuted pending UA-101.
+- [x] Audit addendum records why this chronology entry is required. No assertion that documentation-integrity or backend runtime tests have passed.
+- Plan commit: `c01b92aa10f1902a1e74d86f5918d34e47a633d1`; audit addendum commit: `b6915116d6d0e2c88a3b54f8d743477050937b65`.
