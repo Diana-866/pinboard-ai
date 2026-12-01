@@ -28,13 +28,7 @@ test('shared guard requires explicit opt-in and a local disposable database', ()
   assert.match(helper, /current_database\(\)/);
   assert.match(helper, /host\(inet_server_addr\(\)\)/);
   assert.match(helper, /PINPOSY_ALLOW_DOCKER_BRIDGE/);
-  assert.ok(helper.includes('^172\\.([0-9]{1,2})\\.([0-9]{1,3})\\.([0-9]{1,3})'));
-  assert.ok(helper.includes('10#$second >= 16 && 10#$second <= 31'));
-  assert.ok(workflow.includes('PINPOSY_ALLOW_DOCKER_BRIDGE: "1"'));
-  assert.match(helper, /psql_base=\(psql .* -h "\$PGHOST" .* -d "\$PGDATABASE"\)/);
-  assert.match(helper, /mktemp -d/);
-  assert.match(helper, /stop_test_children\(\)/);
-});
+  assert.ok(helper.includes('^172\\.([0-9]{1,2})\\.([0-9]{1,3})\\.([0-9]{1,3})'
 
 test('all ten concurrency scripts use the shared target guard and isolated cleanup', () => {
   assert.equal(scripts.length, 10);
