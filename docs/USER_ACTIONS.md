@@ -4209,7 +4209,16 @@ npm.cmd test
   node --test test/gptunnel-payload.test.js test/ai-provider-base.test.js test/test-inventory.test.js
   npm.cmd test
   ```
-- **Acceptance:** record exact `git rev-parse HEAD`; focused tests pass; inventory reports 1,560 declarations across 190 files; full backend suite exits 0. If the actual inventory differs, provide the complete assertion/output; do not edit the inventory by hand without reconciling test declarations.
+- **Acceptance:** record exact `git rev-parse HEAD`; focused tests pass; inventory reports 1,562 declarations across 190 files (5 in `ai-provider-base.test.js`, 11 in `gptunnel-payload.test.js`); full backend suite exits 0. If the actual inventory differs, provide the complete assertion/output; do not edit the inventory by hand without reconciling test declarations.
 - **Report back:** exact HEAD, each command, pass/fail/skip totals, duration and exit code. Do not send provider keys, tokens, .env contents or customer data.
 - **Safety:** local tests only. Do not call live GPTunnel endpoints, spend credits, connect Pinterest, touch production databases, deploy, or change DNS as part of this task.
+
+## UA-099 — Recheck backend CI after AUD-425 harness fixes
+
+- **Status:** [ ] Await exact-main CI result; owner action only if CI cannot complete.
+- **Reason:** the first full backend run on `b94e709443996c11e6cf5049958bf66480022442` failed three tests: two stale inventory declarations, a shallow-checkout history failure, and one child backend startup failure while using a random shared-range port.
+- **Corrections published:** inventory reconciled to 1,562; backend workflow checkouts now fetch full history; authenticated-read test harness now requests an OS-assigned ephemeral port. Commits are listed in `docs/PLAN_14_DAYS.md` and report `docs/audits/2026-12-01-backend-ci-harness-corrections.md`.
+- **First choice:** inspect latest Actions on current `main`. A successful frontend job alone is not backend acceptance. Confirm backend and PostgreSQL atomicity jobs are complete and green on the final code/test HEAD.
+- **If Actions remain unavailable or fail without usable logs:** run the UA-098 focused tests and full backend suite from current `main`, then report exact SHA, totals, skips, duration and exit codes.
+- **Do not:** edit inventory numbers to make tests green without counting actual declarations; suppress a failing test; run against production DB; execute real payment, Pinterest, Storage or deployment operations.
 
