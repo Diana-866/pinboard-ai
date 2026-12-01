@@ -288,3 +288,4 @@ worker: удаление    →  Supabase
 - `4f9a531f57f4abdfe735c3882d6f9a8405dad253` — documents the CI-only private Docker bridge opt-in; its first run revealed an orphaned assertion tail left in the regression test, removed next.
 - `fd77fc0793ec17f766850e42de6fa31a35c8e075` — attempted to remove the orphaned assertion tail; a static re-fetch showed the tail remained and is removed in the next correction.
 - `73cdd942df44d2a842beb280f3fd7fb53db30616` — removes the stray orphaned tail; the subsequent static review found the first guard assertion itself still truncated, rebuilt next.
+- `fb949d40f63a3cbbc63750204f77b752e31c581d` — rebuilds the Docker bridge contract as a complete self-contained test; the next workflow run validates it together with the explicit allowlist.
