@@ -4225,4 +4225,5 @@ npm.cmd test
 - PostgreSQL disposable clone commands use `--maintenance-db=postgres`; the shell test creates a unique `pinposy_verify_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}` database and cleanup is conditional on successful creation. Do not run this against any shared or production database.
 - PostgreSQL CI networking: `PGHOST` remains loopback; only the disposable service's private 172.16/12 server address is permitted when the CI step explicitly sets `PINPOSY_ALLOW_DOCKER_BRIDGE=1`. Local runs must not set this opt-in unless using the disposable Docker service.
 - Password-reset race fixture now hashes its per-test random user ID with SHA-256 instead of reusing a fixed token hash. This is test-only; no production auth-token rows were read or modified.
+- Email-verification E2E registrations now pass the required terms/privacy consent boolean; do not remove the server-side consent check to make a test pass.
 
