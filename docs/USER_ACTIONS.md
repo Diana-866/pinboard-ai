@@ -4269,7 +4269,7 @@ npm.cmd test
 
 ## UA-101 — Runtime verification of Pinterest account-list fail-closed fix (AUD-430)
 
-- **Status:** [ ] Awaiting owner/local Windows execution. The code, regression tests and inventory are committed to `main`; runtime verification is not available from the current GitHub-only execution context.
+- **Status:** [ ] Awaiting owner/local Windows execution. The code, five regression declarations and inventory are committed to `main`; runtime verification is not available from the current GitHub-only execution context.
 - **Relevant commits:** implementation `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3`; tests `5c3f43e5bfb1b38aa8bd290c1ba8248a712baa10`; inventory `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`.
 - **Purpose:** prove malformed successful PostgREST account-list responses return HTTP 503, preserve DB errors, and do not get mistaken for a legitimate empty Pinterest account list.
 
@@ -4302,8 +4302,8 @@ npm.cmd test
 
 ### Expected result
 
-- Focused run: all three new account-list regressions pass; unrelated tests in the file may be skipped by the name filter.
-- Full backend suite: exit code 0, no failures, and the inventory guard confirms 1,570 declared tests across 190 files. Runtime test count may differ because some tests create nested subtests.
+- Focused run: all five new account-list/single-account regressions pass; unrelated tests in the file may be skipped by the name filter.
+- Full backend suite: exit code 0, no failures, and the inventory guard confirms 1,572 declared tests across 190 files. Runtime test count may differ because some tests create nested subtests.
 - If either command fails, send the exact SHA, failing test name, complete relevant output and exit code. Do not change the inventory to make a failure disappear.
 
 ### Safety
