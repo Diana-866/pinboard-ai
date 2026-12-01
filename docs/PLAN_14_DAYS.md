@@ -266,3 +266,13 @@ worker: удаление    →  Supabase
 - `3d05d09aa3d79ef510cb0d4bdfc17dcf4e9750d6` — contract assertions prevent regressions to the unsupported `createdb/dropdb -d postgres` syntax.
 - `78e978135cbeede165d9b3018fd454435761230f` — assert the disposable concurrency database name is unique and cleanup only targets that clone.
 - `e690cba9aeef39fda39a81a9a0f9f1e13b13ff80` — first attempt to assert `createdb --maintenance-db` usage; CI showed the regex escaped whitespace literally, so it is superseded by an exact command-string assertion.
+
+## 2026-12-01 — AUD-426: Pinterest Trial vs API Sandbox and review video
+
+- Official Pinterest documentation confirms Trial is an access tier on the regular API environment. Trial-created Pins and Boards are creator-only Sandbox entities; this is distinct from the separate API Sandbox host/token.
+- The separate API Sandbox uses `api-sandbox.pinterest.com` and a separate Sandbox token, and explicitly does not support creating video Pins. PR #106 implements this optional API Sandbox environment, not Trial access itself; it remains open and unmerged.
+- Pinterest's Standard-upgrade review asks for an app demo recording showing OAuth and a live Pinterest API action. The access-tier page does not specify technical recording codec/resolution/duration. Do not confuse the app demo video with an organic video Pin.
+- Current official organic video Pin specs (help page checked 2026-12-01): web MP4/M4V; mobile MP4/MOV/M4V; H.264/H.265; 4 seconds–5 minutes; 9:16 / 1080×1920 recommended for full-bleed, with other listed ratios; title 100 chars, description 800 chars. API flow requires register media, upload signed form fields, confirm succeeded, then Create Pin with video_id, media_id and cover_image_url. API Sandbox cannot perform this video-Pin flow.
+- Current main's `backend/pinterest.js` contains image URL Pin creation only; no video media upload flow. No video feature is claimed.
+- Report: `docs/audits/2026-12-01-pinterest-trial-sandbox-video-requirements.md`. No live Pinterest calls or token use.
+
