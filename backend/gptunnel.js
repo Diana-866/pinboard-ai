@@ -225,16 +225,55 @@ async function listModels() {
  * (code 15 / HTTP 410), а имена и цены обновляются. Выбор замены вынесен в чистую
  * функцию: она не ходит в сеть и легко проверяется тестом.
  */
-function chooseFallbackImageModel(models, requestedModel) {
+function modelParamEntries(params) {
+  if (Array.isArray(params)) {
+    return params.filter((entry) => entry && typeof entry === "object" && typeof entry.key === "string");
+  }
+  if (params && typeof params === "object") {
+    return Object.entries(params).map(([key, value]) => ({
+      key,
+      ...(value && typeof value === "object" ? value : {}),
+    }));
+  }
+  return [];
+}
+
+function modelHasParam(params, key) {
+  if (Array.isArray(params) && params.includes(key)) return true;
+  return modelParamEntries(params).some((entry) => entry.key === key);
+}
+
+function getImageAspectRatios(params) {
+  const parameter = modelParamEntries(params).find((entry) => entry.key === "aspect_ratio");
+  const options = parameter && (parameter.options || parameter.values || parameter.enum);
+  if (!Array.isArray(options)) return [];
+  return options
+    .map((option) => typeof option === "string" ? option : option && option.value)
+    .filter((value) => typeof value === "string" && /^[0-9]{1,2}:[0-9]{1,2}$/.test(value));
+}
+
+function chooseFallbackImageModel(models, requestedModel, requestedAspectRatio) {
   const list = Array.isArray(models) ? models : [];
-  return list
-    .filter((m) => m && typeof m.id === "string"
-      && m.id !== requestedModel
-      && Number(m.price) > 0
-      && !(m.deprecated === true)
-      && (Array.isArray(m.params) ? m.params.includes("aspect_ratio")
-        : m.params && Object.prototype.hasOwnProperty.call(m.params, "aspect_ratio")))
-    .sort((a, b) => Number(a.price) - Number(b.price))[0] || null;
+  let candidates = list.filter((m) =>
+    m && typeof m.id === "string" && m.id !== requestedModel &&
+    Number.isFinite(Number(m.price)) && Number(m.price) > 0 &&
+    m.deprecated !== true && modelHasParam(m.params, "aspect_ratio"));
+  if (requestedAspectRatio) {
+    const supported = candidates.filter((m) => {
+      const ratios = Array.isArray(m.aspect_ratios) ? m.aspect_ratios : getImageAspectRatios(m.params);
+      return ratios.includes(requestedAspectRatio);
+    });
+    if (supported.length) {
+      candidates = supported;
+    } else {
+      // Models whose schema explicitly lists other ratios are not safe fallbacks.
+      candidates = candidates.filter((m) => {
+        const ratios = Array.isArray(m.aspect_ratios) ? m.aspect_ratios : getImageAspectRatios(m.params);
+        return ratios.length === 0;
+      });
+    }
+  }
+  return candidates.sort((a, b) => Number(a.price) - Number(b.price))[0] || null;
 }
 
 async function listImageModelsFull() {
@@ -245,7 +284,8 @@ async function listImageModelsFull() {
     id: m.id,
     price: Number(m.price),
     deprecated: m.deprecated === true,
-    params: m.params && typeof m.params === "object" ? Object.keys(m.params) : [],
+    params: modelParamEntries(m.params).map((parameter) => parameter.key),
+    aspect_ratios: getImageAspectRatios(m.params),
   }));
 }
 
