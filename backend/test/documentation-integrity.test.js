@@ -208,7 +208,7 @@ test("every change of this session has a row, and every row points at a reason",
     // Без этого правила каждый такой коммит требовал бы следующего, и цепь не заканчивалась бы.
     if (isDocs && commitFiles(hash).every((file) => file.startsWith("docs/"))) continue;
     // Коммит, названный в плане 14 дней, тоже имеет причину: план — единственный файл записей.
-    if (new RegExp("`" + hash + "`").test(planText)) continue;
+    if (new RegExp("`" + hash + "(?:[0-9a-f]{32})?`").test(planText)) continue;
     // The newest commit cannot cite itself, so the record catches up on the next one.
     if (hash === head) continue;
     missing.push(`${hash} ${subject}`);
