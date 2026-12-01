@@ -357,3 +357,5 @@ worker: удаление    →  Supabase
 
 
 - 2026-12-01, PR #106 `fix/pinterest-trial-sandbox`: исправлены две регрессии backend CI после перехода OAuth callback на атомарный RPC v3. Route-level Supabase double теперь отражает атомарное сохранение `api_environment` вместе с credentials, вместо устаревшего ожидания отдельного post-commit эффекта; security-contract regex исправлен для проверки `IF NOT FOUND ... RAISE EXCEPTION` в миграции 169. Commit: `c9ba782d`. Изменены только тестовые фикстуры/контракт; production-код, `main`, пользовательские БД и настройки интеграций не затрагивались. Повторный CI на новом HEAD ожидается.
+
+- 2026-12-01, PR #106 follow-up: contract assertion for migration 169 now uses the actual JavaScript whitespace matcher (`\s` / `\S`) rather than matching literal backslashes; this corrects the escaping in the previous test-only commit. Commit: `9a0f9de1`. Runtime/CI result remains pending; no production or database changes.
