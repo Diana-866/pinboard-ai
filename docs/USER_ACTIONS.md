@@ -4221,4 +4221,6 @@ npm.cmd test
 - **First choice:** inspect latest Actions on current `main`. A successful frontend job alone is not backend acceptance. Confirm backend and PostgreSQL atomicity jobs are complete and green on the final code/test HEAD.
 - **If Actions remain unavailable or fail without usable logs:** run the UA-098 focused tests and full backend suite from current `main`, then report exact SHA, totals, skips, duration and exit codes.
 - **Do not:** edit inventory numbers to make tests green without counting actual declarations; suppress a failing test; run against production DB; execute real payment, Pinterest, Storage or deployment operations.
+- **Latest exact code/test HEAD:** `8eeb91ca98c462e16f96392c0f77e11105bdbb10`; current Actions run IDs: `46714356167` (backend/frontend) and `46714356061` (PostgreSQL atomicity). Await these before treating UA-099 as accepted.
+- PostgreSQL disposable clone commands use `--maintenance-db=postgres`; the shell test creates a unique `pinposy_verify_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}` database and cleanup is conditional on successful creation. Do not run this against any shared or production database.
 
