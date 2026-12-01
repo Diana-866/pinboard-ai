@@ -432,3 +432,14 @@ test('migration 157 aligns paid fulfillment lock order with account deletion and
   assert.ok(workflow.includes('db/migrations/157_payment_fulfillment_user_first_lifecycle_fence.sql'));
   assert.ok(workflow.includes('backend/test/payment-deletion-lifecycle-fence.integration.sql'));
 });
+
+test('CI provisions non-login Supabase roles before applying the upgrade fixture', () => {
+  const roles = workflow.indexOf('name: Provision Supabase roles for disposable schema');
+  const fixture = workflow.indexOf('name: Prepare disposable schema');
+  assert.ok(roles >= 0 && fixture > roles, 'Supabase roles must exist before fixture grants and revokes');
+  const roleStep = workflow.slice(roles, fixture);
+  assert.match(roleStep, /create role anon nologin/i);
+  assert.match(roleStep, /create role authenticated nologin/i);
+  assert.match(roleStep, /create role service_role nologin bypassrls/i);
+});
+
