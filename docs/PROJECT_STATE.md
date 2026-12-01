@@ -4485,3 +4485,10 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Email verification E2E fixture now passes explicit server-side terms consent to all three registration calls; consent enforcement remains intact.
 - [ ] Current code/test HEAD `f66d46bc16673445364fcd0b141e98113b6fdc18`; Actions `46717610889` (backend/frontend) and `46717611382` (PostgreSQL) are queued. Final acceptance pending.
 
+### AUD-425 follow-up — second chronology reconciliation
+
+- [x] Recorded nine additional historical main commits surfaced by the full-history chronology guard in `docs/PLAN_14_DAYS.md`.
+- [x] Backend test checkout retains full Git history but disables persisted Git credentials (`persist-credentials: false`).
+- [x] PostgreSQL atomicity run `46717611382` passed on `f66d46bc16673445364fcd0b141e98113b6fdc18`.
+- [ ] Current code/test HEAD `e54417979f538bde91bed28f125880aff1bea64f`; exact-head Actions `46718224353` and `46718224670` queued. Backend must pass chronology, 1,567-test inventory, and email verification E2E before acceptance.
+
