@@ -45,3 +45,6 @@ All required workflows completed successfully on main code/test HEAD `6c0dacd8fc
 
 All five workflow files contain the new immutable v7 pins; no old v4 action SHA remains. The code/test changes are limited to CI workflow pins. PRs #8 and #9 remain open but their proposed action upgrades are already applied on main; neither PR was merged or closed.
 
+### Scheduler workflow scope
+
+The scheduler workflow is a manually dispatched one-shot test workflow, not a production cron. The scheduler job passed on the Dependabot PR heads using the same v7 pins, but those branches were based on an older main SHA; this work period did not obtain an exact-main scheduler dispatch result. No live Pinterest publish or scheduled job was triggered.
