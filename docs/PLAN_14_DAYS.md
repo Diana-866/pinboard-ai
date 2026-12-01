@@ -429,3 +429,9 @@ Implementation and regression commits (all six are required entries for the docu
 - `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7` — finalize test inventory at 1,572 declarations / 190 files.
 
 Five new regression declarations cover malformed list envelopes, DB error preservation, valid empty lists, malformed single-row envelopes, and valid missing-row behavior. Runtime verification remains pending under UA-101; no PASS is claimed.
+
+AUD-430 follow-up — account row identity guard:
+- `11aaf88389b2ab0fb77d3594e380a013547e173e` — reject missing account IDs, cross-user rows and missing access tokens before decoding list/single account results.
+- `26ccfc3cb538e874cde5500687f2b3bdff51a0b2` — add malformed row, cross-user, tokenless and valid-decoding regressions.
+- `a90396e3586f4c5ca77d20f4f0f6ff8830ada270` — update the inventory to 1,575 declarations across 190 files.
+- Three additional regressions bring AUD-430 to eight new declarations. Runtime verification remains pending under UA-101.
