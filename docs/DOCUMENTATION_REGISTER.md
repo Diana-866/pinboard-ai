@@ -2502,3 +2502,5 @@ Exact HEAD `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640` runs `46713030226` and `46
 
 Sources checked: Pinterest Access tiers, API Sandbox, Create boards and Pins, and Review Pin specs. No live API requests. Current main is image-only for Pin publishing; PR #106 remains open and unmerged. The API Sandbox cannot create video Pins; do not use it as the environment for video-Pin testing.
 
+AUD-425 follow-up: disposable concurrency runner now uses supported `--maintenance-db=postgres` for clone creation/cleanup; exact-string regression assertions replace the failed regex approach. See the audit addendum. Latest code/test HEAD `8eeb91ca98c462e16f96392c0f77e11105bdbb10`, runs `46714356167` and `46714356061` pending at last check.
+
