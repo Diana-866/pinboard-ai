@@ -68,5 +68,6 @@ jobs:
       - run: node --check textOutputValidation.js
       - run: node --test test/text-output-validation.test.js
       # Full Git history is needed for the chronology guard to validate full SHA references in the plan.
+      # The inventory and chronology guards run in npm test on this exact checkout.
       - run: npm test
       - run: node ../test/e2e-email-verify.js
