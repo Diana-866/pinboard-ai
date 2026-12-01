@@ -25,7 +25,11 @@ test('shared guard requires explicit opt-in and a local disposable database', ()
   assert.match(helper, /localhost\|127\.0\.0\.1\|::1/);
   assert.match(helper, /pinposy_verify_/);
   assert.match(helper, /current_database\(\)/);
-  assert.match(helper, /inet_server_addr\(\)/);
+  assert.match(helper, /host\(inet_server_addr\(\)\)/);
+  assert.match(helper, /PINPOSY_ALLOW_DOCKER_BRIDGE/);
+  assert.match(helper, /172\\\\\.\\\\\(\[0-9\]\{1,2\}\)/);
+  assert.match(helper, /10#\$second >= 16 && 10#\$second <= 31/);
+  assert.ok(workflow.includes('PINPOSY_ALLOW_DOCKER_BRIDGE: "1"'));
   assert.match(helper, /psql_base=\(psql .* -h "\$PGHOST" .* -d "\$PGDATABASE"\)/);
   assert.match(helper, /mktemp -d/);
   assert.match(helper, /stop_test_children\(\)/);
