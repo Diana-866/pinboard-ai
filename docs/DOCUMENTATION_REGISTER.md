@@ -2494,3 +2494,11 @@ Static re-fetch confirmed the changed parser/callsite, three test declarations a
 
 Exact HEAD `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640` runs `46713030226` and `46713029950` were queued; final CI acceptance remains pending. The initial 1,560 inventory was incorrect and is superseded by 1,563. No production or external service mutation.
 
+### AUD-426 — Pinterest Trial, API Sandbox and video requirements (2026-12-01)
+
+| Path | Purpose |
+|---|---|
+| `docs/audits/2026-12-01-pinterest-trial-sandbox-video-requirements.md` | Official documentation comparison: Trial tier vs separate API Sandbox, Standard-upgrade demo video, organic video-Pin constraints, PR #106 disposition |
+
+Sources checked: Pinterest Access tiers, API Sandbox, Create boards and Pins, and Review Pin specs. No live API requests. Current main is image-only for Pin publishing; PR #106 remains open and unmerged. The API Sandbox cannot create video Pins; do not use it as the environment for video-Pin testing.
+
