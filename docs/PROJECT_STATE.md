@@ -4494,8 +4494,9 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 
 ### AUD-425 — exhaustive documentation chronology reconciliation
 
-- [x] Paged the GitHub compare API across all 714 commits after `SESSION_BASE`.
+- [x] Paged the GitHub compare API across all 716 commits after `SESSION_BASE`.
 - [x] Recorded all 47 additional implementation/test commits missing from the old chronology in `docs/PLAN_14_DAYS.md`, with full SHA and original subject.
 - [x] Updated the chronology matcher to recognize abbreviated and full SHA entries; added a regression test.
 - [ ] Current code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`; exact-head runs `46719206965` and `46719207118` are queued. Full backend acceptance is still pending.
+- [x] Final independent preflight on code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`: 716 commits since `SESSION_BASE`, zero unrecorded implementation/test commits.
 
