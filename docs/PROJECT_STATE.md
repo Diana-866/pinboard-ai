@@ -4494,11 +4494,11 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 
 ### AUD-425 — exhaustive documentation chronology reconciliation
 
-- [x] Paged the GitHub compare API across all 742 commits after `SESSION_BASE`.
+- [x] Paged the GitHub compare API across all 750 commits after `SESSION_BASE`.
 - [x] Recorded all 47 additional implementation/test commits missing from the old chronology in `docs/PLAN_14_DAYS.md`, with full SHA and original subject.
 - [x] Updated the chronology matcher to recognize abbreviated and full SHA entries; added a regression test.
 - [ ] Current code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`; exact-head runs `46719206965` and `46719207118` are queued. Full backend acceptance is still pending.
-- [x] Final independent preflight on code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`: 742 commits since `SESSION_BASE`, zero unrecorded implementation/test commits.
+- [x] Final independent preflight on code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`: 750 commits since `SESSION_BASE`, zero unrecorded implementation/test commits.
 
 ### AUD-425 follow-up — email E2E login-lockout mock
 
@@ -4543,4 +4543,4 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] PostgreSQL atomicity `46721933342` PASS.
 - [x] Prodamus checkout/webhook `46721931775` PASS.
 - [x] No Node20 deprecation warning in the new backend run; all five workflow files verified on v7 immutable pins.
-
+- [x] Final preflight at main SHA `46e9094bdc98a4a21a3f0686cef5677e2eec7e25`: 750 commits since `SESSION_BASE`, zero missing non-documentation implementation/test commits.
