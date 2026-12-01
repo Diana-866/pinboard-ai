@@ -4292,7 +4292,7 @@ npm.cmd test
 3. Run focused regressions from the backend directory:
    ```powershell
    cd "X:\!PROGECT\pinboard-ai\backend"
-   node --test --test-name-pattern="account listing|single-account lookup" test/pinterest-refresh.test.js
+   node --test --test-name-pattern="account listing|single-account lookup|includeDisconnected" test/pinterest-refresh.test.js
    ```
 4. If the focused command exits 0, run the complete backend suite:
    ```powershell
