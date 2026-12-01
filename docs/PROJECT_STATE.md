@@ -4449,3 +4449,12 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - **Inventory discrepancy:** owner earlier reported computed 1,458 vs expected 1,461. GitHub main's baseline file currently says 1,458 declarations / 175 files. Re-run local `test/test-inventory.test.js`; do not change baseline without reconciling the exact output.
 - **Safety:** no production DB, payment/provider, deployment, DNS or external state changed.
 - **Next:** owner runs UA-091; if focused and inventory checks pass, continue full backend suite and report exact HEAD/results.
+
+### AUD-426 — Pinterest Trial / API Sandbox / review-video clarification
+
+- [x] Official Pinterest docs checked 2026-12-01. Trial is an access tier on the regular API host; created Pins/Boards are visible only to the creator. The separate API Sandbox uses a separate token and `api-sandbox.pinterest.com`.
+- [x] API Sandbox explicitly does not support creating video Pins. PR #106 implements this optional separate API Sandbox, not Trial access itself; it remains open/unmerged and must not be treated as a prerequisite for Trial or Standard review.
+- [x] Standard-upgrade demo is an app screen recording showing OAuth and a live API action; Pinterest does not publish technical video-file specifications for this review recording.
+- [x] Organic video Pin specs and API upload steps are documented separately in `docs/audits/2026-12-01-pinterest-trial-sandbox-video-requirements.md`.
+- [x] Current main Pinterest publishing path is image-only; video media upload is not implemented. No video support or live Pinterest verification is claimed.
+
