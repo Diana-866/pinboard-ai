@@ -412,3 +412,4 @@ A three-page GitHub comparison of all 750 commits after `SESSION_BASE` found the
 - AUD-425 final acceptance: exact-main backend/frontend run `46720487177` PASS and PostgreSQL atomicity run `46720487295` PASS on code/test HEAD `7d9714b549d29b31fe38861c8b8744d5fcc8463b`.
 - `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8` — upgrade all five GitHub Actions workflows to immutable checkout v7.0.1 and setup-node v7.1.0 pins.
 - AUD-428 final acceptance: v7.0.1 checkout and v7.1.0 setup-node pins verified on all five workflows; persisted boards, PostgreSQL atomicity and Prodamus checkout/webhook workflows all PASS on `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`.
+- AUD-427 follow-up: current open PR count is 69; Dependabot action PRs #8/#9 closed unmerged after the same pins were applied directly to main.
