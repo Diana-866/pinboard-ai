@@ -4265,4 +4265,5 @@ npm.cmd test
 - PR #106 is **not green** despite its body summary: runs `46697285912` and `46697285888` failed backend chronology checks; job `142820685718` lists five missing branch commits. Do not merge. PR branch maintainer must reconcile the chronology and rerun exact-head CI.
 - No user action is needed for this PR correction. Owner-only tasks remain UA-100 (local Windows disposable PostgreSQL replay), Pinterest Trial OAuth/video capture, and VPS/production actions after explicit approval.
 - Audit: `docs/audits/2026-12-01-current-main-and-pr106-recheck.md`.
+- AUD-429 plan/state synchronization: `docs/PLAN_14_DAYS.md` records the exact main CI run IDs and PR #106 chronology failure; the current state snapshot identifies its commit sequence rather than claiming the earlier audit SHA is still HEAD.
 
