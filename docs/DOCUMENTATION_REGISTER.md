@@ -2,9 +2,9 @@
 
 **Repository:** Diana-866/pinboard-ai  
 **Branch:** main  
-**Latest code/test change commit (runtime verification pending):** `f500b172d7370dc50a57dd7609715003af6a82d9`  
-**Documentation closeout commit:** `b32597409054ce2b2fedc7732369a81b2edb21d5`  
-**Inventory refreshed:** 2026-11-18 (supplemental receipt journal entries appended; full metadata inventory refresh not performed)  
+**Latest code/test change commit (runtime verification pending):** `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`  
+**Latest documentation commit before this register update:** `890986e16605e5758ef9bd089f153fa8b1d55e23`  
+**Inventory refreshed:** 2026-12-01 (supplemental audit receipts appended; full metadata inventory refresh not performed)  
 **Scope:** all documentation files under docs/ (Markdown and SQL), excluding this register itself.
 
 ## Interpretation
@@ -2546,3 +2546,15 @@ AUD-428 note: scheduler one-shot workflow was not dispatched on exact main; its 
 AUD-429: main implementation/test HEAD `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8` passed runs `46721931737`, `46721933342`, `46721931775`. PR #106 head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3` remains open and has failing backend chronology checks (runs `46697285912`, `46697285888`); no merge performed.
 AUD-429 additionally recorded in `docs/PLAN_14_DAYS.md`; the state/action/register updates are separate sequential commits to preserve auditable file SHAs.
 
+
+
+### AUD-430 — Pinterest account-list fail-closed correction (2026-12-01)
+
+| Path | Purpose |
+|---|---|
+| `backend/pinterest.js` | Reject malformed successful PostgREST account-list envelopes with HTTP 503; preserve DB errors; accept valid empty arrays |
+| `backend/test/pinterest-refresh.test.js` | Three regressions for malformed envelopes, database-error propagation and valid empty account lists |
+| `backend/test/test-inventory.json` | Updated baseline to 1,570 declarations across 190 test files |
+| `docs/audits/2026-12-01-pinterest-account-list-fail-closed.md` | Root cause, exact commit/blob SHAs, static verification and runtime limitations |
+
+Code/test commits: `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3`, `5c3f43e5bfb1b38aa8bd290c1ba8248a712baa10`, `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`. Runtime verification is pending under UA-101; no test PASS is claimed.
