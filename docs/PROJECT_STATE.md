@@ -4552,3 +4552,6 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - It does not touch `PIN_TRIAL`, existing clusters or production. Exact step-by-step instructions and expected output are in `docs/USER_ACTIONS.md` → UA-100.
 - GitHub Actions already passed the Linux PostgreSQL migration/concurrency suite; this local task is separate Windows-specific evidence.
 
+### AUD-427 follow-up — current PR backlog
+
+- GitHub currently reports 69 open PRs (down from the 71-PR snapshot). Dependabot PRs #8 and #9 closed unmerged after their action version updates landed on main; no manual PR close/merge action was taken.
