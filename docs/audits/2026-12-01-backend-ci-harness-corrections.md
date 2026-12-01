@@ -1,0 +1,45 @@
+# AUD-425 — Backend CI failures: inventory, checkout history, port allocation and PostgreSQL roles
+
+**Date:** 2026-12-01  
+**Initial failing code/test HEAD:** `b94e709443996c11e6cf5049958bf66480022442`  
+**Current code/test HEAD at report creation:** `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640`
+
+## Initial evidence
+
+GitHub Actions run `46711823234` (Persisted boards integration checks) completed with frontend PASS and backend FAIL. Backend output: 1,567 Node subtests, 1,561 passed, 3 failed, 3 skipped. Three distinct failures were identified:
+
+1. `test-inventory.test.js`: actual declaration count was 1,562 while the inventory baseline recorded 1,560. The existing `ai-provider-base.test.js` contained five declarations while its inventory entry was three. The initial AUD-424 inventory adjustment had failed to account for those two pre-existing declarations.
+2. `documentation-integrity.test.js`: eight referenced commit IDs were all confirmed to exist through the GitHub API and to be ancestors of main. The workflow used the default shallow checkout, so `git cat-file -e` could not see those historical commit objects.
+3. `api-authenticated-reads.test.js`: one child backend exited before the listen callback; output showed startup diagnostics followed by an uncaught `Error`. The harness selected a random port from a shared 2,000-port range, making cross-process port collision the leading explanation. The exact error code was not visible in the initial log.
+
+Separately, PostgreSQL run `46711823274` failed during migration 039 with the explicit error `role "anon" does not exist`. The disposable service was a plain PostgreSQL instance, not a Supabase cluster, but the migration correctly revokes privileges from Supabase roles.
+
+## Corrections published directly to main
+
+| Commit | Change |
+|---|---|
+| `f72e866fe41174b901ea7a20e900db89c4bf2b83` | Reconcile the inventory to 1,562 declarations and correct `ai-provider-base.test.js` from 3 to 5 |
+| `bcc77d76a086305cc162d1752343f331b603c350` | Allocate a loopback port through the OS instead of choosing from a shared random range |
+| `b130d39f3e786988865fe2ddda69760a81beb164`, `8f5727689b93691b432ace8af1ddcb3fbfe2edf6`, `0a9ea3f1eeaa47f0a5908bb5b98d53e8a6f8ede7` | Set `fetch-depth: 0` on backend workflow checkouts so commit-history integrity checks can inspect the main ancestry |
+| `3335c4f62bbc70e4743370327856aa30a5d5a56e` | Provision `anon`, `authenticated` and `service_role` as non-login roles in the disposable PostgreSQL service; extend the atomic workflow through migrations 162–167 |
+| `b6ede6480d83b46a0c521a61aeb3288c618d225f` | Align the upgrade-fixture comment with workflow role provisioning |
+| `d2c2513f858e8e871a0d7bd59ada1bf0ccdc1a39` | Extend the Windows disposable PostgreSQL replay guard to the complete 010–167 chain (158 migrations) |
+| `58e174ccb2a9d27175445d1a29a830a7cb550372`, `68a9e963026d9566c036e1ddfdc4e976701a8bd6` | Update CI runner contract and canonical migration-chain tests to require 010–167 |
+| `9768d636c41054afd543f1ed8a07391bba3019a6`, `2e4d938d474f1d197e88b20cd86a9e5c1dc06f24` | Safely expose `EADDRINUSE` as an allowlisted diagnostic code and assert it without logging error text |
+| `a97c7abd4a02e7f2d47e0a126037498a2ad6038d` | Add a regression test proving Supabase roles are provisioned before the PostgreSQL upgrade fixture |
+| `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640` | Update inventory to 1,563 declarations / 190 files after adding the role-provisioning regression test |
+
+The OS-assigned port reduces the collision class but is not a mathematical reservation after the probe socket closes; the fresh CI result remains the acceptance test. Safe logging now makes an actual `EADDRINUSE` visible as a static code without exposing the raw message.
+
+## Verification status
+
+- Static re-fetch confirmed workflow role setup precedes the fixture, migrations 162–167 are included, Windows replay and contract tests target 010–167, and the inventory says 1,563 declarations / 190 files.
+- GitHub run `46713030226` (Persisted boards integration checks) and `46713029950` (Atomic payment fulfillment integration) were queued on exact HEAD `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640` at report time. No final PASS is claimed.
+- Earlier runs after partial fixes are not acceptance for final HEAD. Run IDs and conclusions are preserved in the GitHub Actions UI.
+- No production database, production data, payment, Pinterest API, Storage, DNS or deployment was touched.
+
+## Remaining acceptance
+
+1. Wait for both exact-HEAD runs above and inspect every failed job log. Backend, frontend and PostgreSQL atomicity must all complete successfully.
+2. If any run fails, fix the actual cause, add/adjust a regression test, update the inventory and rerun on the new exact HEAD.
+3. Confirm the migration runner applies 010–167 in the disposable local verification cluster only when the owner runs UA-098/099; this session did not connect to any database.
