@@ -230,3 +230,20 @@ worker: удаление    →  Supabase
 - Файлы развёртывания созданы (`deploy/`), но **ни один образ не собирался**: Docker на машине разработки отсутствует. Статус `[~]` — сделано, не проверено.
 - Бэкенд запускается как `node index.js`, воркеры — отдельными процессами (`npm run worker`, `npm run worker:account-deletion`).
 - Публикации в Pinterest Trial идут в песочницу. Реальный пин на реальной доске в Trial не появляется — это не обещание и не проверка.
+
+## 2026-12-01 — AUD-424/AUD-425: GPTunnel fallback and CI reliability
+
+### AUD-424 — GPTunnel image-model schema fallback
+- Root cause: provider `params[]` descriptor arrays were treated as objects, so `Object.keys(array)` returned numeric indexes rather than parameter names; the fallback selector also lacked the requested ratio.
+- Code/test commits: `fff3d306374bef9189c3daff6ae26e99ecdccb48` (schema parser), `a4b4feeb93252e5373a0eb47bae8eaa49e99bba2` (ratio passed to selector), `7b239139881a656ee0fd30944eabf27730332efb` (three regressions), `b94e709443996c11e6cf5049958bf66480022442` (initial inventory update).
+- The first inventory update recorded 1,560, but the CI inventory test revealed two pre-existing declarations in `ai-provider-base.test.js` were absent from the baseline. Corrected in AUD-425 below; the current correct inventory is 1,562, not 1,560.
+
+### AUD-425 — backend CI failures and harness corrections
+- GitHub Actions on code/test HEAD `b94e709443996c11e6cf5049958bf66480022442` reported frontend PASS, backend FAIL and PostgreSQL atomicity still in progress. Backend log: 1,561 passed, 3 failed, 3 skipped.
+- Failures and corrections:
+  1. Test inventory: current declaration count was 1,562 while baseline was 1,560; two existing `ai-provider-base.test.js` declarations were missing from the baseline. Corrected total to 1,562 and that file from 3 to 5. Commit `f72e866fe41174b901ea7a20e900db89c4bf2b83`.
+  2. Documentation integrity: all eight cited commit IDs were confirmed to exist via GitHub, but the workflow checkout had only the default shallow history. Added `fetch-depth: 0` to the checkout steps in the backend test workflows. Commits `b130d39f3e786988865fe2ddda69760a81beb164`, `8f5727689b93691b432ace8af1ddcb3fbfe2edf6`, `0a9ea3f1eeaa47f0a5908bb5b98d53e8a6f8ede7`.
+  3. Authenticated-read test startup: one child backend failed before the listen callback while the test allocated a random port from a shared 2,000-port range. Replaced that allocation with an OS-assigned ephemeral loopback port. This removes the shared-range collision class; a fresh CI run is required to confirm. Commit `bcc77d76a086305cc162d1752343f331b603c350`.
+- Exact-head verification of the corrections is pending; do not claim backend PASS until the rerun completes. The current local environment was not used to execute Node tests.
+- All changes are limited to test fixtures, CI checkout depth and regression coverage. No production DB, payment provider, Pinterest, Storage, DNS or deployment operation.
+
