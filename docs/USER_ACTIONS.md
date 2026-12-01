@@ -4192,3 +4192,24 @@ npm.cmd test
 - **Не присылать в чат:** `PINTEREST_CLIENT_ID`, `SECRET` и токены. Они вносятся прямо в `deploy/.env` на сервере.
 - **Зачем:** при другом адресе возврата Pinterest вернёт `redirect_uri_mismatch`, и подключение аккаунта не пройдёт (дни 5–9).
 - **Уже исправлено на стороне кода:** старт подключения сохраняет префикс `/api` (коммит `4b9715fd`); без этого правка адреса не помогла бы.
+
+## UA-098 — Runtime acceptance for GPTunnel image-model schema fallback (AUD-424)
+
+- **Status:** [ ] Awaiting exact-HEAD CI completion or owner/local runtime evidence.
+- **Code/test HEAD:** `b94e709443996c11e6cf5049958bf66480022442`. The following documentation commits do not change runtime code.
+- **Why:** the previous fallback parser treated the provider's `params[]` descriptors as an object and converted them to numeric array indexes. The fix parses descriptor keys and exact `aspect_ratio` options; three regression tests cover parsing, matching and fail-closed selection.
+- **First choice:** inspect GitHub Actions runs `46711823274` and `46711823234` and confirm they completed successfully on this exact HEAD. A queued/in-progress run is not acceptance; a failed-before-steps run is not a test result.
+- **If CI does not run the complete backend suite, from a clean checkout of the exact code/test HEAD in PowerShell:**
+  ```powershell
+  git fetch origin
+  git checkout main
+  git pull --ff-only origin main
+  git rev-parse HEAD
+  cd backend
+  node --test test/gptunnel-payload.test.js test/ai-provider-base.test.js test/test-inventory.test.js
+  npm.cmd test
+  ```
+- **Acceptance:** record exact `git rev-parse HEAD`; focused tests pass; inventory reports 1,560 declarations across 190 files; full backend suite exits 0. If the actual inventory differs, provide the complete assertion/output; do not edit the inventory by hand without reconciling test declarations.
+- **Report back:** exact HEAD, each command, pass/fail/skip totals, duration and exit code. Do not send provider keys, tokens, .env contents or customer data.
+- **Safety:** local tests only. Do not call live GPTunnel endpoints, spend credits, connect Pinterest, touch production databases, deploy, or change DNS as part of this task.
+
