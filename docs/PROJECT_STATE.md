@@ -4500,3 +4500,9 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [ ] Current code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`; exact-head runs `46719206965` and `46719207118` are queued. Full backend acceptance is still pending.
 - [x] Final independent preflight on code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`: 716 commits since `SESSION_BASE`, zero unrecorded implementation/test commits.
 
+### AUD-425 follow-up — email E2E login-lockout mock
+
+- [x] Backend run `46719206965` passed the full 1,567-declaration backend suite and chronology/inventory guards, then failed in the email-verification E2E because the fake Supabase adapter did not implement migration 164 login-lockout RPCs.
+- [x] Added deterministic unlocked-state mock responses for the lockout RPCs in `test/e2e-email-verify.js`; production lockout enforcement is unchanged.
+- [ ] Current code/test HEAD `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8`; exact-head runs `46719849366` and `46719849407` are in progress. Await final results.
+
