@@ -4472,3 +4472,9 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Added regression assertions and corrected their literal matching.
 - [ ] Current code/test HEAD `6bf2fff8052279a090bad5b1bc443fe57c162996`; Actions `46714948609` and `46714948557` are pending. No final PASS claimed.
 
+### AUD-425 follow-up — auth recovery concurrency fixture collision
+
+- [x] PostgreSQL atomicity reached the concurrency suite after migrations/roles/bridge guard. It exposed a duplicate `auth_tokens.token_hash` because the auth-recovery race fixture used a constant hash already present in the cloned SQL test data.
+- [x] Changed the test fixture to derive a SHA-256 token hash from its unique random user ID; added a regression assertion forbidding the old constant.
+- [ ] Current code/test HEAD `71d47f533e78d5e275cdf2547b57dd1b82a0a1e6`; Actions `46716232359` and `46716232329` queued. Wait for all suites; no PASS claimed.
+
