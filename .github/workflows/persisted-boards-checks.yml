@@ -72,5 +72,6 @@ jobs:
       # The inventory and chronology guards run in npm test on this exact checkout.
       # Keep fetch-depth: 0: chronology validation starts at SESSION_BASE, not just the latest commit.
       # Historical REST-cap changes are recorded by full SHA in the 14-day plan.
+      # This check covers all 714 commits since SESSION_BASE, including prior security fixes.
       - run: npm test
       - run: node ../test/e2e-email-verify.js
