@@ -435,3 +435,9 @@ AUD-430 follow-up — account row identity guard:
 - `26ccfc3cb538e874cde5500687f2b3bdff51a0b2` — add malformed row, cross-user, tokenless and valid-decoding regressions.
 - `a90396e3586f4c5ca77d20f4f0f6ff8830ada270` — update the inventory to 1,575 declarations across 190 files.
 - Three additional regressions bring AUD-430 to eight new declarations. Runtime verification remains pending under UA-101.
+
+AUD-430 compatibility follow-up — preserve explicit disconnected-account inventory:
+- `a4621f8efd7440283b245141754349252fddb705` — require access tokens only for active account reads; preserve tokenless disconnected rows when `includeDisconnected: true`.
+- `45a3f449f694e315c5aaad3cb59d1948e3bfd936` — add the disconnected-account regression.
+- `f63aaa4a260be8bc1704dd462ae0b604e78957dd` — update inventory to 1,576 declarations / 190 files.
+- AUD-430 total: nine new regression declarations. Runtime verification remains pending under UA-101.
