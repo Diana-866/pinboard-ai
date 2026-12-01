@@ -30,6 +30,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 function createSupabaseDouble() {
   const state = {
     account: null,
+    accountListResult: undefined,
     accountReads: 0,
     updates: [],
     updateResults: [],
@@ -68,7 +69,10 @@ function createSupabaseDouble() {
           return Promise.resolve({ data: state.activeLeaseRow, error: state.activeLeaseError }).then(resolve, reject);
         }
         state.accountReads += 1;
-        return Promise.resolve({ data: state.account ? [state.account] : [], error: null }).then(resolve, reject);
+        const result = state.accountListResult === undefined
+          ? { data: state.account ? [state.account] : [], error: null }
+          : state.accountListResult;
+        return Promise.resolve(result).then(resolve, reject);
       },
     };
     return builder;
@@ -119,7 +123,7 @@ require.cache[axiosPath] = {
 };
 
 delete require.cache[pinterestPath];
-const { refreshAccessToken, resolveAccount } = require("../pinterest");
+const { refreshAccessToken, resolveAccount, getAccounts } = require("../pinterest");
 
 function accountRow(overrides = {}) {
   return {
@@ -142,6 +146,7 @@ function accountRow(overrides = {}) {
 async function reset({ account, acquire = true } = {}) {
   const row = account || accountRow();
   db.state.account = row;
+  db.state.accountListResult = undefined;
   db.state.accountReads = 0;
   db.state.updates = [];
   db.state.updateResults = [];
@@ -162,6 +167,34 @@ async function reset({ account, acquire = true } = {}) {
 function rpcNames() {
   return db.state.rpcCalls.map((call) => call.name);
 }
+
+test("account listing rejects malformed successful PostgREST envelopes instead of reporting no account", async () => {
+  for (const malformed of [
+    null,
+    { data: null, error: null },
+    { data: { id: ACCOUNT_ID }, error: null },
+  ]) {
+    db.state.accountListResult = malformed;
+    await assert.rejects(
+      () => getAccounts(USER_ID),
+      (error) => error.httpStatus === 503
+    );
+  }
+  db.state.accountListResult = undefined;
+});
+
+test("account listing preserves database errors", async () => {
+  const databaseError = new Error("account query unavailable");
+  db.state.accountListResult = { data: null, error: databaseError };
+  await assert.rejects(() => getAccounts(USER_ID), (error) => error === databaseError);
+  db.state.accountListResult = undefined;
+});
+
+test("account listing accepts a valid empty array", async () => {
+  db.state.accountListResult = { data: [], error: null };
+  assert.deepEqual(await getAccounts(USER_ID), []);
+  db.state.accountListResult = undefined;
+});
 
 test("a refresh that sees a newer row from another instance does not call Pinterest", async () => {
   const snapshot = await reset({ acquire: false });
