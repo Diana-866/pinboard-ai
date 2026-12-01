@@ -261,3 +261,6 @@ worker: удаление    →  Supabase
 - `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640` — test inventory raised to 1,563 declarations / 190 files after the added role-provisioning test.
 
 - `e6df54f80e9c661ca206a78949769605b9ef6542` — strengthen the PostgreSQL CI contract test to assert role provisioning and every migration from 162 through 167.
+
+- `6a65708e306545faa98947d0abd0a05996597a3b` — use PostgreSQL's supported `--maintenance-db=postgres` option for disposable concurrency clone creation and cleanup.
+- `3d05d09aa3d79ef510cb0d4bdfc17dcf4e9750d6` — contract assertions prevent regressions to the unsupported `createdb/dropdb -d postgres` syntax.
