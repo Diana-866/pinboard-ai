@@ -2506,3 +2506,5 @@ AUD-425 follow-up: disposable concurrency runner now uses supported `--maintenan
 
 AUD-425 Docker bridge follow-up: the CI-only opt-in allows only private 172.16/12 server addresses after `host(inet_server_addr())` normalization; PGHOST itself stays loopback. Latest code/test HEAD `6bf2fff8052279a090bad5b1bc443fe57c162996`; runs `46714948609` and `46714948557` pending.
 
+AUD-425 auth recovery follow-up: fixed constant token-hash collision in the disposable concurrency fixture by deriving the hash from its random user ID; current CI run IDs `46716232329` and `46716232359` pending on `71d47f533e78d5e275cdf2547b57dd1b82a0a1e6`.
+
