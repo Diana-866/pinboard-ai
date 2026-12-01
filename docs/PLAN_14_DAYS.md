@@ -320,4 +320,4 @@ The full-history CI check surfaced nine pre-existing main commits after the `bef
 - `5c77e59f8d26b6407ff1ba108d275cc332ba1a97` — expose the account-deletion inventory tab.
 - `82986881a2a417795a7d786645bbf15995a58035` — add the account-deletion inventory panel.
 - `c70e40abb9486bfaa4bcac242a4115ca20819312` — update email-verification E2E registration calls to pass required terms consent after server-side consent became mandatory.
-
+- `f66d46bc16673445364fcd0b141e98113b6fdc18` — documents that the email-verification E2E flow supplies the newly mandatory terms/privacy consent boolean.
