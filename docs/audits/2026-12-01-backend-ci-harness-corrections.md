@@ -86,3 +86,13 @@ Newest Actions runs on code/test HEAD `71d47f533e78d5e275cdf2547b57dd1b82a0a1e6`
 - The backend workflow's following E2E step had not yet been reached in that run. Inspection found `test/e2e-email-verify.js` called `auth.register` without the newly mandatory `termsAccepted=true` argument. Updated all three E2E registration flows to provide the explicit consent value; no production consent policy was weakened.
 - Newest runs on code/test HEAD `f66d46bc16673445364fcd0b141e98113b6fdc18`: `46717610889` (Persisted boards integration checks) and `46717611382` (Atomic payment fulfillment integration) were queued. These are the current acceptance runs; no final backend PASS is claimed until they finish.
 
+## Further chronology reconciliation and checkout hardening
+
+Backend run `46717610889` on `f66d46bc16673445364fcd0b141e98113b6fdc18` passed frontend and all backend checks except the chronology guard. It identified nine more earlier commits after the `before-finish` boundary; these are now recorded in `docs/PLAN_14_DAYS.md` with their full SHAs and reasons. The full-SHA matcher regression remains in place.
+
+The same run's full backend test phase stopped before the email E2E script because of the chronology failure. The E2E consent calls were already corrected in `c70e40abb9486bfaa4bcac242a4115ca20819312`; the next full backend run will execute that script.
+
+The backend test checkout now sets `persist-credentials: false` while retaining `fetch-depth: 0`. This keeps the full local Git history needed by integrity tests without leaving the workflow token in the checkout's Git configuration. Commit: `e54417979f538bde91bed28f125880aff1bea64f`.
+
+PostgreSQL atomicity run `46717611382` completed **successfully** on `f66d46bc16673445364fcd0b141e98113b6fdc18`; backend run `46717610889` failed only at chronology. New exact-head runs on `e54417979f538bde91bed28f125880aff1bea64f`: `46718224353` (Persisted boards integration checks) and `46718224670` (Atomic payment fulfillment integration) were queued. No final backend PASS is claimed.
+
