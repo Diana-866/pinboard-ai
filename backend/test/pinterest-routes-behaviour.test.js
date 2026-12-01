@@ -581,10 +581,13 @@ test("sandbox OAuth keeps consent on Pinterest.com and exchanges tokens on the s
   process.env.PINTEREST_ENV = "sandbox";
   const app = await startApp((state) => {
     state.rpc.begin_pinterest_oauth_attempt = async () => ({ data: 7, error: null });
-    state.rpc.commit_pinterest_oauth_attempt_v3 = async () => ({
-      data: { ok: true, account_id: ACCOUNT_ID },
-      error: null,
-    });
+    state.rpc.commit_pinterest_oauth_attempt_v3 = async (params) => {
+      // The v3 RPC commits credentials and api_environment in one database transaction.
+      // Mirror that atomic side effect in this route-level Supabase double.
+      const account = state.accounts.find((row) => row.id === ACCOUNT_ID);
+      if (account) account.api_environment = params.p_api_environment;
+      return { data: { ok: true, account_id: ACCOUNT_ID }, error: null };
+    };
     state.axiosGet["GET /user_account"] = {
       status: 200,
       data: { id: "pinterest-user-1", username: "pinposy" },
