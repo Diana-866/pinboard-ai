@@ -4528,3 +4528,12 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [ ] Separate remaining work: local Windows disposable-cluster verification, review/triage of 71 open PRs, live Pinterest Trial access and screen-recorded Standard demo after owner authorization, Russian VPS move after explicit approval, production smoke/payment/mail verification after explicit approval.
 - Audit: `docs/audits/2026-12-01-backend-ci-harness-corrections.md`.
 
+### AUD-428 — GitHub Actions Node runtime upgrade
+
+- [x] Replaced all five workflow references to Node20-era `actions/checkout@v4` / `actions/setup-node@v4` with immutable v7.0.1 / v7.1.0 SHAs in one main commit `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`.
+- [x] Re-fetched all five workflow files; no old action SHA remains. Node project runtime remains 22. Full history and `persist-credentials: false` preserved.
+- [x] Prodamus checkout/webhook workflow `46721931775` passed.
+- [ ] Exact-head persisted boards `46721931737` and PostgreSQL atomicity `46721933342` pending at last check.
+- [x] Dependabot PRs #8/#9 not merged or closed; their version pins were applied directly to main after reviewing their stale-base diffs.
+- Audit: `docs/audits/2026-12-01-github-actions-node24-upgrade.md`.
+
