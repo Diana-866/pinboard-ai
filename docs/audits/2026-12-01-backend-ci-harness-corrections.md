@@ -98,7 +98,11 @@ PostgreSQL atomicity run `46717611382` completed **successfully** on `f66d46bc16
 
 ## Exhaustive chronology preflight
 
-The GitHub compare API was paged across all **714 commits** after the audit's `SESSION_BASE` boundary. The active plan now contains the full SHA and original subject for every non-documentation implementation/test commit that was absent from the older audit chronology (including the 47 additional commits surfaced in the final pass). The documentation-integrity matcher accepts both abbreviated and full SHA entries and has a dedicated regression test. This is a reconciliation of existing history; no code behavior was changed by these historical entries.
+The GitHub compare API was paged across all **716 commits** after the audit's `SESSION_BASE` boundary. The active plan now contains the full SHA and original subject for every non-documentation implementation/test commit that was absent from the older audit chronology (including the 47 additional commits surfaced in the final pass). The documentation-integrity matcher accepts both abbreviated and full SHA entries and has a dedicated regression test. This is a reconciliation of existing history; no code behavior was changed by these historical entries.
 
 Current code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`; exact-head runs `46719206965` (Persisted boards integration checks) and `46719207118` (Atomic payment fulfillment integration) were queued. These are the current acceptance runs. The previous run `46718756921` is expected to fail because it checked out before the final 47 entries were appended.
+
+### Final exhaustive preflight result
+
+On code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`, a fresh three-page GitHub comparison covered **716 commits** after `SESSION_BASE`. Every non-documentation implementation/test commit was found either in the audit chronology or in `docs/PLAN_14_DAYS.md`: **0 missing commits**. This matches the full-history chronology guard's acceptance contract. The exact-head Actions run remains the final runtime acceptance.
 
