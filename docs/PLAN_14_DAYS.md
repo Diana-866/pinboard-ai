@@ -405,4 +405,4 @@ A three-page GitHub comparison of all 714 commits after `SESSION_BASE` found the
 - `e3c7b44b68a3ac1ed2d6bcc43dbaf96119743cf3` — test(inventory): register scoped task truncation regression.
 - `64f2bdefe340d13daa28d6cd60d10765c26a3917` — fix(admin): report truncated payment creation queue.
 - `12042f5c3d4e8bed4e6216b376aa1f91d1d0173c` — document the full SESSION_BASE chronology and REST-cap audit index.
-
+- `d1017b78af3d3d94afef983f8862fa1602699cce` — records the exhaustive SESSION_BASE-to-HEAD chronology coverage in the backend workflow configuration.
