@@ -257,3 +257,5 @@ worker: удаление    →  Supabase
 - `2e4d938d474f1d197e88b20cd86a9e5c1dc06f24` — regression assertion confirms the safe address-in-use diagnostic.
 - Exact-head Actions rerun is pending. The first PostgreSQL workflow failure was confirmed as `role "anon" does not exist` during migration 039; the new workflow creates the required non-login Supabase roles in its disposable service database. No shared or production database is involved.
 
+- `a97c7abd4a02e7f2d47e0a126037498a2ad6038d` — regression test ensures CI creates the required non-login Supabase roles before the upgrade fixture.
+- `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640` — test inventory raised to 1,563 declarations / 190 files after the added role-provisioning test.
