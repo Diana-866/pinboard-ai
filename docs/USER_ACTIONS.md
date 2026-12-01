@@ -4209,7 +4209,7 @@ npm.cmd test
   node --test test/gptunnel-payload.test.js test/ai-provider-base.test.js test/test-inventory.test.js
   npm.cmd test
   ```
-- **Acceptance:** record exact `git rev-parse HEAD`; focused tests pass; inventory reports 1,562 declarations across 190 files (5 in `ai-provider-base.test.js`, 11 in `gptunnel-payload.test.js`); full backend suite exits 0. If the actual inventory differs, provide the complete assertion/output; do not edit the inventory by hand without reconciling test declarations.
+- **Acceptance:** record exact `git rev-parse HEAD`; focused tests pass; inventory reports 1,563 declarations across 190 files (5 in `ai-provider-base.test.js`, 11 in `gptunnel-payload.test.js`); full backend suite exits 0. If the actual inventory differs, provide the complete assertion/output; do not edit the inventory by hand without reconciling test declarations.
 - **Report back:** exact HEAD, each command, pass/fail/skip totals, duration and exit code. Do not send provider keys, tokens, .env contents or customer data.
 - **Safety:** local tests only. Do not call live GPTunnel endpoints, spend credits, connect Pinterest, touch production databases, deploy, or change DNS as part of this task.
 
