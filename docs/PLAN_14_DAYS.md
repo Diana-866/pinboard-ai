@@ -305,3 +305,19 @@ worker: удаление    →  Supabase
 - `5a9118fb70db1d9d56bc8ab04cf810ef8f7f25a4` — records the additional documentation-integrity test declaration in the inventory.
 - `d7f66a06ed03a62b0bb01121c95419f799341233` — documents why the backend workflow fetches full Git history for chronology checks.
 - `60128eae23684e4baf57ad999382030c29f5a76f` — documents the full-checkout requirement for backend documentation/inventory guards; the next backend run revealed the email-verification E2E fixture omitted the newly required terms-consent argument.
+
+## Earlier main commits surfaced by the chronology guard (2026-12-01)
+
+The full-history CI check surfaced nine pre-existing main commits after the `before-finish` boundary that were not yet named in the 14-day plan. They are now recorded here; this is documentation reconciliation, not new implementation work.
+
+- `d1b9231ea172901ea87b92288b367a5526b1bd64` — initial retired-image-model fallback.
+- `a18c58c1296edd9b01d049368724d1dfff4f7eb5` — include provider HTTP status in AI failure diagnostics.
+- `95ecb0611efc8e6a507add2ff24ee03a59aa24e3` — admin account-deletion inventory UI label.
+- `5530f90207c0470c683edf324c78b4df71086053` — validate deletion-inventory payload.
+- `7ec3871f90fc5fc45e7925ad5a4e830c33746cc7` — correct deletion-panel read-only assertion.
+- `d1120e2feb40ad8d4f41bd28924531d70c379208` — clear stale deletion inventory after errors.
+- `b08f477126531fddab6c71a8bfb41c0cb43fac6c` — cover deletion inventory panel safety.
+- `5c77e59f8d26b6407ff1ba108d275cc332ba1a97` — expose the account-deletion inventory tab.
+- `82986881a2a417795a7d786645bbf15995a58035` — add the account-deletion inventory panel.
+- `c70e40abb9486bfaa4bcac242a4115ca20819312` — update email-verification E2E registration calls to pass required terms consent after server-side consent became mandatory.
+
