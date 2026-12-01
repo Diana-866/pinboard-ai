@@ -344,3 +344,12 @@ The full-history CI check surfaced nine pre-existing main commits after the `bef
 - `39ace6f215d1c15dffdc61673078882101ba6171` — test exact admin REST row-cap behavior.
 - `4a4d7faaf31cf610c71c74c677e6b86950069083` — test exact billing REST row-cap behavior.
 
+## Further main commits surfaced by REST-capacity chronology checks
+
+- `2e676b0e22815453357285b02853cc34d2b70533` — test admin reservation matching at the exact REST cap.
+- `095ac7f6973b27617e1a083668a3e9e6ca4288c9` — reject capped billing payment-match queries.
+- `3149361bb8303ac23ea9722eb0ec57a11d2dc459` — fail closed on capped admin reservation-match reads.
+- `7d8d946e3658569cbae75746ea95491c4b220300` — update admin payment-request inventory after bounded-read tests.
+- `ff5d92c32a5bde0d797b5984b58ebc6650e83fce` — cover payment-creation queue truncation.
+- `e4a1f801bfd52d7344441a558934f644fa416eb3` — document that the chronology guard validates the full SESSION_BASE-to-HEAD history.
+
