@@ -138,6 +138,18 @@ function chronologyRows(source) {
   return rows;
 }
 
+function planMentionsCommit(source, abbreviatedHash) {
+  return new RegExp("`" + abbreviatedHash + "(?:[0-9a-f]{32})?`").test(source);
+}
+
+test("the session plan accepts both abbreviated and full commit IDs", () => {
+  const abbreviated = "c85bfcf4";
+  const full = abbreviated + "0123456789abcdef0123456789abcdef";
+  assert.equal(planMentionsCommit(`\`${abbreviated}\``, abbreviated), true);
+  assert.equal(planMentionsCommit(`\`${full}\``, abbreviated), true);
+  assert.equal(planMentionsCommit(`\`${abbreviated}z\``, abbreviated), false);
+});
+
 /** Files a commit touched, as repository-relative paths. */
 function commitFiles(hash) {
   const output = execFileSync("git", ["show", "--name-only", "--pretty=format:", hash], { cwd: ROOT, encoding: "utf8" });
@@ -208,7 +220,7 @@ test("every change of this session has a row, and every row points at a reason",
     // Без этого правила каждый такой коммит требовал бы следующего, и цепь не заканчивалась бы.
     if (isDocs && commitFiles(hash).every((file) => file.startsWith("docs/"))) continue;
     // Коммит, названный в плане 14 дней, тоже имеет причину: план — единственный файл записей.
-    if (new RegExp("`" + hash + "(?:[0-9a-f]{32})?`").test(planText)) continue;
+    if (planMentionsCommit(planText, hash)) continue;
     // The newest commit cannot cite itself, so the record catches up on the next one.
     if (hash === head) continue;
     missing.push(`${hash} ${subject}`);
