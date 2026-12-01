@@ -246,18 +246,18 @@ async function decodeAccountRecord(data) {
   });
 }
 
-function hasValidPinterestAccountRow(row, userId, accountId = null) {
+function hasValidPinterestAccountRow(row, userId, accountId = null, requireAccessToken = true) {
   if (!row || typeof row !== "object" || Array.isArray(row)) return false;
   const id = String(row.id == null ? "" : row.id).trim();
   const ownerId = String(row.user_id == null ? "" : row.user_id).trim();
   const accessToken = row.access_token;
+  const hasAccessToken = typeof accessToken === "string" && accessToken.trim().length > 0;
   return Boolean(
     id &&
     ownerId &&
     ownerId === String(userId) &&
     (!accountId || id === String(accountId)) &&
-    typeof accessToken === "string" &&
-    accessToken.trim()
+    (!requireAccessToken || hasAccessToken)
   );
 }
 
@@ -275,7 +275,7 @@ async function getAccounts(userId, { includeDisconnected = false } = {}) {
   }
   const { data, error } = result;
   if (error) throw error;
-  if (!Array.isArray(data) || !data.every((row) => hasValidPinterestAccountRow(row, userId))) {
+  if (!Array.isArray(data) || !data.every((row) => hasValidPinterestAccountRow(row, userId, null, !includeDisconnected))) {
     throw httpError(503, "Не удалось получить список Pinterest-аккаунтов. Повторите запрос позже.");
   }
   return Promise.all(data.map(decodeAccountRecord));
