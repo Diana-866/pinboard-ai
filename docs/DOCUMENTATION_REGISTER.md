@@ -2510,3 +2510,5 @@ AUD-425 auth recovery follow-up: fixed constant token-hash collision in the disp
 
 AUD-425 final backend acceptance: PostgreSQL atomicity run `46716979270` passed migrations 010–167 and concurrency scenarios; documentation chronology and email E2E consent were corrected. Current code/test HEAD `f66d46bc16673445364fcd0b141e98113b6fdc18`, runs `46717610889` and `46717611382` pending.
 
+AUD-425 chronology follow-up: nine additional prior main commits recorded; backend checkout retains full history with `persist-credentials: false`. Latest code/test HEAD `e54417979f538bde91bed28f125880aff1bea64f`; exact-head runs `46718224353` and `46718224670` pending.
+
