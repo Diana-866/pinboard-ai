@@ -99,8 +99,8 @@ test('CI workflow routes concurrency tests through a unique disposable clone', (
   assert.match(runner, /dropdb .*--maintenance-db=postgres/);
   assert.doesNotMatch(runner, /createdb .* -d postgres/);
   assert.doesNotMatch(runner, /dropdb .* -d postgres/);
-  assert.match(runner, /PGDATABASE="pinposy_verify_\\$\\{GITHUB_RUN_ID\\}_\\$\\{GITHUB_RUN_ATTEMPT\\}"/);
-  assert.match(runner, /if \\[\\[ "\\$created" == "1" \\]\\]; then/);
+  assert.ok(runner.includes('export PGDATABASE="pinposy_verify_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"'));
+  assert.ok(runner.includes('if [[ "$created" == "1" ]]; then'));
   assert.doesNotMatch(runner, /dropdb .*pinposy_test/);
   assert.ok(runner.includes('trap cleanup EXIT'));
   assert.ok(runner.includes('127.0.0.1|localhost|::1'));
