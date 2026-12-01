@@ -31,6 +31,7 @@ function createSupabaseDouble() {
   const state = {
     account: null,
     accountListResult: undefined,
+    accountSingleResult: undefined,
     accountReads: 0,
     updates: [],
     updateResults: [],
@@ -62,7 +63,9 @@ function createSupabaseDouble() {
         }
         if (kind === "lease") return { data: state.activeLeaseRow, error: state.activeLeaseError };
         state.accountReads += 1;
-        return { data: state.account, error: null };
+        return state.accountSingleResult === undefined
+          ? { data: state.account, error: null }
+          : state.accountSingleResult;
       },
       then(resolve, reject) {
         if (kind === "lease") {
@@ -147,6 +150,7 @@ async function reset({ account, acquire = true } = {}) {
   const row = account || accountRow();
   db.state.account = row;
   db.state.accountListResult = undefined;
+  db.state.accountSingleResult = undefined;
   db.state.accountReads = 0;
   db.state.updates = [];
   db.state.updateResults = [];
@@ -194,6 +198,32 @@ test("account listing accepts a valid empty array", async () => {
   db.state.accountListResult = { data: [], error: null };
   assert.deepEqual(await getAccounts(USER_ID), []);
   db.state.accountListResult = undefined;
+});
+
+test("single-account lookup rejects malformed successful PostgREST envelopes", async () => {
+  for (const malformed of [
+    null,
+    {},
+    { data: undefined, error: null },
+    { data: [], error: null },
+    { data: "not-a-row", error: null },
+  ]) {
+    db.state.accountSingleResult = malformed;
+    await assert.rejects(
+      () => resolveAccount(USER_ID, ACCOUNT_ID),
+      (error) => error.httpStatus === 503
+    );
+  }
+  db.state.accountSingleResult = undefined;
+});
+
+test("single-account lookup preserves a valid missing-row result", async () => {
+  db.state.accountSingleResult = { data: null, error: null };
+  await assert.rejects(
+    () => resolveAccount(USER_ID, ACCOUNT_ID),
+    (error) => error.httpStatus === 404
+  );
+  db.state.accountSingleResult = undefined;
 });
 
 test("a refresh that sees a newer row from another instance does not call Pinterest", async () => {
