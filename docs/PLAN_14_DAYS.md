@@ -282,3 +282,4 @@ worker: удаление    →  Supabase
 - `bb022a5c2efdd11b8b6f489f861db73762301171` — set the Docker bridge opt-in only for the isolated GitHub Actions concurrency step.
 - `afe4f7cd4df3e01e3d688f25ed67fc58b01dd0ed` — initial regression assertions for Docker bridge allowlisting; the next correction will make the allowlist assertions self-contained and exact.
 - `fdf671531740afc70e13f0ba83a81e41aaac0ebf` — adds a dedicated workflow binding for the private Docker bridge regression; the next run will validate the exact address-pattern assertion.
+- `13f87041398c56a945908a9211547b1bc64ec87e` — initial Docker bridge regex assertion was truncated by replacement-string interpolation; the corrected test uses a bounded exact substring check.
