@@ -30,7 +30,12 @@
 - [x] Inventory discrepancy isolated: two existing declarations in `ai-provider-base.test.js` were not recorded; corrected baseline to 1,562 / 190 files in `f72e866fe41174b901ea7a20e900db89c4bf2b83`.
 - [x] Confirmed the eight commit IDs flagged by `documentation-integrity.test.js` exist on GitHub; the Actions checkout was shallow. Added `fetch-depth: 0` to relevant backend workflow checkouts: `b130d39f3e786988865fe2ddda69760a81beb164`, `8f5727689b93691b432ace8af1ddcb3fbfe2edf6`, `0a9ea3f1eeaa47f0a5908bb5b98d53e8a6f8ede7`.
 - [x] Replaced random 2,000-port selection in the authenticated API test harness with an OS-assigned ephemeral loopback port: `bcc77d76a086305cc162d1752343f331b603c350`. CI evidence showed child startup failed before the listen callback; the port collision was the leading cause, not yet independently proven.
-- [ ] Re-run full backend and PostgreSQL checks on the corrected current main; no PASS is claimed yet. CI run IDs and outcomes are tracked in the AUD-425 audit report.
+
+- [x] PostgreSQL CI service now creates the Supabase non-login roles before migration fixture setup and replays through 167; runner and contract tests require the full 010–167 chain (158 migrations).
+- [x] Safe logger now records allowlisted `EADDRINUSE` only as a static error code; raw error messages remain excluded.
+- [x] Added a regression test for role provisioning order; inventory is 1,563 / 190 files.
+- [ ] Exact HEAD `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640` Actions runs `46713030226` and `46713029950` were queued at report time. Wait for backend/frontend/PostgreSQL completion and inspect failures; no final PASS claimed.
+- Audit: `docs/audits/2026-12-01-backend-ci-harness-corrections.md`.
 
 ## 0. Правила ведения проекта
 
