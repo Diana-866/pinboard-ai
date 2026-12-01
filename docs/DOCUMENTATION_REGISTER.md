@@ -3,7 +3,7 @@
 **Repository:** Diana-866/pinboard-ai  
 **Branch:** main  
 **Latest code/test change commit (runtime verification pending):** `f63aaa4a260be8bc1704dd462ae0b604e78957dd`  
-**Latest documentation commit before this register update:** `62a674b9c123bd51047caaa0eeea50a70d934351`  
+**Latest documentation commit before this register update:** `08daa1b461b0e37d8185185dcfe3a6b3e60dd314`  
 **Inventory refreshed:** 2026-12-01 (supplemental audit receipts appended; full metadata inventory refresh not performed)  
 **Scope:** all documentation files under docs/ (Markdown and SQL), excluding this register itself.
 
@@ -2569,3 +2569,5 @@ AUD-430 chronology closeout: `docs/PLAN_14_DAYS.md` now names all six implementa
 AUD-430 final scope: both Pinterest account list and single-row reads now validate PostgREST envelopes and row identity (owner, account ID and non-empty access token) before decoding. Eight regressions cover malformed envelopes, DB error propagation, legitimate empty/missing results, invalid identities and valid row decoding. Inventory: 1,575 declarations / 190 files. All nine AUD-430 implementation/test/inventory commits are named in `docs/PLAN_14_DAYS.md`. Runtime verification remains pending under UA-101.
 
 AUD-430 compatibility correction: the account-row validator requires a token for active account lookups but deliberately permits tokenless rows for the explicit `includeDisconnected: true` inventory path. One regression covers this compatibility. Final inventory: 1,576 declarations / 190 files; AUD-430 has nine new regression declarations and twelve implementation/test/inventory commits recorded in `docs/PLAN_14_DAYS.md`. Runtime verification remains pending under UA-101.
+
+UA-101 focused filter now explicitly includes `includeDisconnected`, so the ninth regression for a tokenless disconnected account is executed rather than skipped by the test-name pattern.
