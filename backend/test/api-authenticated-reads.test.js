@@ -52,10 +52,23 @@ function activatePaidPlan(backend, { credits = 500, plan = "pro" } = {}) {
   backend.db.table("GET", "subscriptions", { status: 200, body: [] });
 }
 
+async function reserveEphemeralPort() {
+  const probe = http.createServer();
+  await new Promise((resolve, reject) => {
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", resolve);
+  });
+  const { port } = probe.address();
+  await new Promise((resolve, reject) => {
+    probe.close((error) => error ? reject(error) : resolve());
+  });
+  return port;
+}
+
 async function startBackend({ tokenVersion = 0, extraEnv = {} } = {}) {
   const db = startFakePostgrest();
   const dbUrl = await db.listen();
-  const port = 36000 + Math.floor(Math.random() * 2000);
+  const port = await reserveEphemeralPort();
 
   // supabase-js uses one path per table, so a route must look at the query to tell the profile
   // read, the token-version read and the entitlement read apart.
