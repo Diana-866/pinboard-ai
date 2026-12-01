@@ -200,6 +200,33 @@ test("account listing accepts a valid empty array", async () => {
   db.state.accountListResult = undefined;
 });
 
+test("account listing rejects malformed, cross-user and tokenless rows", async () => {
+  const valid = accountRow();
+  for (const row of [
+    null,
+    {},
+    { ...valid, user_id: "another-user" },
+    { ...valid, access_token: null },
+  ]) {
+    db.state.accountListResult = { data: [row], error: null };
+    await assert.rejects(
+      () => getAccounts(USER_ID),
+      (error) => error.httpStatus === 503
+    );
+  }
+  db.state.accountListResult = undefined;
+});
+
+test("account listing decodes a valid account row", async () => {
+  db.state.accountListResult = { data: [accountRow()], error: null };
+  const accounts = await getAccounts(USER_ID);
+  assert.equal(accounts.length, 1);
+  assert.equal(accounts[0].id, ACCOUNT_ID);
+  assert.equal(accounts[0].user_id, USER_ID);
+  assert.equal(accounts[0].access_token, "old-access");
+  db.state.accountListResult = undefined;
+});
+
 test("single-account lookup rejects malformed successful PostgREST envelopes", async () => {
   for (const malformed of [
     null,
@@ -223,6 +250,23 @@ test("single-account lookup preserves a valid missing-row result", async () => {
     () => resolveAccount(USER_ID, ACCOUNT_ID),
     (error) => error.httpStatus === 404
   );
+  db.state.accountSingleResult = undefined;
+});
+
+test("single-account lookup rejects mismatched identity and missing credentials", async () => {
+  const valid = accountRow();
+  for (const row of [
+    {},
+    { ...valid, id: "another-account" },
+    { ...valid, user_id: "another-user" },
+    { ...valid, access_token: null },
+  ]) {
+    db.state.accountSingleResult = { data: row, error: null };
+    await assert.rejects(
+      () => resolveAccount(USER_ID, ACCOUNT_ID),
+      (error) => error.httpStatus === 503
+    );
+  }
   db.state.accountSingleResult = undefined;
 });
 
