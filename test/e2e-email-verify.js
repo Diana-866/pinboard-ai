@@ -77,6 +77,17 @@ require.cache[supabasePath] = {
   exports: {
     from: (t) => makeQuery(t),
     rpc: async (name, args) => {
+      // Migration 164 login-lockout contract: this email-verification E2E has no failed-login lock.
+      if (name === "login_lock_state") {
+        return { data: { locked: false, failed_attempts: 0, retry_after_seconds: 0 }, error: null };
+      }
+      if (name === "record_failed_login") {
+        return { data: { locked: false, failed_attempts: 1, retry_after_seconds: 0 }, error: null };
+      }
+      if (name === "clear_login_failures") return { data: true, error: null };
+      if (name === "clear_login_failures_by_email") {
+        return { data: { cleared: true, rows: 1, reason: null }, error: null };
+      }
       if (name === "issue_password_reset_token") {
         const user = db.users.find((row) => String(row.id) === String(args.p_user_id));
         if (!user || new Date(args.p_expires_at).getTime() <= Date.now()) return { data: false, error: null };
