@@ -5,37 +5,15 @@
 > Дата начальной фиксации: 2026-11-16.
 
 
-## Актуальная сверка main — 2026-12-01
+## Актуальная сверка main — 2026-12-01 (перепроверено)
 
-- Текущий рабочий HEAD на момент этой записи: `1d441cc45bdf39ed1f88b872d792f20cabd9df49` (документационный commit AUD-424; предыдущий кодовый HEAD: `b94e709443996c11e6cf5049958bf66480022442`).
-- Последовательность последних изменений кода: GPTunnel schema parser `fff3d306374bef9189c3daff6ae26e99ecdccb48`; generation ratio selection `a4b4feeb93252e5373a0eb47bae8eaa49e99bba2`; regression tests `7b239139881a656ee0fd30944eabf27730332efb`; test inventory `b94e709443996c11e6cf5049958bf66480022442`.
-- AUD-424: исправлена несовместимость автоматического fallback моделей изображений с фактической формой `params[]` GPTunnel; добавлены проверки конкретных aspect ratios и fail-closed сценария. Отчёт: `docs/audits/2026-12-01-gptunnel-image-model-schema-fallback.md`.
-- Backend test inventory после изменения: 190 файлов / 1,560 деклараций; `gptunnel-payload.test.js` — 11 деклараций. Это статически сверено с обновлённым файлом, не результат выполнения тестов.
-- GitHub Actions для code/test HEAD `b94e709443996c11e6cf5049958bf66480022442`: runs `46711823274` и `46711823234` наблюдались в статусе `in_progress`; runtime PASS пока не подтверждён.
-- PR #106 (Pinterest API Trial Sandbox) открыт и не объединён; head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3`. PR #102 (GPTunnel diagnostics/schema) также открыт. Не объединять эти крупные PR автоматически: проверять diff и CI по exact head отдельно.
-- Документ от 2026-11-22 содержал устаревшую сводку; нижележащие исторические записи сохранены без переписывания. Новая запись выше — актуальный срез, она не превращает старые незакрытые пункты в выполненные.
-
-### AUD-424 — GPTunnel image model schema fallback
-
-- [x] Исправлен разбор массива параметров провайдера и извлечение списка aspect ratios; source commit `fff3d306374bef9189c3daff6ae26e99ecdccb48`.
-- [x] Передача требуемого aspect ratio в fallback selector; commit `a4b4feeb93252e5373a0eb47bae8eaa49e99bba2`.
-- [x] Добавлены три regression tests и обновлён inventory до 1,560; commits `7b239139881a656ee0fd30944eabf27730332efb`, `b94e709443996c11e6cf5049958bf66480022442`.
-- [x] Создан audit report `docs/audits/2026-12-01-gptunnel-image-model-schema-fallback.md`.
-- [ ] Дождаться и проверить CI на точном code/test HEAD; локальный runtime suite этой сессией не запускался.
-- [ ] Проверить live provider catalogue/quote только во время отдельно разрешённой Trial-проверки; production не трогать.
-
-
-### AUD-425 — CI failures and test-harness corrections (2026-12-01)
-
-- [x] Inventory discrepancy isolated: two existing declarations in `ai-provider-base.test.js` were not recorded; corrected baseline to 1,562 / 190 files in `f72e866fe41174b901ea7a20e900db89c4bf2b83`.
-- [x] Confirmed the eight commit IDs flagged by `documentation-integrity.test.js` exist on GitHub; the Actions checkout was shallow. Added `fetch-depth: 0` to relevant backend workflow checkouts: `b130d39f3e786988865fe2ddda69760a81beb164`, `8f5727689b93691b432ace8af1ddcb3fbfe2edf6`, `0a9ea3f1eeaa47f0a5908bb5b98d53e8a6f8ede7`.
-- [x] Replaced random 2,000-port selection in the authenticated API test harness with an OS-assigned ephemeral loopback port: `bcc77d76a086305cc162d1752343f331b603c350`. CI evidence showed child startup failed before the listen callback; the port collision was the leading cause, not yet independently proven.
-
-- [x] PostgreSQL CI service now creates the Supabase non-login roles before migration fixture setup and replays through 167; runner and contract tests require the full 010–167 chain (158 migrations).
-- [x] Safe logger now records allowlisted `EADDRINUSE` only as a static error code; raw error messages remain excluded.
-- [x] Added a regression test for role provisioning order; inventory is 1,563 / 190 files.
-- [ ] Exact HEAD `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640` Actions runs `46713030226` and `46713029950` were queued at report time. Wait for backend/frontend/PostgreSQL completion and inspect failures; no final PASS claimed.
-- Audit: `docs/audits/2026-12-01-backend-ci-harness-corrections.md`.
+- Текущий HEAD ветки `main`: `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f` (документальный commit AUD-429).
+- Последний проверенный implementation/test HEAD: `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`. Все последующие коммиты до `89ef9992970683766b9c38a42b752789a7e64f7d` были документационными; текущий HEAD добавляет только отчёт AUD-429.
+- Exact-head GitHub Actions для `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`: persisted boards `46721931737` PASS (backend/frontend; backend 1,570 passed, 0 failed, 2 skipped; email E2E 50/50); PostgreSQL atomicity `46721933342` PASS; Prodamus checkout/webhook `46721931775` PASS.
+- На текущем documentation-only HEAD `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f` отдельные CI checks не запускались/не требуются для изменения кода; production readiness не подтверждена.
+- PR #106 остаётся открытым и не объединённым. Его head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3` имеет неуспешные backend CI: chronology guard не знает минимум пять коммитов ветки; один job сообщил 1,572 passed / 1 failed / 2 skipped. Frontend, scheduler и PostgreSQL atomicity checks в указанных PR runs прошли. Не считать PR body утверждение о полностью зелёном CI актуальным.
+- PR #105 и остальные открытые PR не объединялись автоматически. Текущая сверка и точные ссылки на run IDs — `docs/audits/2026-12-01-current-main-and-pr106-recheck.md`.
+- Owner-only блокеры: UA-100 локальный Windows PostgreSQL replay; Pinterest Trial OAuth и видеозапись Standard application; российский VPS move и production smoke/payment/mail проверки после отдельного разрешения.
 
 ## 0. Правила ведения проекта
 
