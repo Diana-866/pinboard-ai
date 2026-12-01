@@ -4534,3 +4534,14 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 
 - GitHub currently reports 69 open PRs (down from the 71-PR snapshot). Dependabot PRs #8 and #9 closed unmerged after their action version updates landed on main; no manual PR close/merge action was taken.
 - [ ] Scheduler one-shot test workflow: its job passed on the Dependabot PR heads with the same v7 pins, but no exact-main workflow_dispatch result was obtained; no live Pinterest schedule/publish was triggered.
+
+### AUD-430 — Pinterest account-list fail-closed correction (2026-12-01)
+
+- [x] Found and corrected `backend/pinterest.js#getAccounts`: a successful malformed PostgREST response with `data: null` was converted to `[]` by `(data || [])`, falsely representing a database/data-access failure as “no Pinterest account”.
+- [x] The function now validates the result envelope and requires `data` to be an array. Returned DB errors are preserved; malformed successful responses return HTTP 503; a valid empty array remains valid.
+- [x] Added three regressions in `backend/test/pinterest-refresh.test.js`: malformed envelopes, DB error preservation, and valid empty arrays.
+- [x] Updated test inventory to 1,570 declarations / 190 files; recomputed per-file sum is exactly 1,570.
+- [x] Commits: implementation `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3`; tests `5c3f43e5bfb1b38aa8bd290c1ba8248a712baa10`; inventory `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`.
+- [~] Runtime verification pending. Exact-head GitHub status returned no entries and no workflow runs for `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`; no runtime PASS is claimed. Owner command and expected evidence are in UA-101.
+- Audit: `docs/audits/2026-12-01-pinterest-account-list-fail-closed.md`.
+- Safety: no database, external Pinterest, production, payment, DNS, infrastructure or deployment actions.
