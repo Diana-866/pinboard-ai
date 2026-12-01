@@ -4229,4 +4229,4 @@ npm.cmd test
 - Backend test checkout uses full history but does not persist the GitHub token in Git configuration. No local user action is required if exact-head CI passes.
 - Full Git history reconciliation covers all 716 commits after `SESSION_BASE`; all 47 previously unrecorded implementation/test commits are now listed in the 14-day plan. Await exact-head Actions before considering the backend accepted.
 - The email-verification E2E mock now implements migration 164 login-lockout RPCs with a deterministic unlocked state. Do not remove or bypass production login-lockout checks.
-
+- Email verification and password reset links use `#token=` fragments, not query strings; the E2E now checks this safer URL contract. Repeated confirmation is idempotent and returns `{ ok: true }`.
