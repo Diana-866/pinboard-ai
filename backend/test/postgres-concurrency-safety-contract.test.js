@@ -94,6 +94,10 @@ test('CI workflow routes concurrency tests through a unique disposable clone', (
   assert.ok(runner.includes('PINPOSY_ALLOW_DISPOSABLE_DB_TESTS=1'));
   assert.ok(runner.includes('-T pinposy_test'));
   assert.ok(runner.includes('dropdb --if-exists --force'));
+  assert.match(runner, /createdb .*--maintenance-db=postgres .* -T pinposy_test/);
+  assert.match(runner, /dropdb .*--maintenance-db=postgres/);
+  assert.doesNotMatch(runner, /createdb .* -d postgres/);
+  assert.doesNotMatch(runner, /dropdb .* -d postgres/);
   assert.ok(runner.includes('trap cleanup EXIT'));
   assert.ok(runner.includes('127.0.0.1|localhost|::1'));
 });
