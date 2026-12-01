@@ -2508,3 +2508,5 @@ AUD-425 Docker bridge follow-up: the CI-only opt-in allows only private 172.16/1
 
 AUD-425 auth recovery follow-up: fixed constant token-hash collision in the disposable concurrency fixture by deriving the hash from its random user ID; current CI run IDs `46716232329` and `46716232359` pending on `71d47f533e78d5e275cdf2547b57dd1b82a0a1e6`.
 
+AUD-425 final backend acceptance: PostgreSQL atomicity run `46716979270` passed migrations 010–167 and concurrency scenarios; documentation chronology and email E2E consent were corrected. Current code/test HEAD `f66d46bc16673445364fcd0b141e98113b6fdc18`, runs `46717610889` and `46717611382` pending.
+
