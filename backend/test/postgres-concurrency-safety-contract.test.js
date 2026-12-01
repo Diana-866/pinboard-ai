@@ -104,13 +104,7 @@ test('CI workflow routes concurrency tests through a unique disposable clone', (
   assert.ok(runner.includes('trap cleanup EXIT'));
   assert.ok(runner.includes('127.0.0.1|localhost|::1'));
 });
-));
-  assert.ok(helper.includes('10#$second >= 16 && 10#$second <= 31'));
-  assert.ok(workflow.includes('PINPOSY_ALLOW_DOCKER_BRIDGE: "1"'));
-  assert.match(helper, /psql_base=\(psql .* -h "\$PGHOST" .* -d "\$PGDATABASE"\)/);
-  assert.match(helper, /mktemp -d/);
-  assert.match(helper, /stop_test_children\(\)/);
-});
+
 
 test('all ten concurrency scripts use the shared target guard and isolated cleanup', () => {
   assert.equal(scripts.length, 10);
