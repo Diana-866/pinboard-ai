@@ -4465,3 +4465,10 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [ ] Current code/test HEAD: `8eeb91ca98c462e16f96392c0f77e11105bdbb10`. Actions `46714356167` (Persisted boards) and `46714356061` (Atomic payment) were queued at the last check; await complete results. No PASS claimed.
 - Audit addendum recorded in `docs/audits/2026-12-01-backend-ci-harness-corrections.md`.
 
+### AUD-425 follow-up — GitHub Actions PostgreSQL service networking
+
+- [x] The atomicity run rejected server address `172.18.0.2/32` even though the connection target `PGHOST` is loopback and the server is the disposable GitHub PostgreSQL service.
+- [x] Added a narrow allowlist: normalize server address with `host(inet_server_addr())`; allow only private `172.16.0.0/12` when `PINPOSY_ALLOW_DOCKER_BRIDGE=1`; set that opt-in only on the isolated CI concurrency step. `PGHOST` remains restricted to loopback.
+- [x] Added regression assertions and corrected their literal matching.
+- [ ] Current code/test HEAD `6bf2fff8052279a090bad5b1bc443fe57c162996`; Actions `46714948609` and `46714948557` are pending. No final PASS claimed.
+
