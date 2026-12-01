@@ -170,6 +170,7 @@ function tokenFromMail(mail) {
 }
 
 (async () => {
+  // Registration now enforces server-side terms/privacy consent; every E2E signup supplies it.
   console.log("\n1) Регистрация");
   const reg = await auth.register("user@example.com", "superpass123", "Анна", "Иванова", "ru", true);
   ok("ответ без JWT", !reg.token && reg.needVerification === true, `token=${reg.token}`);
