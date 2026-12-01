@@ -287,3 +287,4 @@ worker: удаление    →  Supabase
 - `eaf181b41ff7398d159d52d37dec79ceb27dacf0` — rebuilds the shared guard contract as one self-contained test block; current test file parses cleanly on static review.
 - `4f9a531f57f4abdfe735c3882d6f9a8405dad253` — documents the CI-only private Docker bridge opt-in; its first run revealed an orphaned assertion tail left in the regression test, removed next.
 - `fd77fc0793ec17f766850e42de6fa31a35c8e075` — attempted to remove the orphaned assertion tail; a static re-fetch showed the tail remained and is removed in the next correction.
+- `73cdd942df44d2a842beb280f3fd7fb53db30616` — removes the stray orphaned tail; the subsequent static review found the first guard assertion itself still truncated, rebuilt next.
