@@ -281,3 +281,4 @@ worker: удаление    →  Supabase
 - `92657b3f22c1582e85a5cde356f19ebf3f4fa27d` — preflight permits only explicitly opted-in private Docker bridge server addresses (172.16/12), while PGHOST itself remains loopback.
 - `bb022a5c2efdd11b8b6f489f861db73762301171` — set the Docker bridge opt-in only for the isolated GitHub Actions concurrency step.
 - `afe4f7cd4df3e01e3d688f25ed67fc58b01dd0ed` — initial regression assertions for Docker bridge allowlisting; the next correction will make the allowlist assertions self-contained and exact.
+- `fdf671531740afc70e13f0ba83a81e41aaac0ebf` — adds a dedicated workflow binding for the private Docker bridge regression; the next run will validate the exact address-pattern assertion.
