@@ -353,3 +353,56 @@ The full-history CI check surfaced nine pre-existing main commits after the `bef
 - `ff5d92c32a5bde0d797b5984b58ebc6650e83fce` — cover payment-creation queue truncation.
 - `e4a1f801bfd52d7344441a558934f644fa416eb3` — document that the chronology guard validates the full SESSION_BASE-to-HEAD history.
 
+## Remaining historical implementation commits surfaced by exhaustive chronology preflight
+
+A three-page GitHub comparison of all 714 commits after `SESSION_BASE` found the following additional implementation/test commits absent from both the audit chronology and this plan. Their original commit subjects are preserved verbatim as the rationale index.
+
+- `91e6edf09ca5eefe611556bb0bb70f176d3fc0ab` — fix(auth): fail closed when consent timestamp column is missing.
+- `f4ddd2508a3d3ddb8e0bc60ae66b19a321daeabd` — test(auth): cover fail-closed consent persistence.
+- `f84885b0c0b8f07f38c897d0a2f5946c7afd0d43` — fix(auth): report verification email delivery accurately.
+- `4ff3b3509d103ae27d945c1faf7bb2e289112428` — fix(verify): include migration 166 in replay checks.
+- `e02b16f3d1e0a2625878a172f49c9379295cb7b2` — test(verify): correct migration inventory regex.
+- `d1cdf597e5568951eabbd57f3552e9b984cf29db` — fix(verify): correct Windows migration summary range.
+- `7a57d1aa16b9aea8971e1093675bc817b355b30a` — test(verify): prevent stale Windows migration summary.
+- `8b80eff40db9e87e1bcd91c5a89cbaf0f1cdd3be` — fix(review-queue): validate database query envelopes.
+- `9d6b1c9d04d99053568157775b1b2eff787f1a3a` — fix(review-queue): fail closed on malformed related reads.
+- `d3187215dacb1e0eba2f1c672fa87b769a46bbed` — test(review-queue): cover malformed query envelopes.
+- `0a76269dd9cc617c96fb534029f369794ca64a29` — test(review-queue): prevent cleanup on malformed reads.
+- `5bb199b37bc76bc360b4f1311274c79a5d82686c` — test(review-queue): assert fail-closed route contract.
+- `3db7df927f6cd9a51b866fb3c2f8bc31ac491a8a` — test(inventory): record review queue regression coverage.
+- `afc394d904f082028d00ce0068414e4d73b9e1df` — fix(schedule): disable retries on malformed metadata.
+- `94ae91a3d5bef3b0d09536972956329ddba0c630` — test(schedule): disable retry on malformed metadata.
+- `6978b9995c0f5327705d4ea823c1d734e21e667f` — test(schedule): assert retry metadata fail-closed contract.
+- `cfe386007abe41ae4c3286eccf6826be96802872` — test(inventory): record schedule metadata regression.
+- `42e4546998d50944ff2ab486c0210e2d0484f3d2` — fix(billing): reject malformed admin inventory reads.
+- `e2cc97edee60e3267f07d8975c496f32ecd48233` — test(billing): reject malformed admin inventory reads.
+- `dfc64df387d7a39f5ce4d84496c6c168a02a6f3f` — test(schedule): assert account recovery fails closed.
+- `5e88940e1479639824c5411251a66dae8bfbfa9b` — test(inventory): record billing and schedule regressions.
+- `63c383029b8e6ff4f3e92d54bd6167b43c745952` — fix(billing): reject malformed subscription and outbox reads.
+- `b2cd1d445772cd24fbcccb84aff25ec9e5fc136d` — test(billing): reject malformed admin subscription inventory.
+- `6fbcf5bfc68d8268e30e717b5d98903b4160ad19` — test(billing): fail closed on malformed email outbox health reads.
+- `0223cb5eec423007fc9c6284f9c5dbd20d6b6d4c` — test(inventory): record malformed billing read regressions.
+- `f7d6ade5601db604b1eb7dfc778aa21769f2bca9` — fix(storage): reject malformed retention inventory rpc.
+- `1d78395fb5c0a542e3146ee2971edf0fd7d4edd6` — test(storage): reject malformed retention inventory rpc.
+- `c8f0835a5907863af4f9481c765c4c7a16b7d499` — test(inventory): record retention inventory regression.
+- `0958b429a9d559ee621dea48c6360afe7b2c4251` — fix(billing): validate financial reconciliation query envelopes.
+- `78698054d968483de3006d1cfbed315854eb33a0` — test(billing): fail closed on malformed reconciliation reads.
+- `d08d535056b611b38133883f4131cafed7174866` — fix(billing): reject malformed credit purchase history.
+- `b31b1f4acc184cd889fcb1d86550f1e7dcc44148` — test(billing): reject malformed credit purchase history.
+- `19c883abb7811fc0ba7307fc99b267a5e3a73e95` — test(inventory): record financial reconciliation regressions.
+- `866a82064770f545c2444cc510cf513c0a6f5c5e` — fix(billing): validate payment creation reconciliation reads.
+- `188a2e95daf9bfd6369f2f1b6671abae6b2c221b` — test(billing): reject malformed payment reconciliation reads.
+- `82e84cfed96c1b685ec18614489a5428957ea445` — test(inventory): record payment reconciliation regression.
+- `7b7ddd4c475d0f2fa5526beeaba917687c2e9e1b` — fix(billing): reject duplicate subscription reconciliation matches.
+- `b9a9523044893b3060a44ee9dcbbc20be6ce1df2` — test(billing): cover duplicate local payment reconciliation rows.
+- `b64d0e69a8e4d64ddaf203aed72e34a31ce4c37c` — test(billing): ensure duplicate fixture uses distinct local IDs.
+- `5047f7495e0a7f9d22901d4d9f640f19d1eb86bb` — test(inventory): record duplicate payment match regression.
+- `7099c6fc313b24e05df72079ef390c79bd327acf` — fix(admin): report truncated reservation queue.
+- `15d5baecfe45362060254510102b1d9c1bf29b96` — test(admin): cover reservation queue truncation.
+- `f0c784b54002953417cbbaeaf105fed7185cfd52` — test(inventory): register reservation truncation regression.
+- `a6f0e0c997d7b400ecede47c154c751c7885adb4` — fix(admin): scope task truncation to affected batch.
+- `71f7ffe7f35eb016e8bf347b473cf46cd259bc30` — test(admin): scope task truncation regression by batch.
+- `e3c7b44b68a3ac1ed2d6bcc43dbaf96119743cf3` — test(inventory): register scoped task truncation regression.
+- `64f2bdefe340d13daa28d6cd60d10765c26a3917` — fix(admin): report truncated payment creation queue.
+- `12042f5c3d4e8bed4e6216b376aa1f91d1d0173c` — document the full SESSION_BASE chronology and REST-cap audit index.
+
