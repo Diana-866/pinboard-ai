@@ -1,6 +1,6 @@
 {
   "files": 190,
-  "total": 1566,
+  "total": 1567,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -52,7 +52,7 @@
     "demo-payment-guard.test.js": 1,
     "deploy-assets-contract.test.js": 13,
     "dev-topup.test.js": 7,
-    "documentation-integrity.test.js": 6,
+    "documentation-integrity.test.js": 7,
     "email-locales.test.js": 4,
     "email-outbox-requeue.test.js": 6,
     "email-outbox.test.js": 6,
