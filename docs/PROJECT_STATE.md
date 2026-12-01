@@ -4519,3 +4519,12 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Updated the E2E to expect fragment-based `#token=` links (not query strings) and the public idempotent verification result `{ ok: true }` (no extra `already` field). Production token handling is unchanged.
 - [ ] Current code/test HEAD `7d9714b549d29b31fe38861c8b8744d5fcc8463b`; Actions `46720487177` and `46720487295` are in progress.
 - [x] Final preflight at `0c5dbc708fca4efd1a46211481ba44f5b388ba7e`: 742 total commits since `SESSION_BASE`, zero missing non-documentation implementation/test commits.
+
+### AUD-425 — final exact-main CI acceptance
+
+- [x] Code/test HEAD `7d9714b549d29b31fe38861c8b8744d5fcc8463b`: persisted boards run `46720487177` PASS; frontend PASS, backend 1,570 passed / 0 failed / 2 skipped, email E2E 50/50.
+- [x] PostgreSQL atomicity run `46720487295` PASS: all 158 migrations 010–167, SQL fixtures, all ten concurrency scenarios, disposable cleanup.
+- [x] Inventory 1,567 declarations / 190 files; full 742-commit chronology preflight has zero missing implementation/test commits.
+- [ ] Separate remaining work: local Windows disposable-cluster verification, review/triage of 71 open PRs, live Pinterest Trial access and screen-recorded Standard demo after owner authorization, Russian VPS move after explicit approval, production smoke/payment/mail verification after explicit approval.
+- Audit: `docs/audits/2026-12-01-backend-ci-harness-corrections.md`.
+
