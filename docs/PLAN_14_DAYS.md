@@ -408,4 +408,4 @@ A three-page GitHub comparison of all 716 commits after `SESSION_BASE` found the
 - `d1017b78af3d3d94afef983f8862fa1602699cce` — records the exhaustive SESSION_BASE-to-HEAD chronology coverage in the backend workflow configuration.
 - `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8` — implements the migration 164 login-lockout RPC contract in the isolated email-verification E2E mock.
 - AUD-427: 71 open PRs inventoried; no PR merged or closed. Review overlapping #105/#102 and optional Sandbox #106 before any future merge.
-
+- `7d9714b549d29b31fe38861c8b8744d5fcc8463b` — align email E2E assertions with fragment-based verification/reset links and the idempotent `{ ok: true }` response.
