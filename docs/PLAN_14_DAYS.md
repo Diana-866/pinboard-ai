@@ -416,3 +416,16 @@ A three-page GitHub comparison of all 750 commits after `SESSION_BASE` found the
 
 - `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f` — AUD-429 exact-main/PR #106 recheck. Main implementation/test SHA `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8` passed runs `46721931737`, `46721933342`, `46721931775`. PR #106 head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3` is not green: backend chronology test failed on five unrecorded commits (runs `46697285912`, `46697285888`). Keep PR unmerged until corrected and reverified.
 
+## AUD-430 — Pinterest account reads fail closed (2026-12-01)
+
+Root cause: `getAccounts()` and `getAccount()` treated malformed successful PostgREST response envelopes as empty/missing Pinterest accounts. Both read paths now validate the result shape before decoding; database errors are preserved and malformed responses fail with HTTP 503. Valid empty list and valid missing-row responses remain distinct.
+
+Implementation and regression commits (all six are required entries for the documentation chronology guard):
+- `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3` — validate list query envelope and array data.
+- `5c3f43e5bfb1b38aa8bd290c1ba8248a712baa10` — add list-read regressions.
+- `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8` — update initial test inventory.
+- `e8284c1bd64732c1d3c51b80bb3ff5b65b7b8b71` — validate single-row query envelope and data shape.
+- `d7c8ae9f74f9a2afeb375339d8fae3bb7b36504b` — add single-row regressions.
+- `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7` — finalize test inventory at 1,572 declarations / 190 files.
+
+Five new regression declarations cover malformed list envelopes, DB error preservation, valid empty lists, malformed single-row envelopes, and valid missing-row behavior. Runtime verification remains pending under UA-101; no PASS is claimed.
