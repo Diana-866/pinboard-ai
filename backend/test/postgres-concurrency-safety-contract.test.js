@@ -48,6 +48,10 @@ test('all ten concurrency scripts use the shared target guard and isolated clean
     assert.doesNotMatch(script, /PGHOST:=localhost|PGDATABASE:=pinposy_test/, filename);
     assert.doesNotMatch(script, /\/tmp\/(?!pinposy-concurrency\.)/, filename);
   }
+  const authRecovery = read('backend/test/auth-recovery-concurrency.sh');
+  assert.match(authRecovery, /TOKEN_HASH=.*sha256sum/);
+  assert.match(authRecovery, /printf '%s' "\$USER_ID"/);
+  assert.doesNotMatch(authRecovery, /printf '%064d' 0/);
 });
 
 
