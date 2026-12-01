@@ -4513,3 +4513,8 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] No PR was merged or closed. All changes in this work period were committed directly to main. No external systems were modified.
 - Audit: `docs/audits/2026-12-01-open-pr-inventory.md`.
 
+### AUD-425 follow-up — email E2E contract alignment
+
+- [x] Backend unit suite completed successfully on `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8`; the email E2E then exposed three stale expectations.
+- [x] Updated the E2E to expect fragment-based `#token=` links (not query strings) and the public idempotent verification result `{ ok: true }` (no extra `already` field). Production token handling is unchanged.
+- [ ] Current code/test HEAD `7d9714b549d29b31fe38861c8b8744d5fcc8463b`; Actions `46720487177` and `46720487295` are in progress.
