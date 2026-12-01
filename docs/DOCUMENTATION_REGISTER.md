@@ -2544,4 +2544,5 @@ AUD-428 note: scheduler one-shot workflow was not dispatched on exact main; its 
 | `docs/audits/2026-12-01-current-main-and-pr106-recheck.md` | Exact-main CI evidence, PR #106 chronology failure root cause, current safety and owner-only blockers |
 
 AUD-429: main implementation/test HEAD `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8` passed runs `46721931737`, `46721933342`, `46721931775`. PR #106 head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3` remains open and has failing backend chronology checks (runs `46697285912`, `46697285888`); no merge performed.
+AUD-429 additionally recorded in `docs/PLAN_14_DAYS.md`; the state/action/register updates are separate sequential commits to preserve auditable file SHAs.
 
