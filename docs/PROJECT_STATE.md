@@ -4458,3 +4458,10 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Organic video Pin specs and API upload steps are documented separately in `docs/audits/2026-12-01-pinterest-trial-sandbox-video-requirements.md`.
 - [x] Current main Pinterest publishing path is image-only; video media upload is not implemented. No video support or live Pinterest verification is claimed.
 
+### AUD-425 follow-up — disposable concurrency suite
+
+- [x] Corrected unsupported PostgreSQL `createdb/dropdb -d postgres` syntax to `--maintenance-db=postgres`; added exact-command and unique-clone cleanup assertions.
+- [x] Fixed the contract test itself after CI exposed over-escaped regular expressions; the current checks compare exact safe command strings rather than fragile escaped regexes.
+- [ ] Current code/test HEAD: `8eeb91ca98c462e16f96392c0f77e11105bdbb10`. Actions `46714356167` (Persisted boards) and `46714356061` (Atomic payment) were queued at the last check; await complete results. No PASS claimed.
+- Audit addendum recorded in `docs/audits/2026-12-01-backend-ci-harness-corrections.md`.
+
