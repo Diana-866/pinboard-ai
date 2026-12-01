@@ -113,3 +113,13 @@ Backend run `46719206965` passed the full 1,567-declaration backend suite and th
 - `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8` — add the migration 164 login-lockout RPC mock to the email verification E2E.
 - Current exact-head runs: `46719849366` (Persisted boards integration checks) and `46719849407` (Atomic payment fulfillment integration), queued/in progress on `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8`. No final backend PASS claimed.
 
+## Email E2E: align assertions with fragment-based token links and idempotent API contract
+
+Backend run `46719849366` passed the 1,567-declaration `npm test` suite and executed the email-verification E2E. After the login-lockout RPC mock was added, the E2E completed 47 checks and exposed three stale expectations:
+1. It expected `?token=` query strings, while both verification and password-reset links deliberately use `#token=` fragments. This keeps the raw token out of HTTP request paths/referrer logs.
+2. It expected `applyVerification` to return an `already` field on a repeated click, while the public contract intentionally returns only `{ ok: true }` for an idempotently confirmed account.
+
+Updated the E2E assertions to match the implemented fragment-based URL and stable idempotent return contract; no production URL or API behavior was changed. Commit: `7d9714b549d29b31fe38861c8b8744d5fcc8463b`.
+
+Current exact-head runs on `7d9714b549d29b31fe38861c8b8744d5fcc8463b`: `46720487177` (Persisted boards integration checks) and `46720487295` (Atomic payment fulfillment integration) are in progress. No final backend PASS claimed.
+
