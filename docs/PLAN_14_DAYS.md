@@ -276,3 +276,4 @@ worker: удаление    →  Supabase
 - Current main's `backend/pinterest.js` contains image URL Pin creation only; no video media upload flow. No video feature is claimed.
 - Report: `docs/audits/2026-12-01-pinterest-trial-sandbox-video-requirements.md`. No live Pinterest calls or token use.
 - `422524326723ddfd99f920aee9554e58368cefcf` — replaces the fragile createdb regex with exact command assertions; CI then exposed two additional over-escaped regex assertions in the same test, corrected next.
+- `8eeb91ca98c462e16f96392c0f77e11105bdbb10` — replace the last escaped disposable-database cleanup assertions with exact strings; the next CI run exposed the Docker service's private bridge server address, fixed in the following change.
