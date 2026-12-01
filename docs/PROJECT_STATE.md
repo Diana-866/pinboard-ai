@@ -4494,11 +4494,11 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 
 ### AUD-425 — exhaustive documentation chronology reconciliation
 
-- [x] Paged the GitHub compare API across all 716 commits after `SESSION_BASE`.
+- [x] Paged the GitHub compare API across all 742 commits after `SESSION_BASE`.
 - [x] Recorded all 47 additional implementation/test commits missing from the old chronology in `docs/PLAN_14_DAYS.md`, with full SHA and original subject.
 - [x] Updated the chronology matcher to recognize abbreviated and full SHA entries; added a regression test.
 - [ ] Current code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`; exact-head runs `46719206965` and `46719207118` are queued. Full backend acceptance is still pending.
-- [x] Final independent preflight on code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`: 716 commits since `SESSION_BASE`, zero unrecorded implementation/test commits.
+- [x] Final independent preflight on code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`: 742 commits since `SESSION_BASE`, zero unrecorded implementation/test commits.
 
 ### AUD-425 follow-up — email E2E login-lockout mock
 
@@ -4518,3 +4518,4 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Backend unit suite completed successfully on `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8`; the email E2E then exposed three stale expectations.
 - [x] Updated the E2E to expect fragment-based `#token=` links (not query strings) and the public idempotent verification result `{ ok: true }` (no extra `already` field). Production token handling is unchanged.
 - [ ] Current code/test HEAD `7d9714b549d29b31fe38861c8b8744d5fcc8463b`; Actions `46720487177` and `46720487295` are in progress.
+- [x] Final preflight at `0c5dbc708fca4efd1a46211481ba44f5b388ba7e`: 742 total commits since `SESSION_BASE`, zero missing non-documentation implementation/test commits.
