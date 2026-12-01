@@ -71,5 +71,6 @@ jobs:
       # Full Git history is needed for the chronology guard to validate full SHA references in the plan.
       # The inventory and chronology guards run in npm test on this exact checkout.
       # Keep fetch-depth: 0: chronology validation starts at SESSION_BASE, not just the latest commit.
+      # Historical REST-cap changes are recorded by full SHA in the 14-day plan.
       - run: npm test
       - run: node ../test/e2e-email-verify.js
