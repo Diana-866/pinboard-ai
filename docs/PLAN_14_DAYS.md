@@ -355,7 +355,7 @@ The full-history CI check surfaced nine pre-existing main commits after the `bef
 
 ## Remaining historical implementation commits surfaced by exhaustive chronology preflight
 
-A three-page GitHub comparison of all 742 commits after `SESSION_BASE` found the following additional implementation/test commits absent from both the audit chronology and this plan. Their original commit subjects are preserved verbatim as the rationale index.
+A three-page GitHub comparison of all 750 commits after `SESSION_BASE` found the following additional implementation/test commits absent from both the audit chronology and this plan. Their original commit subjects are preserved verbatim as the rationale index.
 
 - `91e6edf09ca5eefe611556bb0bb70f176d3fc0ab` — fix(auth): fail closed when consent timestamp column is missing.
 - `f4ddd2508a3d3ddb8e0bc60ae66b19a321daeabd` — test(auth): cover fail-closed consent persistence.
