@@ -321,3 +321,16 @@ The full-history CI check surfaced nine pre-existing main commits after the `bef
 - `82986881a2a417795a7d786645bbf15995a58035` — add the account-deletion inventory panel.
 - `c70e40abb9486bfaa4bcac242a4115ca20819312` — update email-verification E2E registration calls to pass required terms consent after server-side consent became mandatory.
 - `f66d46bc16673445364fcd0b141e98113b6fdc18` — documents that the email-verification E2E flow supplies the newly mandatory terms/privacy consent boolean.
+
+## Additional earlier main commits surfaced by the full-history chronology guard
+
+- `ea8ed10b7899567544046ade45ed16cbf76b4bb5` — synchronize the test inventory after admin DB-error mapping coverage.
+- `f3cc3a3310b5136b14ae2e2b41f9ca495c481474` — test admin database outage and malformed authentication lookup handling.
+- `4b144881c7c448edc0477a12c407f5dc58472b60` — distinguish admin authentication denial from database outage.
+- `ed5bceab60ec39e6bf8f098566996306d04f846d` — safely expose account-deletion inventory truncation state.
+- `7e0de2be65baceb12bed3a851075da7a1477951f` — update inventory after deletion-list validation tests.
+- `8f82af5141e4941a833ffd0e127149eec2c29faa` — cover null account-deletion inventory lists.
+- `07acd29fdcf0a9b6de493ac57185f286bc325670` — reject null account-deletion inventory lists.
+- `cd537c3cdb86f51f8c6c63dcc44de90d4720def6` — make billing REST pagination cap sentinel explicit.
+- `18ddcfc23a66d38240e1ebd84afd8c01430de633` — make admin REST pagination cap sentinel explicit.
+
