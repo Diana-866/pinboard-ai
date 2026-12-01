@@ -79,3 +79,10 @@ The fixture now derives `TOKEN_HASH` as SHA-256 of the newly generated `USER_ID`
 
 Newest Actions runs on code/test HEAD `71d47f533e78d5e275cdf2547b57dd1b82a0a1e6`: `46716232359` (Persisted boards integration checks) and `46716232329` (Atomic payment fulfillment integration), queued at report time. No final PASS is claimed.
 
+## Latest backend and PostgreSQL evidence
+
+- PostgreSQL atomicity run `46716979270` completed **successfully** on code/test HEAD `60128eae23684e4baf57ad999382030c29f5a76f`. The workflow replayed migrations 010–167, ran the SQL integration fixtures and completed the disposable concurrency suite. The earlier run `46716232329` also logged all ten concurrency scenarios as passed, including password reset, email verification, subscription activation, duplicate credit webhook, account deletion, generation claim fencing, OAuth callback/disconnect and Pinterest schedule claim races.
+- Backend run `46716979329` on the same HEAD completed with frontend PASS and backend FAIL in the documentation chronology guard. The inventory test had been reconciled; the remaining chronology failure listed nine older main commits after the `before-finish` boundary that had not yet been named in the plan. Their full SHAs and reasons are now added to `docs/PLAN_14_DAYS.md`; the chronology matcher now explicitly accepts both short and full SHA references and has a regression test.
+- The backend workflow's following E2E step had not yet been reached in that run. Inspection found `test/e2e-email-verify.js` called `auth.register` without the newly mandatory `termsAccepted=true` argument. Updated all three E2E registration flows to provide the explicit consent value; no production consent policy was weakened.
+- Newest runs on code/test HEAD `f66d46bc16673445364fcd0b141e98113b6fdc18`: `46717610889` (Persisted boards integration checks) and `46717611382` (Atomic payment fulfillment integration) were queued. These are the current acceptance runs; no final backend PASS is claimed until they finish.
+
