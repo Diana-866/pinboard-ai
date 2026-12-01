@@ -4226,4 +4226,5 @@ npm.cmd test
 - PostgreSQL CI networking: `PGHOST` remains loopback; only the disposable service's private 172.16/12 server address is permitted when the CI step explicitly sets `PINPOSY_ALLOW_DOCKER_BRIDGE=1`. Local runs must not set this opt-in unless using the disposable Docker service.
 - Password-reset race fixture now hashes its per-test random user ID with SHA-256 instead of reusing a fixed token hash. This is test-only; no production auth-token rows were read or modified.
 - Email-verification E2E registrations now pass the required terms/privacy consent boolean; do not remove the server-side consent check to make a test pass.
+- Backend test checkout uses full history but does not persist the GitHub token in Git configuration. No local user action is required if exact-head CI passes.
 
