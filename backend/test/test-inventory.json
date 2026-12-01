@@ -1,6 +1,6 @@
 {
   "files": 190,
-  "total": 1563,
+  "total": 1566,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -129,7 +129,7 @@
     "pinterest-server-error-codes.test.js": 3,
     "pinterest-token-crypto.test.js": 7,
     "plan-schedule-limits.test.js": 7,
-    "postgres-concurrency-safety-contract.test.js": 4,
+    "postgres-concurrency-safety-contract.test.js": 7,
     "postgres-integration-runner-contract.test.js": 33,
     "prodamus-ambiguous-checkout.test.js": 7,
     "prodamus-endpoint-security.test.js": 3,
