@@ -247,3 +247,13 @@ worker: удаление    →  Supabase
 - Exact-head verification of the corrections is pending; do not claim backend PASS until the rerun completes. The current local environment was not used to execute Node tests.
 - All changes are limited to test fixtures, CI checkout depth and regression coverage. No production DB, payment provider, Pinterest, Storage, DNS or deployment operation.
 
+### AUD-425 — additional CI corrections (continuation)
+- `3335c4f62bbc70e4743370327856aa30a5d5a56e` — CI now provisions the Supabase `anon`, `authenticated`, and `service_role` roles before the upgrade fixture and applies migrations 162–167 in the disposable PostgreSQL service.
+- `b6ede6480d83b46a0c521a61aeb3288c618d225f` — upgrade fixture comment synchronized with workflow role provisioning.
+- `d2c2513f858e8e871a0d7bd59ada1bf0ccdc1a39` — local Windows disposable PostgreSQL verification script now replays 158 migrations (010–167).
+- `58e174ccb2a9d27175445d1a29a830a7cb550372` — PostgreSQL runner contract test now expects the complete 010–167 migration list.
+- `68a9e963026d9566c036e1ddfdc4e976701a8bd6` — canonical migration-chain test now checks through 167.
+- `9768d636c41054afd543f1ed8a07391bba3019a6` — safe logger allowlists the static `EADDRINUSE` code for startup diagnostics.
+- `2e4d938d474f1d197e88b20cd86a9e5c1dc06f24` — regression assertion confirms the safe address-in-use diagnostic.
+- Exact-head Actions rerun is pending. The first PostgreSQL workflow failure was confirmed as `role "anon" does not exist` during migration 039; the new workflow creates the required non-login Supabase roles in its disposable service database. No shared or production database is involved.
+
