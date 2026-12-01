@@ -68,3 +68,14 @@ Commits: `92657b3f22c1582e85a5cde356f19ebf3f4fa27d` (private bridge allowlist), 
 
 The newest runs on code/test HEAD `6bf2fff8052279a090bad5b1bc443fe57c162996` are `46714948609` (Atomic payment fulfillment integration) and `46714948557` (Persisted boards integration checks). They were in progress/queued at the time of this addendum; no final PASS is claimed.
 
+## Further CI evidence and correction — fixed password-reset token fixture collision
+
+Atomicity run `46715824697` progressed through schema replay, role provisioning, SQL integration fixtures and the disposable database guard. It then failed in `auth-recovery-concurrency.sh` because the script used the constant SHA-256-shaped token hash `aaaa…aaaa`; the cloned integration database already contained that unique `auth_tokens.token_hash` value. This is a test-fixture collision, not evidence of a production token-rotation defect: the script creates a fresh random user but reused a global fixed token hash.
+
+The fixture now derives `TOKEN_HASH` as SHA-256 of the newly generated `USER_ID`, yielding a valid 64-character hash unique to that test user. The contract test rejects the old fixed-hash expression:
+- `12cddae5ba4921dcf595ba6eccc616a54212cd82` — derive token hash from unique fixture user.
+- `c85bfcf42d1856f3bb7a4fa74fa8e950ed2fe91b` — assert the concurrency fixture uses a user-derived hash.
+- `71d47f533e78d5e275cdf2547b57dd1b82a0a1e6` — document fixture isolation beside the workflow step and trigger a fresh CI run.
+
+Newest Actions runs on code/test HEAD `71d47f533e78d5e275cdf2547b57dd1b82a0a1e6`: `46716232359` (Persisted boards integration checks) and `46716232329` (Atomic payment fulfillment integration), queued at report time. No final PASS is claimed.
+
