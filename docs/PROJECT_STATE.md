@@ -4506,3 +4506,10 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Added deterministic unlocked-state mock responses for the lockout RPCs in `test/e2e-email-verify.js`; production lockout enforcement is unchanged.
 - [ ] Current code/test HEAD `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8`; exact-head runs `46719849366` and `46719849407` are in progress. Await final results.
 
+### AUD-427 — open PR backlog snapshot (2026-12-01)
+
+- [x] GitHub reports 71 open PRs. Recent/high-impact PRs #106, #105, #104, #103, #102, #101, #100, #99–97, #96 and #95 were identified.
+- [x] PR #105 has overlapping CI fixes already applied individually to main; PR #102 overlaps the GPTunnel schema correction; PR #106 is optional API Sandbox, not Trial (AUD-426).
+- [x] No PR was merged or closed. All changes in this work period were committed directly to main. No external systems were modified.
+- Audit: `docs/audits/2026-12-01-open-pr-inventory.md`.
+
