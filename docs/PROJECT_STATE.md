@@ -4560,3 +4560,14 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Added all six implementation/test/inventory commit SHAs to `docs/PLAN_14_DAYS.md` with their individual reasons. This satisfies the documentation-integrity guard's required evidence path; the test itself remains unexecuted pending UA-101.
 - [x] Audit addendum records why this chronology entry is required. No assertion that documentation-integrity or backend runtime tests have passed.
 - Plan commit: `c01b92aa10f1902a1e74d86f5918d34e47a633d1`; audit addendum commit: `b6915116d6d0e2c88a3b54f8d743477050937b65`.
+
+### AUD-430 follow-up — Pinterest account row identity validation
+
+- [x] Added `hasValidPinterestAccountRow`: account records must be non-array objects with a non-empty account ID, the requested owner ID, the requested account ID when specified, and a non-empty access token before token decoding.
+- [x] Applied the row validator to all `getAccounts()` list entries and the `getAccount()` single-row result. Malformed/cross-user/tokenless records fail with HTTP 503; legitimate empty list and `data: null` not-found results remain distinct.
+- [x] Added three more regressions: malformed/cross-user/tokenless list entries; valid account row decoding; malformed/mismatched/tokenless single-row result. AUD-430 now contains eight new regression declarations.
+- [x] Final inventory: 1,575 declarations / 190 files; recomputed per-file sum is 1,575.
+- [x] Additional commits: source `11aaf88389b2ab0fb77d3594e380a013547e173e`; tests `26ccfc3cb538e874cde5500687f2b3bdff51a0b2`; inventory `a90396e3586f4c5ca77d20f4f0f6ff8830ada270`.
+- [x] Added all three commit SHAs to `docs/PLAN_14_DAYS.md` for the chronology guard.
+- [~] Runtime verification remains pending under UA-101; no test PASS is claimed.
+- Audit: `docs/audits/2026-12-01-pinterest-account-list-fail-closed.md`.
