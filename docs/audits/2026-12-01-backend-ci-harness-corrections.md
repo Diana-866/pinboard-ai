@@ -127,3 +127,13 @@ Current exact-head runs on `7d9714b549d29b31fe38861c8b8744d5fcc8463b`: `46720487
 
 - Compared all 742 commits after `SESSION_BASE` in three GitHub API pages against the audit chronology and current plan.
 - Result: **0 missing non-documentation implementation/test commits**. The current plan at `0c5dbc708fca4efd1a46211481ba44f5b388ba7e` contains the 7d971 E2E assertion fix and all earlier code changes.
+
+## Final exact-main acceptance — 2026-12-01
+
+<badge>PASS</badge> Both required GitHub Actions workflows completed successfully on code/test HEAD `7d9714b549d29b31fe38861c8b8744d5fcc8463b`:
+
+- **Persisted boards integration:** run `46720487177` — frontend PASS; backend PASS. Backend Node test runner: 1,572 tests, 1,570 passed, 0 failed, 2 skipped, 93.63 seconds. The email-verification E2E completed 50 passed, 0 failed.
+- **Atomic payment fulfillment / PostgreSQL:** run `46720487295` — PASS. All 158 migrations 010–167 applied on the disposable service database; SQL integration fixtures passed; all ten concurrency scenarios passed.
+
+This validates the code and test state at the stated code/test HEAD. Subsequent commits in this work period only updated documentation. No production database, real Pinterest API, Prodamus, mail provider, DNS, hosting or infrastructure was touched. Local Windows disposable-cluster verification remains separate and is not claimed.
+
