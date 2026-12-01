@@ -2525,4 +2525,9 @@ No PR merged or closed; review backlog remains open.
 AUD-425 email E2E follow-up: stale query-string/idempotency expectations corrected to fragment links and `{ ok: true }`; current code/test HEAD `7d9714b549d29b31fe38861c8b8744d5fcc8463b`, runs `46720487177` and `46720487295` pending.
 
 AUD-425 final acceptance (2026-12-01): `46720487177` backend/frontend PASS (1,570 passed, 0 failed, 2 skipped; email E2E 50/50); `46720487295` PostgreSQL PASS (158 migrations 010–167 and ten concurrency scenarios). Local Windows verification and external production actions remain separate.
+### AUD-428 — GitHub Actions Node runtime upgrade (2026-12-01)
+
+| Path | Purpose |
+|---|---|
+| `docs/audits/2026-12-01-github-actions-node24-upgrade.md` | Node20 deprecation root cause, v7 immutable pins, five-workflow verification and PR #8/#9 disposition |
 
