@@ -304,3 +304,4 @@ worker: удаление    →  Supabase
 - `ef0189e6e2e7d4c67d593f05362bb7c70d929be7` — adds the abbreviated/full SHA matcher regression test.
 - `5a9118fb70db1d9d56bc8ab04cf810ef8f7f25a4` — records the additional documentation-integrity test declaration in the inventory.
 - `d7f66a06ed03a62b0bb01121c95419f799341233` — documents why the backend workflow fetches full Git history for chronology checks.
+- `60128eae23684e4baf57ad999382030c29f5a76f` — documents the full-checkout requirement for backend documentation/inventory guards; the next backend run revealed the email-verification E2E fixture omitted the newly required terms-consent argument.
