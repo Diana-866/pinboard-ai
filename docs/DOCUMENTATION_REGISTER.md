@@ -2,8 +2,8 @@
 
 **Repository:** Diana-866/pinboard-ai  
 **Branch:** main  
-**Latest code/test change commit (runtime verification pending):** `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7`  
-**Latest documentation commit before this register update:** `c812372ef76a84179ae9e3edf7e32c506e5b7cda`  
+**Latest code/test change commit (runtime verification pending):** `a90396e3586f4c5ca77d20f4f0f6ff8830ada270`  
+**Latest documentation commit before this register update:** `cee843c99d7e7450fc36115511b1c680601bab6d`  
 **Inventory refreshed:** 2026-12-01 (supplemental audit receipts appended; full metadata inventory refresh not performed)  
 **Scope:** all documentation files under docs/ (Markdown and SQL), excluding this register itself.
 
@@ -2565,3 +2565,5 @@ AUD-430 follow-up: the same fail-closed envelope rule now also covers `getAccoun
 UA-101 focused command was widened to match both `account listing` and `single-account lookup` test names; otherwise the two new single-row regressions would have been filtered out. The owner gate now exercises all five new declarations before the full backend suite.
 
 AUD-430 chronology closeout: `docs/PLAN_14_DAYS.md` now names all six implementation/test/inventory commits, as required by the backend documentation-integrity guard. This is static documentation alignment only; UA-101 still requires the focused five-case run and complete backend suite.
+
+AUD-430 final scope: both Pinterest account list and single-row reads now validate PostgREST envelopes and row identity (owner, account ID and non-empty access token) before decoding. Eight regressions cover malformed envelopes, DB error propagation, legitimate empty/missing results, invalid identities and valid row decoding. Inventory: 1,575 declarations / 190 files. All nine AUD-430 implementation/test/inventory commits are named in `docs/PLAN_14_DAYS.md`. Runtime verification remains pending under UA-101.
