@@ -333,4 +333,4 @@ The full-history CI check surfaced nine pre-existing main commits after the `bef
 - `07acd29fdcf0a9b6de493ac57185f286bc325670` — reject null account-deletion inventory lists.
 - `cd537c3cdb86f51f8c6c63dcc44de90d4720def6` — make billing REST pagination cap sentinel explicit.
 - `18ddcfc23a66d38240e1ebd84afd8c01430de633` — make admin REST pagination cap sentinel explicit.
-
+- `e54417979f538bde91bed28f125880aff1bea64f` — backend test checkout keeps full history for chronology checks while disabling persisted GitHub credentials.
