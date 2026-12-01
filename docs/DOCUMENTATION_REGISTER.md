@@ -2480,3 +2480,17 @@ Commits: parser `fff3d306374bef9189c3daff6ae26e99ecdccb48`; generation caller `a
 
 Static re-fetch confirmed the changed parser/callsite, three test declarations and inventory 1,560/190. GitHub Actions runs `46711823274` and `46711823234` were observed in progress on code/test HEAD `b94e709443996c11e6cf5049958bf66480022442`; runtime tests have not been executed by this session and no PASS is claimed. UA-098 records the exact local acceptance commands. No live provider, production DB, payment, Pinterest, deployment or DNS action.
 
+### AUD-425 — backend CI harness corrections (2026-12-01)
+
+| Path | Change | Commit |
+|---|---|---|
+| `backend/test/test-inventory.json` | Reconcile pre-existing AI provider declarations; later add role-regression count, final baseline 1,563 / 190 | `f72e866fe41174b901ea7a20e900db89c4bf2b83`, `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640` |
+| `backend/test/api-authenticated-reads.test.js` | OS-assigned ephemeral loopback port instead of shared random range | `bcc77d76a086305cc162d1752343f331b603c350` |
+| `.github/workflows/*.yml` | Full Git history for backend integrity checks; Supabase roles in disposable PostgreSQL; apply migrations 162–167 | `b130d39f3e786988865fe2ddda69760a81beb164`, `8f5727689b93691b432ace8af1ddcb3fbfe2edf6`, `0a9ea3f1eeaa47f0a5908bb5b98d53e8a6f8ede7`, `3335c4f62bbc70e4743370327856aa30a5d5a56e` |
+| `scripts/verify-integration.ps1`, PostgreSQL contract and migration-chain tests | Complete disposable migration replay 010–167 | `d2c2513f858e8e871a0d7bd59ada1bf0ccdc1a39`, `58e174ccb2a9d27175445d1a29a830a7cb550372`, `68a9e963026d9566c036e1ddfdc4e976701a8bd6` |
+| `backend/safeLogger.js` and `backend/test/safe-logger.test.js` | Safe allowlisted `EADDRINUSE` diagnostics | `9768d636c41054afd543f1ed8a07391bba3019a6`, `2e4d938d474f1d197e88b20cd86a9e5c1dc06f24` |
+| `backend/test/postgres-integration-runner-contract.test.js` | Role provisioning order regression | `a97c7abd4a02e7f2d47e0a126037498a2ad6038d` |
+| `docs/audits/2026-12-01-backend-ci-harness-corrections.md` | Root causes, exact CI failures, fixes and pending acceptance | `13815d5cc13deb0309022d2e563e7aeb5b426ae2` |
+
+Exact HEAD `8ae1f945b9950bfe6d2d11bbfb2c4c453e450640` runs `46713030226` and `46713029950` were queued; final CI acceptance remains pending. The initial 1,560 inventory was incorrect and is superseded by 1,563. No production or external service mutation.
+
