@@ -598,7 +598,7 @@ jobs:
           PGHOST: 127.0.0.1
           PGPORT: 5432
           PGUSER: postgres
-          # Only permit the private service-container bridge; PGHOST remains loopback.
+          # Permit only private 172.16/12 service addresses after the helper's explicit opt-in; PGHOST remains loopback.
           PINPOSY_ALLOW_DOCKER_BRIDGE: "1"
           PGPASSWORD: postgres
         run: bash backend/test/run-disposable-concurrency-suite.sh
