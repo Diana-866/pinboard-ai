@@ -33,3 +33,7 @@ The repository has many older open PRs beyond this recent group. This snapshot i
 1. Review remaining PRs in batches, starting with #106, #105, #102, #101, and the overlapping #97–99 group.
 2. Merge only after current-main rebase, full CI green, migration-chain review, and confirmation that no duplicate fix is introduced.
 3. Close stale/duplicate PRs only after confirming their unique commits are already present on main or superseded.
+
+## Follow-up status check
+
+A later GitHub API check after the action pins landed on main reports **69 open PRs**. Dependabot PRs #8 and #9 are now **closed, not merged** (closed at 2026-12-01 19:05:34Z and 19:05:36Z respectively); the action upgrades are present in main commit `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`. No PR was manually closed or merged in this work period.
