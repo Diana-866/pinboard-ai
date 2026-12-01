@@ -4,7 +4,7 @@ process.env.GPTUNNEL_API_KEY = "gpt_8f3a9c2b7d1e5a6f";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const axios = require("axios");
-const { buildImageTaskPayload, generateImage, imageTaskResult } = require("../gptunnel");
+const { buildImageTaskPayload, generateImage, imageTaskResult, listImageModelsFull, chooseFallbackImageModel } = require("../gptunnel");
 
 test("Creative Lab v2 image payload puts aspect ratio inside params", () => {
   const payload = buildImageTaskPayload("a quiet forest", "flux-schnell", "9:16");
@@ -145,3 +145,49 @@ test("generateImage persists accepted task ID before polling", async () => {
     global.setTimeout = originalTimeout;
   }
 });
+
+test("listImageModelsFull parses GPTunnel params[] and exact aspect-ratio options", async () => {
+  const originalGet = axios.get;
+  axios.get = async () => ({
+    data: {
+      models: [{
+        id: "image-model",
+        price: "0.42",
+        params: [{
+          key: "aspect_ratio",
+          type: "enum",
+          options: [{ value: "1:1" }, { value: "3:4" }],
+        }],
+      }],
+    },
+  });
+  try {
+    assert.deepEqual(await listImageModelsFull(), [{
+      id: "image-model",
+      price: 0.42,
+      deprecated: false,
+      params: ["aspect_ratio"],
+      aspect_ratios: ["1:1", "3:4"],
+    }]);
+  } finally {
+    axios.get = originalGet;
+  }
+});
+
+test("fallback selection prefers a model explicitly supporting the requested ratio", () => {
+  const chosen = chooseFallbackImageModel([
+    { id: "square-only", price: 0.1, params: ["aspect_ratio"], aspect_ratios: ["1:1"] },
+    { id: "ratio-compatible", price: 0.5, params: ["aspect_ratio"], aspect_ratios: ["2:3", "3:4"] },
+    { id: "unknown-options", price: 0.2, params: ["aspect_ratio"], aspect_ratios: [] },
+  ], "retired-model", "2:3");
+  assert.equal(chosen.id, "ratio-compatible");
+});
+
+test("fallback selection fails closed when all models explicitly exclude requested ratio", () => {
+  const chosen = chooseFallbackImageModel([
+    { id: "square-only", price: 0.1, params: ["aspect_ratio"], aspect_ratios: ["1:1"] },
+    { id: "landscape-only", price: 0.2, params: ["aspect_ratio"], aspect_ratios: ["16:9"] },
+  ], "retired-model", "2:3");
+  assert.equal(chosen, null);
+});
+
