@@ -297,3 +297,6 @@ worker: удаление    →  Supabase
 
 - `c38cb8da84afadcd79fe5787193da428984eca1d` — the chronology guard now accepts a full 40-character commit ID as well as an abbreviated ID in the plan.
 - `80864e4bc04479d71f5c314a733492bcd9bcac8d` — inventory updated to 1,566 after recording three additional PostgreSQL concurrency safety contract tests.
+
+- `ef0189e6e2e7d4c67d593f05362bb7c70d929be7` — adds a regression proving the chronology matcher accepts both abbreviated and full SHA references.
+- `5a9118fb70db1d9d56bc8ab04cf810ef8f7f25a4` — inventory reconciled to 1,567 declarations / 190 files after the new documentation-integrity regression.
