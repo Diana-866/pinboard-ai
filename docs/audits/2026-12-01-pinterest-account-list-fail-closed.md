@@ -86,3 +86,23 @@ The total change now covers both list and single-row Pinterest account reads. Ru
 ## Chronology-guard compatibility
 
 The repository's `documentation-integrity.test.js` requires every implementation/test commit after the `before-finish` boundary to be named in `docs/PLAN_14_DAYS.md` or the legacy chronology appendix. All six AUD-430 implementation/test/inventory SHAs have therefore been added to the plan, with their purpose and the runtime-verification boundary. This is a documentation-integrity prerequisite, not a claim that the guard has been executed successfully.
+
+## AUD-430 follow-up — validate account row identity and credentials
+
+Envelope validation alone was not sufficient: a structurally valid array/object could still contain `null`, an empty object, a row belonging to a different user/account, or a row without an access token. Such data must not be decoded and treated as an authenticated Pinterest account.
+
+- Added `hasValidPinterestAccountRow` and apply it to every list row and the single-row lookup.
+- Require non-empty account ID, matching `user_id`, matching requested account ID when supplied, and a non-empty string access token.
+- Malformed rows now fail with HTTP 503 before decoding. Valid disconnected/missing-row semantics remain unchanged; the list query still controls whether disconnected rows are included.
+- Added three regressions: malformed/cross-user/tokenless list rows; valid list row is decoded; malformed/mismatched/tokenless single row is rejected.
+- Inventory is now **1,575 declarations** across 190 files; per-file sum is 1,575.
+
+Additional commits and blob SHAs:
+
+| Commit | Path | Blob SHA |
+|---|---|---|
+| `11aaf88389b2ab0fb77d3594e380a013547e173e` | `backend/pinterest.js` | `dc685d78b5dda928cb6ca97a5c742f3373fccdb6` |
+| `26ccfc3cb538e874cde5500687f2b3bdff51a0b2` | `backend/test/pinterest-refresh.test.js` | `75df2e60507b7f9c380e4340408a34a5fdbf67a8` |
+| `a90396e3586f4c5ca77d20f4f0f6ff8830ada270` | `backend/test/test-inventory.json` | `e167e01fb1e4c59662692e8fc99cca61b541b520` |
+
+The focused UA-101 test-name pattern covers all eight new regression declarations. Runtime verification remains pending.
