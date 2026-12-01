@@ -43,3 +43,14 @@ The OS-assigned port reduces the collision class but is not a mathematical reser
 1. Wait for both exact-HEAD runs above and inspect every failed job log. Backend, frontend and PostgreSQL atomicity must all complete successfully.
 2. If any run fails, fix the actual cause, add/adjust a regression test, update the inventory and rerun on the new exact HEAD.
 3. Confirm the migration runner applies 010–167 in the disposable local verification cluster only when the owner runs UA-098/099; this session did not connect to any database.
+
+## Further CI evidence and correction — disposable concurrency database option
+
+A later atomicity run (`46713029950`) reached the disposable concurrency suite and failed because PostgreSQL's `createdb` rejected `-d postgres` (`invalid option -- 'd'`). The runner was corrected to use the supported `--maintenance-db=postgres` option for both `createdb` and `dropdb` (`6a65708e306545faa98947d0abd0a05996597a3b`). Regression assertions were added. Two successive runs exposed only over-escaped test regexes, not a failure in the shell commands; those assertions have been replaced with exact command-string checks and exact isolation-string checks:
+- `3d05d09aa3d79ef510cb0d4bdfc17dcf4e9750d6` and `78e978135cbeede165d9b3018fd454435761230f` — initial regex-based contract assertions.
+- `e690cba9aeef39fda39a81a9a0f9f1e13b13ff80` — corrected createdb assertion, but two other over-escaped assertions remained.
+- `422524326723ddfd99f920aee9554e58368cefcf` — replaced createdb regex with exact command assertion.
+- `8eeb91ca98c462e16f96392c0f77e11105bdbb10` — replaced the remaining over-escaped database-name/cleanup regexes with exact string assertions.
+
+The newest Actions runs on code/test HEAD `8eeb91ca98c462e16f96392c0f77e11105bdbb10` are `46714356167` (Persisted boards integration checks) and `46714356061` (Atomic payment fulfillment integration); both were queued when this addendum was written. No final green status is claimed.
+
