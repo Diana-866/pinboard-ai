@@ -4537,3 +4537,10 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Dependabot PRs #8/#9 not merged or closed; their version pins were applied directly to main after reviewing their stale-base diffs.
 - Audit: `docs/audits/2026-12-01-github-actions-node24-upgrade.md`.
 
+### AUD-428 — final exact-head GitHub Actions verification
+
+- [x] Main code/test HEAD `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`: persisted boards `46721931737` PASS (backend/frontend); backend 1,570 pass, 0 fail, 2 skipped; E2E 50/50.
+- [x] PostgreSQL atomicity `46721933342` PASS.
+- [x] Prodamus checkout/webhook `46721931775` PASS.
+- [x] No Node20 deprecation warning in the new backend run; all five workflow files verified on v7 immutable pins.
+
