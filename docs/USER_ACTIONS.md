@@ -4270,8 +4270,8 @@ npm.cmd test
 ## UA-101 — Runtime verification of Pinterest account-list fail-closed fix (AUD-430)
 
 - **Status:** [ ] Awaiting owner/local Windows execution. The code, five regression declarations and inventory are committed to `main`; runtime verification is not available from the current GitHub-only execution context.
-- **Relevant commits:** implementation `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3`; tests `5c3f43e5bfb1b38aa8bd290c1ba8248a712baa10`; inventory `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`.
-- **Purpose:** prove malformed successful PostgREST account-list responses return HTTP 503, preserve DB errors, and do not get mistaken for a legitimate empty Pinterest account list.
+- **Relevant commits:** list-read implementation `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3`; list-read tests `5c3f43e5bfb1b38aa8bd290c1ba8248a712baa10`; initial inventory `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`; single-read implementation `e8284c1bd64732c1d3c51b80bb3ff5b65b7b8b71`; single-read tests `d7c8ae9f74f9a2afeb375339d8fae3bb7b36504b`; final inventory `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7`.
+- **Purpose:** prove malformed successful PostgREST list and single-row responses return HTTP 503, preserve DB errors, and do not get mistaken for an empty account or missing row.
 
 ### Steps
 
@@ -4292,7 +4292,7 @@ npm.cmd test
 3. Run focused regressions from the backend directory:
    ```powershell
    cd "X:\!PROGECT\pinboard-ai\backend"
-   node --test --test-name-pattern="account listing" test/pinterest-refresh.test.js
+   node --test --test-name-pattern="account listing|single-account lookup" test/pinterest-refresh.test.js
    ```
 4. If the focused command exits 0, run the complete backend suite:
    ```powershell
