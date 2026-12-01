@@ -4545,3 +4545,12 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [~] Runtime verification pending. Exact-head GitHub status returned no entries and no workflow runs for `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`; no runtime PASS is claimed. Owner command and expected evidence are in UA-101.
 - Audit: `docs/audits/2026-12-01-pinterest-account-list-fail-closed.md`.
 - Safety: no database, external Pinterest, production, payment, DNS, infrastructure or deployment actions.
+
+### AUD-430 follow-up — single-account lookup validation
+
+- [x] Extended the fail-closed correction to `getAccount()`: a malformed `.maybeSingle()` result or non-null non-object/array data now returns HTTP 503; database errors remain unchanged; a valid `data: null` remains a normal missing-account result.
+- [x] Added two regressions: malformed single-account envelope/data → 503; valid missing row → 404.
+- [x] Updated inventory to 1,572 declarations / 190 files; recomputed per-file sum is 1,572.
+- [x] Additional commits: source `e8284c1bd64732c1d3c51b80bb3ff5b65b7b8b71`; tests `d7c8ae9f74f9a2afeb375339d8fae3bb7b36504b`; inventory `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7`.
+- [~] Runtime verification still pending under UA-101; no tests have been executed locally in this session.
+- Audit addendum: `docs/audits/2026-12-01-pinterest-account-list-fail-closed.md`.
