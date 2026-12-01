@@ -4555,3 +4555,4 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 ### AUD-427 follow-up — current PR backlog
 
 - GitHub currently reports 69 open PRs (down from the 71-PR snapshot). Dependabot PRs #8 and #9 closed unmerged after their action version updates landed on main; no manual PR close/merge action was taken.
+- [ ] Scheduler one-shot test workflow: its job passed on the Dependabot PR heads with the same v7 pins, but no exact-main workflow_dispatch result was obtained; no live Pinterest schedule/publish was triggered.
