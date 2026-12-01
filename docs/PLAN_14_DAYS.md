@@ -410,3 +410,4 @@ A three-page GitHub comparison of all 742 commits after `SESSION_BASE` found the
 - AUD-427: 71 open PRs inventoried; no PR merged or closed. Review overlapping #105/#102 and optional Sandbox #106 before any future merge.
 - `7d9714b549d29b31fe38861c8b8744d5fcc8463b` — align email E2E assertions with fragment-based verification/reset links and the idempotent `{ ok: true }` response.
 - AUD-425 final acceptance: exact-main backend/frontend run `46720487177` PASS and PostgreSQL atomicity run `46720487295` PASS on code/test HEAD `7d9714b549d29b31fe38861c8b8744d5fcc8463b`.
+- `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8` — upgrade all five GitHub Actions workflows to immutable checkout v7.0.1 and setup-node v7.1.0 pins.
