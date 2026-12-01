@@ -4416,3 +4416,29 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - **Inventory discrepancy:** owner earlier reported computed 1,458 vs expected 1,461. GitHub main's baseline file currently says 1,458 declarations / 175 files. Re-run local `test/test-inventory.test.js`; do not change baseline without reconciling the exact output.
 - **Safety:** no production DB, payment/provider, deployment, DNS or external state changed.
 - **Next:** owner runs UA-091; if focused and inventory checks pass, continue full backend suite and report exact HEAD/results.
+
+
+## 2026-11-30 — Pinterest Sandbox OAuth environment atomicity (PR #106)
+
+- **Branch:** `fix/pinterest-trial-sandbox`; PR #106 remains open and unmerged. Base `main` SHA: `d1b9231ea172901ea87b92288b367a5526b1bd64`; branch head before this state receipt: `8cf2929d207ed433c824935ef7f465d2a8e9f33f`.
+- **Security finding:** OAuth callback previously committed encrypted Pinterest credentials through `commit_pinterest_oauth_attempt_v2`, then separately updated `pinterest_accounts.api_environment`. If the second request failed, the row retained the migration default `production`; a later production restart could treat a sandbox token as a production token.
+- **Fix:** migration `169_pinterest_oauth_environment_atomicity.sql` adds `commit_pinterest_oauth_attempt_v3`, a SECURITY DEFINER wrapper that calls the existing v2 OAuth fencing/entitlement/account-limit transaction and updates `api_environment` before the same transaction commits. Failure to update the marker raises and rolls back the credential write. Backend callback passes `PINTEREST_ENV` to v3; the separate post-commit update is removed.
+- **Regression coverage:** OAuth callback route test runs in sandbox and asserts `p_api_environment=sandbox`; security contract test checks the v3 path and migration. Migration replay ranges in Linux and Windows scripts/tests now cover 160 migrations `010–169`.
+- **Code commits:** `19165cc7a92dfc3748903c770e9b465bd870981b`, `4091492a8b5dd1e4c84ea8984d74728e90b00777`, `77abcc5737118279216638342f57b8e21067165d`, `94fd5fd1927e044c85e4f2eb2f533c50cfb4d926`, `9968b45e80ec0dc236895c4d78cbb5de625f8c6f`, `028b93179ba0c98ecedc3224ecbdfef032efd50f`, `1d5a2e1930f5f5569a746b64802c84e44ff4676b`, `e4dcd01f526c7bea5394d6c3a8c119314c7d4765`, `eb4e9cda2da290791fabf2d78e51a1b45de0dcbc`, `34125fc5c5708ef89bd21a13045922fa905e1877`, `6f6a6bc6713b4799a299d06694ede020431041ca`.
+- **Verification at receipt time:** Vercel status on the current PR head is success. Pinterest one-shot scheduler workflow on code commit `6f6a6bc6` passed. Atomic payment fulfillment workflow is in progress; persisted boards and Prodamus workflows are queued. Earlier CI attempts before all replay-range updates failed on stale assertions for the old `010–168` chain; those assertions and replay scripts were subsequently updated. No full-suite or SQL-replay PASS is claimed for migration 169 yet.
+- **Pinterest terminology:** Trial access creates creator-only Pins/Boards while using the regular API. The separate API Sandbox uses `api-sandbox.pinterest.com` and a separate Sandbox token; it cannot create video Pins. This branch implements the separate API Sandbox, which is optional for testing ordinary Trial access. Pinterest Standard Access demo guidance requires showing OAuth authentication and a real Pinterest integration.
+- **Not verified:** real Pinterest Sandbox OAuth, test-board creation, and publication using the owner's app/token. No live credentials were available to this review.
+- **Safety:** `main` still points to the base SHA above. No merge, production deployment, production DB operation, DNS change, or external Pinterest account mutation was performed.
+- **Next:** wait for all CI workflows on the updated branch, inspect failures if any, then perform a manual Sandbox OAuth/board test only with the owner's dedicated Sandbox token/account and after applying migrations 168–169 to the intended test database.
+
+
+### CI follow-up — migration 169 runner contract
+
+- The first PostgreSQL atomicity workflow after the migration-range update exposed two stale assertions in `backend/test/postgres-integration-runner-contract.test.js`, still expecting 159 migrations and `010–168`. Updated the test name and both assertions to 160 migrations / `010–169` in commit `8c1b082cc2453f5945c1a9411653c256190e3404`.
+- This was a test-contract mismatch, not a PostgreSQL migration execution failure: the job failed in the Node contract suite before the SQL replay step. A rerun on the corrected branch head is pending. Do not mark migration 169 runtime-verified until that run completes.
+
+
+- Follow-up review of the updated `postgres-integration-runner-contract.test.js` caught an unrelated historical assertion that also contains the number 159 (Prodamus receipt migration). Restored that reference to migration 159 while keeping the migration-chain count at 160 and endpoint at 169; commit `b0f1fec271cad5425481a31806db8a48d311dd9b`. CI after this correction remains pending.
+
+
+- The next CI run exposed the final missing piece in the explicit PostgreSQL migration fixture: `.github/workflows/atomic-payment-integration.yml` listed migrations only through 168, while the runner-contract now requires all 160 migrations. Added the ordered 169 migration invocation immediately after 168 in commit `a144fb596513b613c25ddc9f230556db20012953`. The workflow should now execute migration 169 as part of the disposable PostgreSQL setup; rerun is pending.

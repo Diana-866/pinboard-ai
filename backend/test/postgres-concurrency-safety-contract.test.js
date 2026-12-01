@@ -25,7 +25,9 @@ test('shared guard requires explicit opt-in and a local disposable database', ()
   assert.match(helper, /localhost\|127\.0\.0\.1\|::1/);
   assert.match(helper, /pinposy_verify_/);
   assert.match(helper, /current_database\(\)/);
-  assert.match(helper, /inet_server_addr\(\)/);
+  assert.match(helper, /host\(inet_server_addr\(\)\)/);
+  assert.match(helper, /PINPOSY_ALLOW_DOCKER_BRIDGE/);
+  assert.ok(helper.includes('^172\\.([0-9]{1,2})'), 'Docker bridge exception must be restricted to 172.16/12');
   assert.match(helper, /psql_base=\(psql .* -h "\$PGHOST" .* -d "\$PGDATABASE"\)/);
   assert.match(helper, /mktemp -d/);
   assert.match(helper, /stop_test_children\(\)/);
@@ -92,6 +94,7 @@ test('CI workflow routes concurrency tests through a unique disposable clone', (
   }
   assert.ok(runner.includes('pinposy_verify_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}'));
   assert.ok(runner.includes('PINPOSY_ALLOW_DISPOSABLE_DB_TESTS=1'));
+  assert.ok(runner.includes('PINPOSY_ALLOW_DOCKER_BRIDGE=1'));
   assert.ok(runner.includes('-T pinposy_test'));
   assert.ok(runner.includes('dropdb --if-exists --force'));
   assert.ok(runner.includes('trap cleanup EXIT'));

@@ -17,6 +17,7 @@ interface PinterestAccount {
 interface PinterestStatus {
   configured: boolean;
   connected: boolean;
+  environment?: 'production' | 'sandbox';
   account_count?: number;
   account_limit?: number | null;
   accounts?: PinterestAccount[];
@@ -52,6 +53,8 @@ export const PinterestCard: React.FC<PinterestCardProps> = ({ onAccountsChanged 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [newBoardName, setNewBoardName] = useState('');
+  const [creatingBoard, setCreatingBoard] = useState(false);
 
   const loadStatus = async (): Promise<boolean> => {
     const requestId = ++statusRequestId.current;
@@ -193,6 +196,28 @@ export const PinterestCard: React.FC<PinterestCardProps> = ({ onAccountsChanged 
     }
   };
 
+  const handleCreateTestBoard = async () => {
+    const name = newBoardName.trim();
+    if (!selectedAccount || selectedAccount.needs_reauth || !name || creatingBoard) return;
+    setCreatingBoard(true);
+    setError(null);
+    try {
+      const data = await apiRequest('/integrations/pinterest/boards', {
+        method: 'POST',
+        body: JSON.stringify({ account_id: selectedAccount.id, name }),
+      });
+      if (!data?.board?.id) throw new Error(t.settings.pinterestTestBoardCreateError);
+      setNewBoardName('');
+      setNotice(t.settings.pinterestTestBoardCreated.replace('{name}', String(data.board.name || name)));
+      await loadBoards(selectedAccount.id);
+    } catch (e) {
+      const err = e as ApiError;
+      setError(err?.message || t.settings.pinterestConnectError);
+    } finally {
+      setCreatingBoard(false);
+    }
+  };
+
   const handleDisconnect = async (accountId: string) => {
     if (!window.confirm(t.settings.pinterestDisconnectWarning)) return;
     setError(null);
@@ -270,6 +295,16 @@ export const PinterestCard: React.FC<PinterestCardProps> = ({ onAccountsChanged 
       {error && (
         <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" /><span>{error}</span>
+        </div>
+      )}
+      {status?.environment === 'sandbox' && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-1">
+          <span className="inline-flex rounded-full bg-amber-500/15 px-2 py-1 text-[10px] font-bold text-amber-800 dark:text-amber-200">
+            {t.settings.pinterestSandboxMode}
+          </span>
+          <p className="text-xs text-secondary-theme">
+            {t.settings.pinterestSandboxDescription}
+          </p>
         </div>
       )}
       {loading && (
@@ -350,6 +385,33 @@ export const PinterestCard: React.FC<PinterestCardProps> = ({ onAccountsChanged 
                   </button>
                 )}
               </div>
+              {status?.environment === 'sandbox' && !selectedAccount.needs_reauth && (
+                <div className="rounded-xl border border-subtle bg-subtle/40 p-3 space-y-2">
+                  <label htmlFor="pinterest-test-board-name" className="block text-xs font-semibold text-secondary-theme">
+                    {t.settings.pinterestTestBoardNameLabel}
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="pinterest-test-board-name"
+                      type="text"
+                      maxLength={100}
+                      value={newBoardName}
+                      onChange={(event) => setNewBoardName(event.target.value)}
+                      placeholder={t.settings.pinterestTestBoardNamePlaceholder}
+                      className="min-w-0 flex-1 rounded-lg border border-subtle bg-surface px-3 py-2 text-xs text-primary-theme"
+                      disabled={creatingBoard || busy}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCreateTestBoard}
+                      disabled={creatingBoard || busy || !newBoardName.trim()}
+                      className="accent-btn rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50"
+                    >
+                      {creatingBoard ? t.settings.pinterestCreatingTestBoard : t.settings.pinterestCreateTestBoard}
+                    </button>
+                  </div>
+                </div>
+              )}
               {selectedAccount.needs_reauth ? (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-2">
                   <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">

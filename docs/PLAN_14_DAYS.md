@@ -230,3 +230,132 @@ worker: удаление    →  Supabase
 - Файлы развёртывания созданы (`deploy/`), но **ни один образ не собирался**: Docker на машине разработки отсутствует. Статус `[~]` — сделано, не проверено.
 - Бэкенд запускается как `node index.js`, воркеры — отдельными процессами (`npm run worker`, `npm run worker:account-deletion`).
 - Публикации в Pinterest Trial идут в песочницу. Реальный пин на реальной доске в Trial не появляется — это не обещание и не проверка.
+
+## Pinterest Trial Sandbox — 30.11.2026
+
+- `89a3a07a` — реализован переключатель `PINTEREST_ENV=production|sandbox`: API v5 и OAuth token exchange/refresh используют соответствующий фиксированный адрес; OAuth consent остаётся на `www.pinterest.com`. Среда токенов хранится в `pinterest_accounts.api_environment`; при смене среды старые токены блокируются до повторного OAuth-подключения.
+- `8c6af87e` — уточнено описание runtime-поведения sandbox для backend и worker.
+- Sandbox-only создание тестовой доски доступно в настройках Pinterest; список досок по-прежнему загружается существующим пагинатором, а созданная доска появляется в существующем селекторе доски при публикации.
+- Перед включением после merge: применить миграции `168_pinterest_account_api_environment.sql` и `169_pinterest_oauth_environment_atomicity.sql`, установить `PINTEREST_ENV=sandbox` в `deploy/.env`, перезапустить backend и worker публикаций, затем переподключить Pinterest-аккаунт. Реальные публикации в production не создаются этим режимом.
+- `432ae64c` — исправлен baseline backend test inventory: учтены две существующие проверки fallback-модели из `main` (`ai-provider-base.test.js`, всего 1570 объявлений).
+- `c040e280` — тестовый backend в `api-authenticated-reads.test.js` получает свободный loopback-порт от ОС вместо конфликтующего случайного диапазона.
+- `de3e719f` — проверка хронологии документации на GitHub Actions ограничена коммитами PR относительно base branch, а не всей старой локальной историей.
+- `ce2679bd` — disposable PostgreSQL CI создаёт роли Supabase и проверяет миграции 162–169, включая атомарное сохранение Pinterest environment.
+
+## История после тега before-finish, перенесённая в план
+
+Эти изменения уже присутствовали в базовой ветке после границы `before-finish`. Их SHA и причины перечислены здесь, чтобы общий тест документационной целостности не терял историю при продолжении разработки:
+
+- `d1b9231e` — автоматическая замена снятой модели изображений самой дешёвой доступной.
+- `a18c58c1` — HTTP-статус ответа AI-провайдера в журнале отказов.
+- `95ecb061` — упоминание раздела инвентаря удалений в админке.
+- `5530f902` — валидация payload инвентаря удалений.
+- `7ec3871f` — корректировка read-only проверки панели удалений.
+- `d1120e2f` — очистка устаревшего инвентаря удалений при ошибке.
+- `b08f4771` — тест безопасности панели инвентаря удалений.
+- `5c77e59f` — вкладка инвентаря удалений в админке.
+- `82986881` — панель инвентаря удалений аккаунтов.
+- `ea8ed10b` — обновление тестового инвентаря для обработки ошибок БД в админке.
+- `f3cc3a33` — тест отказов БД и некорректного ответа авторизации в админке.
+- `4b144881` — разделение отказа авторизации и ошибки БД в админке.
+- `ed5bceab` — безопасное сообщение об усечении списка удалений.
+- `7e0de2be` — обновление тестового инвентаря для валидации списка удалений.
+- `8f82af51` — тест обработки null-списков инвентаря удалений.
+- `07acd29f` — отказ при null-списках инвентаря удалений.
+- `cd537c3c` — явный sentinel лимита REST в billing.
+- `18ddcfc2` — явный sentinel лимита REST в админке.
+- `4a4d7faa` — проверка точной границы лимита REST в billing.
+- `39ace6f2` — проверка точной границы лимита REST в админке.
+- `3672f618` — fail-closed при достижении лимита REST в billing.
+- `649f6b7a` — fail-closed при достижении лимита REST в админке.
+- `1af375d1` — обновление тестового инвентаря для ограниченных reconciliation-запросов.
+- `ca3ee793` — тест ограниченного чтения совпадений платежей.
+- `2e676b0e` — тест ограниченного чтения совпадений резервирований.
+- `095ac7f6` — отказ при ограниченном запросе сопоставления платежей.
+- `3149361b` — отказ при ограниченном чтении сопоставления резервирований.
+- `7d8d946e` — обновление тестового инвентаря запросов создания платежей.
+- `ff5d92c3` — тест усечения очереди запросов создания платежей.
+- `64f2bdef` — безопасное сообщение об усечении очереди создания платежей.
+- `e3c7b44b` — регистрация регрессии усечения scoped tasks.
+- `71f7ffe7` — тест усечения задач по batch.
+- `a6f0e0c9` — ограничение усечения задач затронутым batch.
+- `f0c784b5` — регистрация регрессии усечения очереди резервирований.
+- `15d5baec` — тест усечения очереди резервирований.
+- `7099c6fc` — безопасное сообщение об усечении очереди резервирований.
+- `5047f749` — регистрация регрессии дублирующихся совпадений платежей.
+- `b64d0e69` — корректировка fixture дублирующихся локальных ID платежей.
+- `b9a95230` — тест дублирующихся локальных строк сверки платежей.
+- `7b7ddd4c` — отказ при дублирующихся совпадениях сверки подписок.
+- `82e84cfe` — регистрация регрессии сверки платежей.
+- `188a2e95` — отказ при некорректных чтениях сверки платежей.
+- `866a8206` — валидация чтений сверки очереди создания платежей.
+- `19c883ab` — регистрация регрессий финансовой сверки.
+- `b31b1f4a` — отказ при некорректной истории покупок кредитов.
+- `d08d5350` — валидация истории покупок кредитов.
+- `78698054` — fail-closed при некорректных чтениях финансовой сверки.
+- `0958b429` — валидация envelope финансовых reconciliation-запросов.
+- `c8f0835a` — регистрация регрессии инвентаря хранения.
+- `1d78395f` — отказ при некорректном RPC инвентаря хранения.
+- `f7d6ade5` — валидация RPC инвентаря хранения.
+- `0223cb5e` — регистрация регрессий некорректных billing-read.
+- `6fbcf5bf` — отказ при некорректных чтениях health email outbox.
+- `b2cd1d44` — отказ при некорректном инвентаре подписок в админке.
+- `63c38302` — валидация чтений подписок и outbox.
+- `5e88940e` — регистрация регрессий billing и schedule.
+- `dfc64df3` — тест fail-closed восстановления аккаунта.
+- `e2cc97ed` — отказ при некорректных чтениях инвентаря админки.
+- `42e45469` — валидация чтений инвентаря админки.
+- `cfe38600` — регистрация регрессии метаданных расписания.
+- `6978b999` — тест fail-closed контракта retry metadata.
+- `94ae91a3` — тест отключения retry при некорректных метаданных.
+- `afc394d9` — отключение retry при некорректных метаданных.
+- `3db7df92` — регистрация регрессии review queue.
+- `5bb199b3` — тест контракта fail-closed review queue.
+- `0a76269d` — запрет очистки при некорректных чтениях.
+- `d3187215` — тест некорректных query envelopes review queue.
+- `9d6b1c9d` — fail-closed при некорректных связанных чтениях review queue.
+- `8b80eff4` — валидация database query envelopes review queue.
+- `7a57d1aa` — тест актуальности Windows migration summary.
+- `d1cdf597` — исправление диапазона миграций в Windows summary.
+- `e02b16f3` — исправление regex инвентаря миграций.
+- `4ff3b350` — включение миграции 166 в проверки replay.
+- `f84885b0` — точное сообщение о доставке письма подтверждения.
+- `f4ddd250` — тест fail-closed сохранения согласия.
+- `91e6edf0` — fail-closed при отсутствии колонки времени согласия.
+- `5db589a2` — стабилизация выбора свободного порта в backend integration tests и актуализация общего количества тестовых деклараций.
+- `be7d101b` — CI запускает проверки документационной целостности и при изменении `docs/PLAN_14_DAYS.md`, а не пропускает их вместе со всеми документами.
+- `4fa8a2ba` — Prodamus backend regression workflow получает полную Git-историю, необходимую проверке исторических ссылок документации.
+- `dec2d3d8` — CI сохраняет исходный комментарий upgrade-fixture; роли Supabase создаются отдельными SQL-командами и не расходят fixture с эталоном.
+- `7447960f` — Windows PG18 replay runner обновлён до 160 миграций `010–169`; его запуск остаётся ограничен синхронизированной `main` и безопасной временной БД.
+- `850b7e3b` — контрактные тесты синхронизированы с CI и локальным replay runner для полного диапазона `010–169`.
+- `9e6bf051` — исправлена проверка списка изменённых файлов в guard хронологии; полный backend suite теперь проверяет docs-коммиты без ReferenceError.
+- `a93b5db5` — исправлен синтаксис регулярного выражения, распознающего коммиты с темой `docs(...)` в guard хронологии.
+
+
+- 2026-11-30, PR #106 `fix/pinterest-trial-sandbox`: исправлен E2E-сценарий регистрации — после fail-closed миграции 166 тест должен явно передавать `termsAccepted=true`, иначе проверяет отказ 422 вместо пути подтверждения email. Исправлены команды disposable PostgreSQL concurrency suite: `createdb`/`dropdb` используют `--maintenance-db=postgres` (у `createdb` нет короткого флага `-d`); база остаётся уникальной и временной, cleanup работает только для созданной тестом БД. Коммиты: `276303c0`, `ded517d8`. Не затрагивает `main`, production или пользовательские базы.
+
+- 2026-11-30, продолжение PR #106 `fix/pinterest-trial-sandbox`: E2E mock теперь возвращает корректный PostgREST `PGRST202` для отсутствующей миграции 164, чтобы сценарий регистрации проверял именно подтверждение email, а не ложный 503; disposable concurrency suite получил отдельный явный opt-in для Docker bridge IP, только при loopback PGHOST и уникальной временной БД `pinposy_verify_*`. Фактический первый CI-прогон показал, что `inet_server_addr()::text` возвращает CIDR-суффикс `/32`; запрос заменён на `host(inet_server_addr())`, а контрактный тест закрепляет обе границы безопасности. В первом реальном проходе concurrency suite обнаружена коллизия фиксированного тестового SHA-256 с существующим токеном в клонированной БД; `auth-recovery-concurrency.sh` теперь генерирует уникальный hash от UUID тестового пользователя (`b79d6c1f`). Коммиты: `7841a1c7`, `241a2000`, `945287bd`, `d7f401e6`, `3fd36e93`, `b79d6c1f`, `14f24f87` (исправлено буквальное сопоставление regex в контрактном тесте). Проверки после последнего исправления ожидаются; до их завершения задача не считается закрытой. `main` и production БД не затрагивались.
+
+- 2026-11-30, guard хронологии: документирующие коммиты с нетипичными subject должны быть явно упомянуты следующим docs-коммитом; зафиксированы `0f459bbf`, `aa10f580`, `2ca5fca3`. Последний commit изменяет только этот журнал и использует subject `docs:` чтобы правило корректно распознало его как docs-only.
+
+- `8b616152` — E2E-сценарий email verification синхронизирован с реальным контрактом: тест явно выбирает русский язык, ожидает `#token=` в URL (токен хранится во fragment, не в query) и моделирует отсутствие RPC миграции 164 для `login_lock_state`, `record_failed_login` и `clear_login_failures` через `PGRST202`. Это тестовая заглушка, не изменение production auth.
+- 2026-11-30: GitHub Actions `postgres-atomicity` на коде PR #106 подтвердил все десять disposable concurrency-тестов: auth recovery, password reset issuance, email verification, subscription, credits, payment/deletion races, generation, Pinterest OAuth, Pinterest publication и Pinterest schedule claim. Результат: **10/10 passed**, временная БД очищена.
+
+- `81230a16` — E2E-проверка уточнена по текущему API-контракту: повторное подтверждение возвращает `{ ok: true }` без дополнительного `already`-поля; ссылка сброса пароля также передаёт одноразовый токен во fragment `#token=`, а не в query. Это исправляет устаревшие ожидания теста, не меняя endpoint.
+
+- 2026-11-30, контрольный CI на HEAD `dc52c487`: `npm test` — 1575 tests, 1573 pass, 0 fail, 2 skipped; отдельный `test/e2e-email-verify.js` — 50 passed, 0 failed; PostgreSQL atomicity — все 10 concurrency-сценариев passed; persisted boards backend + frontend — success; Pinterest one-shot scheduler — success; Prodamus webhook — success. Все четыре workflow на этом HEAD завершились `success`. PR #106 остаётся открытым, base `main`; merge не выполнялся.
+
+- 2026-11-30, PR #106 — дополнительный security review OAuth environment persistence. Найден дефект: callback сначала сохранял токены через `commit_pinterest_oauth_attempt_v2`, а затем отдельным запросом обновлял `api_environment`. Если второй запрос завершался ошибкой, строка оставалась с DB default `production`; после возврата backend к production sandbox-токен мог быть ошибочно принят как production. Исправлено атомарно: миграция `169_pinterest_oauth_environment_atomicity.sql` добавляет RPC v3-обёртку, которая вызывает проверенный v2 commit и в той же транзакции записывает `api_environment`; отсутствие строки/ошибка marker update откатывает весь commit. Backend теперь передаёт `p_api_environment: PINTEREST_ENV` в v3, отдельного post-commit update больше нет. Route regression test запускает OAuth callback в sandbox и проверяет переданное значение; security contract test фиксирует атомарный путь. Диапазон replay обновлён на 160 активных миграций 010–169 во всех Linux/Windows runners и контрактных тестах. Коммиты: `19165cc7a92dfc3748903c770e9b465bd870981b`, `4091492a8b5dd1e4c84ea8984d74728e90b00777`, `77abcc5737118279216638342f57b8e21067165d`, `94fd5fd1927e044c85e4f2eb2f533c50cfb4d926`, `9968b45e80ec0dc236895c4d78cbb5de625f8c6f`, `028b93179ba0c98ecedc3224ecbdfef032efd50f`, `1d5a2e1930f5f5569a746b64802c84e44ff4676b`, `e4dcd01f526c7bea5394d6c3a8c119314c7d4765`, `eb4e9cda2da290791fabf2d78e51a1b45de0dcbc`, `34125fc5c5708ef89bd21a13045922fa905e1877`, `6f6a6bc6713b4799a299d06694ede020431041ca`. **Проверки новой миграции и CI после этих изменений ожидаются; runtime PASS не заявляется.** Изменения только в `fix/pinterest-trial-sandbox`; `main`, production DB, deployment и внешние аккаунты не затрагивались.
+
+- 2026-11-30, официальная документация Pinterest перепроверена: Trial access создаёт Pins/Boards, видимые только создателю как Sandbox entities при обычном API; отдельный API Sandbox использует `api-sandbox.pinterest.com` и отдельный sandbox token. Это два разных режима. Отдельная API Sandbox не поддерживает создание video Pins; для Standard Access demo Pinterest требует показать OAuth authentication flow и реальную интеграцию приложения с Pinterest. Источники: Pinterest Access tiers и Developer Sandbox docs.
+
+- CI follow-up for migration 169: the first `postgres-atomicity` run reached the backend contract suite and exposed two remaining hard-coded `010–168` / 159-migration expectations in `backend/test/postgres-integration-runner-contract.test.js`. Updated the runner-contract title and assertions to `010–169` / 160; commit `8c1b082cc2453f5945c1a9411653c256190e3404`. The failing run was on the previous commit before this correction; rerun on the new head is pending. No database replay PASS is claimed yet.
+
+- После обновления runner-contract восстановлены исторические проверки миграции Prodamus 159 (предыдущая правка диапазона случайно затронула строку с номером миграции). Commit `b0f1fec271cad5425481a31806db8a48d311dd9b` сохраняет проверки migration 159/161 без изменения их смысла; новые ожидания диапазона 010–169 остаются отдельно. CI после последнего исправления ожидается.
+
+- CI migration replay follow-up: the atomic-payment workflow keeps an explicit, ordered list of every active migration rather than discovering files dynamically. Added migration 169 to that list after the contract test correctly caught it missing; commit `a144fb596513b613c25ddc9f230556db20012953`. The workflow now applies the full chain through 169 before running its SQL checks. Rerun pending.
+
+
+- 2026-12-01, PR #106 `fix/pinterest-trial-sandbox`: исправлены две регрессии backend CI после перехода OAuth callback на атомарный RPC v3. Route-level Supabase double теперь отражает атомарное сохранение `api_environment` вместе с credentials, вместо устаревшего ожидания отдельного post-commit эффекта; security-contract regex исправлен для проверки `IF NOT FOUND ... RAISE EXCEPTION` в миграции 169. Commit: `c9ba782d`. Изменены только тестовые фикстуры/контракт; production-код, `main`, пользовательские БД и настройки интеграций не затрагивались. Повторный CI на новом HEAD ожидается.
+
+- 2026-12-01, PR #106 follow-up: contract assertion for migration 169 now uses the actual JavaScript whitespace matcher (`\s` / `\S`) rather than matching literal backslashes; this corrects the escaping in the previous test-only commit. Commit: `9a0f9de1`. Runtime/CI result remains pending; no production or database changes.

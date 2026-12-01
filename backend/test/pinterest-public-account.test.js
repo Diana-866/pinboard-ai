@@ -50,6 +50,24 @@ test("expired access token without a refresh token requires OAuth reconnect", ()
   assert.equal(result.needs_reauth, true);
 });
 
+test("an account issued in production requires OAuth reconnect in sandbox", () => {
+  const account = { ...secretAccount, refresh_state: "ready", api_environment: "production" };
+  assert.equal(isPinterestReauthRequired(account, Date.now(), "sandbox"), true);
+  assert.equal(toPublicPinterestAccount(account, Date.now(), "sandbox").needs_reauth, true);
+});
+
+test("a sandbox account remains connected in sandbox but requires reconnect after switching back", () => {
+  const account = { ...secretAccount, refresh_state: "ready", api_environment: "sandbox" };
+  assert.equal(isPinterestReauthRequired(account, Date.now(), "sandbox"), false);
+  assert.equal(isPinterestReauthRequired(account, Date.now(), "production"), true);
+});
+
+test("legacy accounts without an environment marker are treated as production", () => {
+  const account = { ...secretAccount, refresh_state: "ready" };
+  assert.equal(isPinterestReauthRequired(account, Date.now(), "production"), false);
+  assert.equal(isPinterestReauthRequired(account, Date.now(), "sandbox"), true);
+});
+
 test("disconnect response projection excludes all token material", () => {
   const result = toDisconnectedPinterestAccount(secretAccount);
   assert.deepEqual(result, { id: "account-1", username: "sample" });

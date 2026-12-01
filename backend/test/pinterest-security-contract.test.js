@@ -15,6 +15,7 @@ test("Pinterest account and publication routes require an authenticated user", (
     'app.post("/integrations/pinterest/link", requireAuth,',
     'app.post("/integrations/pinterest/disconnect", requireAuth,',
     'app.get("/integrations/pinterest/boards", requireAuth,',
+    'app.post("/integrations/pinterest/boards", requireAuth,',
   ]) assert.ok(pinterest.includes(route), route);
   for (const route of [
     '"/pins/:id/publish",',
@@ -42,7 +43,14 @@ test("public OAuth entry points are protected by signed state and browser bindin
   assert.match(pinterest, /matchesBrowserBinding\(secret, stateClaims\.browserBindingHash\)/);
   assert.match(pinterest, /matchesBrowserBinding\(browserBindingSecret, stateClaims\.browserBindingHash\)/);
   assert.match(pinterest, /begin_pinterest_oauth_attempt/);
-  assert.match(pinterest, /commit_pinterest_oauth_attempt_v2/);
+  assert.match(pinterest, /commit_pinterest_oauth_attempt_v3/);
+  assert.match(pinterest, /p_api_environment: PINTEREST_ENV/);
+  assert.doesNotMatch(pinterest, /environmentSaveError|environmentSaved/);
+  const migration = read("../db/migrations/169_pinterest_oauth_environment_atomicity.sql");
+  assert.match(migration, /commit_pinterest_oauth_attempt_v2/);
+  assert.match(migration, /set api_environment = p_api_environment/);
+  assert.match(migration, /if\s+not\s+found\s+then[\s\S]*?raise exception/i);
+
 });
 
 test("internal scheduler route requires a sufficiently long timing-safe secret", () => {
