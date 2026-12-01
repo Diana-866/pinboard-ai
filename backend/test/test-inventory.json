@@ -1,6 +1,6 @@
 {
   "files": 190,
-  "total": 1575,
+  "total": 1576,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -117,7 +117,7 @@
     "pinterest-publish-pin.test.js": 28,
     "pinterest-rate-limit.test.js": 4,
     "pinterest-refresh-recovery.test.js": 10,
-    "pinterest-refresh.test.js": 29,
+    "pinterest-refresh.test.js": 30,
     "pinterest-routes-behaviour.test.js": 17,
     "pinterest-schedule-list-contract.test.js": 3,
     "pinterest-schedule-request.test.js": 6,
