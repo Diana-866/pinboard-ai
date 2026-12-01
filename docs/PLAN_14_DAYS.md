@@ -285,3 +285,4 @@ worker: удаление    →  Supabase
 - `13f87041398c56a945908a9211547b1bc64ec87e` — initial Docker bridge regex assertion was truncated by replacement-string interpolation; the corrected test uses a bounded exact substring check.
 - `6bf2fff8052279a090bad5b1bc443fe57c162996` — adds the first Docker bridge allowlist contract; CI exposed a malformed test block after a replacement, corrected next.
 - `eaf181b41ff7398d159d52d37dec79ceb27dacf0` — rebuilds the shared guard contract as one self-contained test block; current test file parses cleanly on static review.
+- `4f9a531f57f4abdfe735c3882d6f9a8405dad253` — documents the CI-only private Docker bridge opt-in; its first run revealed an orphaned assertion tail left in the regression test, removed next.
