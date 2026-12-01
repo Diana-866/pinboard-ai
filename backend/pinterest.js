@@ -246,6 +246,21 @@ async function decodeAccountRecord(data) {
   });
 }
 
+function hasValidPinterestAccountRow(row, userId, accountId = null) {
+  if (!row || typeof row !== "object" || Array.isArray(row)) return false;
+  const id = String(row.id == null ? "" : row.id).trim();
+  const ownerId = String(row.user_id == null ? "" : row.user_id).trim();
+  const accessToken = row.access_token;
+  return Boolean(
+    id &&
+    ownerId &&
+    ownerId === String(userId) &&
+    (!accountId || id === String(accountId)) &&
+    typeof accessToken === "string" &&
+    accessToken.trim()
+  );
+}
+
 async function getAccounts(userId, { includeDisconnected = false } = {}) {
   let query = supabase
     .from("pinterest_accounts")
@@ -260,7 +275,7 @@ async function getAccounts(userId, { includeDisconnected = false } = {}) {
   }
   const { data, error } = result;
   if (error) throw error;
-  if (!Array.isArray(data)) {
+  if (!Array.isArray(data) || !data.every((row) => hasValidPinterestAccountRow(row, userId))) {
     throw httpError(503, "Не удалось получить список Pinterest-аккаунтов. Повторите запрос позже.");
   }
   return Promise.all(data.map(decodeAccountRecord));
@@ -308,7 +323,7 @@ async function getAccount(userId, accountId = null) {
   }
   const { data, error } = result;
   if (error) throw error;
-  if (data !== null && (!data || typeof data !== "object" || Array.isArray(data))) {
+  if (data !== null && !hasValidPinterestAccountRow(data, userId, accountId)) {
     throw httpError(503, "Не удалось получить Pinterest-аккаунт. Повторите запрос позже.");
   }
   return decodeAccountRecord(data);
