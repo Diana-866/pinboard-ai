@@ -2504,3 +2504,5 @@ Sources checked: Pinterest Access tiers, API Sandbox, Create boards and Pins, an
 
 AUD-425 follow-up: disposable concurrency runner now uses supported `--maintenance-db=postgres` for clone creation/cleanup; exact-string regression assertions replace the failed regex approach. See the audit addendum. Latest code/test HEAD `8eeb91ca98c462e16f96392c0f77e11105bdbb10`, runs `46714356167` and `46714356061` pending at last check.
 
+AUD-425 Docker bridge follow-up: the CI-only opt-in allows only private 172.16/12 server addresses after `host(inet_server_addr())` normalization; PGHOST itself stays loopback. Latest code/test HEAD `6bf2fff8052279a090bad5b1bc443fe57c162996`; runs `46714948609` and `46714948557` pending.
+
