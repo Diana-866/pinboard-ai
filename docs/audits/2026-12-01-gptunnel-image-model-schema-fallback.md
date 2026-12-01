@@ -36,3 +36,8 @@ The fallback continues to require a different model, positive finite price, non-
 1. Confirm both GitHub Actions runs on exact HEAD `b94e709443996c11e6cf5049958bf66480022442` complete successfully; inspect failed job logs if not.
 2. If CI does not provide a complete backend test run, owner runs the focused test and full backend suite from the same HEAD using the instructions in `docs/USER_ACTIONS.md` (UA-098).
 3. During a separately authorized Trial demonstration, verify the actual provider catalogue and quote endpoint return a candidate compatible with the chosen image ratio. This report does not claim live provider acceptance.
+
+## AUD-425 correction to the initial inventory statement
+
+The initial static receipt above recorded 1,560 declarations. The subsequent full CI run showed that the baseline itself omitted two already-existing declarations in `ai-provider-base.test.js`; the actual suite count at that point was 1,562. AUD-425 corrected the baseline, and a further role-provisioning regression test raised the current baseline to **1,563 declarations across 190 files**. Therefore, 1,560 must not be used as the current suite count. See `docs/audits/2026-12-01-backend-ci-harness-corrections.md`.
+
