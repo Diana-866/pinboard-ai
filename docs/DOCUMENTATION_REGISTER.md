@@ -2,8 +2,8 @@
 
 **Repository:** Diana-866/pinboard-ai  
 **Branch:** main  
-**Latest code/test change commit (runtime verification pending):** `a90396e3586f4c5ca77d20f4f0f6ff8830ada270`  
-**Latest documentation commit before this register update:** `cee843c99d7e7450fc36115511b1c680601bab6d`  
+**Latest code/test change commit (runtime verification pending):** `f63aaa4a260be8bc1704dd462ae0b604e78957dd`  
+**Latest documentation commit before this register update:** `6dbbeaaefebe291d4663410d7591d0d8e7bb50ba`  
 **Inventory refreshed:** 2026-12-01 (supplemental audit receipts appended; full metadata inventory refresh not performed)  
 **Scope:** all documentation files under docs/ (Markdown and SQL), excluding this register itself.
 
@@ -2567,3 +2567,5 @@ UA-101 focused command was widened to match both `account listing` and `single-a
 AUD-430 chronology closeout: `docs/PLAN_14_DAYS.md` now names all six implementation/test/inventory commits, as required by the backend documentation-integrity guard. This is static documentation alignment only; UA-101 still requires the focused five-case run and complete backend suite.
 
 AUD-430 final scope: both Pinterest account list and single-row reads now validate PostgREST envelopes and row identity (owner, account ID and non-empty access token) before decoding. Eight regressions cover malformed envelopes, DB error propagation, legitimate empty/missing results, invalid identities and valid row decoding. Inventory: 1,575 declarations / 190 files. All nine AUD-430 implementation/test/inventory commits are named in `docs/PLAN_14_DAYS.md`. Runtime verification remains pending under UA-101.
+
+AUD-430 compatibility correction: the account-row validator requires a token for active account lookups but deliberately permits tokenless rows for the explicit `includeDisconnected: true` inventory path. One regression covers this compatibility. Final inventory: 1,576 declarations / 190 files; AUD-430 has nine new regression declarations and twelve implementation/test/inventory commits recorded in `docs/PLAN_14_DAYS.md`. Runtime verification remains pending under UA-101.
