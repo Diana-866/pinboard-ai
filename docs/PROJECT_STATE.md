@@ -4571,3 +4571,14 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Added all three commit SHAs to `docs/PLAN_14_DAYS.md` for the chronology guard.
 - [~] Runtime verification remains pending under UA-101; no test PASS is claimed.
 - Audit: `docs/audits/2026-12-01-pinterest-account-list-fail-closed.md`.
+
+### AUD-430 compatibility follow-up — disconnected Pinterest account inventory
+
+- [x] Preserved the explicit `includeDisconnected: true` contract: disconnected rows may have null access/refresh tokens, while active-account list and single-account lookups still require a non-empty access token.
+- [x] Account and owner identity validation remains mandatory in both modes.
+- [x] Added a regression for tokenless disconnected-account listing.
+- [x] Final inventory is 1,576 declarations / 190 files; recomputed sum is 1,576.
+- [x] Additional commits: source `a4621f8efd7440283b245141754349252fddb705`; tests `45a3f449f694e315c5aaad3cb59d1948e3bfd936`; inventory `f63aaa4a260be8bc1704dd462ae0b604e78957dd`.
+- [x] Added all three commits to `docs/PLAN_14_DAYS.md` for chronology validation.
+- [~] Runtime verification remains pending under UA-101; no PASS claimed.
+- Audit: `docs/audits/2026-12-01-pinterest-account-list-fail-closed.md`.
