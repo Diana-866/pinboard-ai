@@ -2515,4 +2515,11 @@ AUD-425 chronology follow-up: nine additional prior main commits recorded; backe
 AUD-425 chronology: exhaustive comparison across 716 commits after `SESSION_BASE`; 47 missing implementation/test commits added to `docs/PLAN_14_DAYS.md`. Current code/test HEAD `d1017b78af3d3d94afef983f8862fa1602699cce`; runs `46719206965` and `46719207118` pending.
 
 AUD-425 E2E follow-up: test-only mock now implements migration 164 login-lockout RPCs for the email verification flow; production enforcement unchanged. Current code/test HEAD `bc43ee52be70d4ccfc2fa2b1548945b67e3195d8`, runs `46719849366` and `46719849407` pending.
+### AUD-427 — open pull request inventory (2026-12-01)
+
+| Path | Purpose |
+|---|---|
+| `docs/audits/2026-12-01-open-pr-inventory.md` | 71-open-PR snapshot, high-impact overlap notes and merge safety guidance |
+
+No PR merged or closed; review backlog remains open.
 
