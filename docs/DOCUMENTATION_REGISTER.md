@@ -3,7 +3,7 @@
 **Repository:** Diana-866/pinboard-ai  
 **Branch:** main  
 **Latest code/test change commit (runtime verification pending):** `f63aaa4a260be8bc1704dd462ae0b604e78957dd`  
-**Latest documentation commit before this register update:** `6dbbeaaefebe291d4663410d7591d0d8e7bb50ba`  
+**Latest documentation commit before this register update:** `62a674b9c123bd51047caaa0eeea50a70d934351`  
 **Inventory refreshed:** 2026-12-01 (supplemental audit receipts appended; full metadata inventory refresh not performed)  
 **Scope:** all documentation files under docs/ (Markdown and SQL), excluding this register itself.
 
