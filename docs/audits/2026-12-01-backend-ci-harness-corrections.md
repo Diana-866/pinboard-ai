@@ -54,3 +54,17 @@ A later atomicity run (`46713029950`) reached the disposable concurrency suite a
 
 The newest Actions runs on code/test HEAD `8eeb91ca98c462e16f96392c0f77e11105bdbb10` are `46714356167` (Persisted boards integration checks) and `46714356061` (Atomic payment fulfillment integration); both were queued when this addendum was written. No final green status is claimed.
 
+## Further CI evidence and correction — Docker service bridge address
+
+Atomicity run `46714356061` reached the concurrency suite but the shared guard rejected the PostgreSQL server address `172.18.0.2/32`. The workflow connects to its PostgreSQL service through loopback port forwarding, but PostgreSQL reports the server-side Docker bridge address. The guard previously accepted only a loopback *server* address, which is too strict for this isolated service-container topology.
+
+The correction keeps `PGHOST` strictly loopback and changes the server-address check to:
+- normalize `inet_server_addr()` with PostgreSQL `host()` (removes the `/32` mask);
+- accept a private `172.16.0.0/12` bridge address only when `PINPOSY_ALLOW_DOCKER_BRIDGE=1` is explicitly set;
+- set that opt-in only on the GitHub Actions disposable concurrency step;
+- continue to reject all other non-loopback server addresses and keep the unique disposable-database guard.
+
+Commits: `92657b3f22c1582e85a5cde356f19ebf3f4fa27d` (private bridge allowlist), `bb022a5c2efdd11b8b6f489f861db73762301171` (CI-only opt-in), `afe4f7cd4df3e01e3d688f25ed67fc58b01dd0ed` (initial regression), `fdf671531740afc70e13f0ba83a81e41aaac0ebf` and `13f87041398c56a945908a9211547b1bc64ec87e` (assertion corrections).
+
+The newest runs on code/test HEAD `6bf2fff8052279a090bad5b1bc443fe57c162996` are `46714948609` (Atomic payment fulfillment integration) and `46714948557` (Persisted boards integration checks). They were in progress/queued at the time of this addendum; no final PASS is claimed.
+
