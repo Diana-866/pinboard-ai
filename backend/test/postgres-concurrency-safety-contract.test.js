@@ -6,6 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const helper = read('backend/test/lib/assert-disposable-postgres.sh');
+const workflow = read('.github/workflows/atomic-payment-integration.yml');
 const scripts = [
   'auth-recovery-concurrency.sh',
   'credit-concurrency.sh',
@@ -27,8 +28,8 @@ test('shared guard requires explicit opt-in and a local disposable database', ()
   assert.match(helper, /current_database\(\)/);
   assert.match(helper, /host\(inet_server_addr\(\)\)/);
   assert.match(helper, /PINPOSY_ALLOW_DOCKER_BRIDGE/);
-  assert.match(helper, /172\\\\\.\\\\\(\[0-9\]\{1,2\}\)/);
-  assert.match(helper, /10#\$second >= 16 && 10#\$second <= 31/);
+  assert.ok(helper.includes('[[ "$actual_address" =~ ^172\\\\.([0-9]{1,2})\\\\.([0-9]{1,3})\\\\.([0-9]{1,3})$ ]]'));
+  assert.ok(helper.includes('10#$second >= 16 && 10#$second <= 31'));
   assert.ok(workflow.includes('PINPOSY_ALLOW_DOCKER_BRIDGE: "1"'));
   assert.match(helper, /psql_base=\(psql .* -h "\$PGHOST" .* -d "\$PGDATABASE"\)/);
   assert.match(helper, /mktemp -d/);
