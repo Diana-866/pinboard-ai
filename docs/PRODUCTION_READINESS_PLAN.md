@@ -193,3 +193,41 @@
 - [ ] Текущие tests/build на актуальном HEAD не запускались в этой сессии.
 - [ ] Pinterest current official requirements и актуальные provider prices не перепроверены.
 - [ ] Ни production, ни БД, ни DNS, ни deployment не изменялись.
+
+
+## 9. Уточнение по Pinterest API (официальная документация, 2026-12-01)
+
+Проверены актуальные страницы Pinterest Developers:
+- Access tiers: https://developers.pinterest.com/docs/key-concepts/access-tiers/
+- Sandbox: https://developers.pinterest.com/docs/developer-tools/sandbox/
+- Rate limits: https://developers.pinterest.com/docs/reference/rate-limits/
+- OAuth: https://developers.pinterest.com/docs/getting-started/set-up-authentication-and-authorization/
+
+Подтверждённые положения:
+1. Trial подходит для разработки и тестирования. Созданные через Trial Pins и Boards видны только их создателю как sandbox entities; это не полноценная публикация, видимая аудитории.
+2. Standard нужен для продукта, который предоставляет Pinterest-возможности пользователям; он даёт более высокие лимиты и production-поведение Pins/Boards.
+3. Для заявки на Standard Pinterest прямо требует видео, где приложение выполняет действие через Pinterest API. В видео должны быть видны authentication flow и live Pinterest integration. Ревью проверяет, что приложение корректно направляет пользователя через OAuth и не хранит чувствительные данные ненадлежащим образом. Wireframe/общая демонстрация без интеграции недостаточны.
+4. Запрос на повышение подаётся в My apps → Upgrade (если кнопка доступна), затем подтверждаются данные use case/privacy policy, загружается видео и отправляется заявка.
+5. Важно различать **Trial** и **Sandbox host**. Документация Sandbox указывает, что Sandbox поддерживает создание обычных Pins, но не создание video Pins. Поэтому для демонстрации Standard upgrade следует показывать реально работающий OAuth и API action, который поддерживается Trial/Sandbox (например, создание image Pin), а не обещать, что Trial позволяет создать video Pin.
+6. На странице rate limits указан универсальный лимит Trial 1 000 запросов в день для всех API requests; Standard — 100 запросов в секунду на пользователя/приложение, плюс отдельные лимиты по категориям. Перед настройкой квот сверять актуальные category limits конкретных endpoints.
+7. Redirect URI должен точно совпадать с зарегистрированным URI; OAuth Authorization Code — основной flow для доступа к данным пользователя. Не просить у пользователя Pinterest пароль или session cookie.
+
+**Изменение плана демо:** основной ролик — вход в PinPosy → запуск официального Pinterest OAuth consent → возврат в приложение → выбор доски → создание/публикация обычного тестового Pin через поддерживаемый Trial/Sandbox API → отображение результата и настроек disconnect/privacy. Если Pinterest отдельно требует продемонстрировать video Pin именно как функцию продукта, это нужно уточнить у поддержки/в форме ревью: Trial Sandbox не поддерживает создание video Pins, поэтому не подменять его фальшивым/смонтированным результатом.
+
+**Live-сайт:** попытка открыть https://pinposy.com из доступного web preview завершилась ошибкой недоступности инструмента. Это НЕ доказывает, что сайт лежит; runtime доступность сайта пока помечена «не проверено». Требуется проверка из браузера/HTTP smoke test.
+
+## 10. Журнал изменений этого файла
+
+### 2026-12-01 — создан базовый execution plan
+- Base SHA: `d1b9231ea172901ea87b92288b367a5526b1bd64` (последний commit, полученный в GitHub выдаче перед изменением).
+- Commit SHA: `09efa25f5a0ced738f072aba2510b6e84b0f54d0`.
+- Изменения: добавлен `docs/PRODUCTION_READINESS_PLAN.md`; создан единый приоритизированный checklist A–F, критерии приёмки, оценки, риски, правила безопасной работы.
+- Проверка: файл повторно прочитан из GitHub; blob SHA `6d4de56f3121fc87c3150f2cc4b9c74950d92880`.
+- Проверки приложения: не запускались.
+- Runtime сайта: не подтверждён.
+- Production/DB/DNS/deploy: не затрагивались.
+
+### 2026-12-01 — подтверждены требования Pinterest Standard
+- Источники: официальные страницы Access tiers, Sandbox, Rate limits и OAuth (ссылки в разделе 9).
+- Результат: уточнено, что Trial-created Pins/Boards ограничены sandbox creator visibility; Standard повышает лимиты и открывает production behaviour; Standard upgrade требует видео с authentication flow и реальной Pinterest API integration; Sandbox не поддерживает создание video Pins.
+- Изменения: добавлено уточнение по сценарию видео и ограничениям Trial.
