@@ -4544,3 +4544,11 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Prodamus checkout/webhook `46721931775` PASS.
 - [x] No Node20 deprecation warning in the new backend run; all five workflow files verified on v7 immutable pins.
 - [x] Final preflight at main SHA `46e9094bdc98a4a21a3f0686cef5677e2eec7e25`: 750 commits since `SESSION_BASE`, zero missing non-documentation implementation/test commits.
+
+### UA-100 — local Windows PostgreSQL integration replay
+
+- [ ] Owner/local action pending: execute the guarded `scripts/verify-integration.ps1` on the dedicated PostgreSQL 18.6 verification cluster `X:\PinPosy-verify-pg18` at `127.0.0.1:55439`.
+- The script enforces clean/synchronized `main`, exact server identity, loopback-only listener, unique disposable database, 158 migrations 010–167, two inline assertions, 49 SQL integration tests and cleanup.
+- It does not touch `PIN_TRIAL`, existing clusters or production. Exact step-by-step instructions and expected output are in `docs/USER_ACTIONS.md` → UA-100.
+- GitHub Actions already passed the Linux PostgreSQL migration/concurrency suite; this local task is separate Windows-specific evidence.
+
