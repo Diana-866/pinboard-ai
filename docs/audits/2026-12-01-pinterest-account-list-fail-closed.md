@@ -106,3 +106,22 @@ Additional commits and blob SHAs:
 | `a90396e3586f4c5ca77d20f4f0f6ff8830ada270` | `backend/test/test-inventory.json` | `e167e01fb1e4c59662692e8fc99cca61b541b520` |
 
 The focused UA-101 test-name pattern covers all eight new regression declarations. Runtime verification remains pending.
+
+## AUD-430 compatibility follow-up — disconnected account inventory
+
+The row validator initially required a non-empty access token for every list response. That is correct for the default active-account lookup, whose query explicitly filters out null tokens, but would incorrectly reject the documented `includeDisconnected: true` mode, where a disconnected row may legitimately have no token.
+
+- Made the access-token requirement conditional: active-account list reads and single-account lookups require a non-empty token; explicit `includeDisconnected: true` list reads do not.
+- Account ID and owner identity are still required in both modes.
+- Added a regression proving a disconnected row with null access/refresh tokens remains listable when `includeDisconnected: true`.
+- Final inventory: **1,576 declarations / 190 files**; per-file sum is 1,576.
+
+Additional commits and blob SHAs:
+
+| Commit | Path | Blob SHA |
+|---|---|---|
+| `a4621f8efd7440283b245141754349252fddb705` | `backend/pinterest.js` | `c50d009b19f765f8ae786e02848f47435cd95859` |
+| `45a3f449f694e315c5aaad3cb59d1948e3bfd936` | `backend/test/pinterest-refresh.test.js` | `6d9a8ab56cd185883a61543096fe0e4cb264647e` |
+| `f63aaa4a260be8bc1704dd462ae0b604e78957dd` | `backend/test/test-inventory.json` | `1fb231e27811157b97e02c69db790f387fd44f07` |
+
+AUD-430 now contains nine new regression declarations. UA-101 remains pending runtime verification.
