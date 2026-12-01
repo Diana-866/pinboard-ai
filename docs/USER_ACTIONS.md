@@ -4212,3 +4212,49 @@ npm.cmd test
 - **No owner action required for these CI checks.** Local Windows disposable-cluster verification remains a separate task; never point it at production.
 - **Do not:** weaken consent/login-lockout, suppress tests, alter inventory without counting declarations, use a shared/production database, or run live payment/Pinterest/Storage/deployment operations.
 
+## UA-100 — Local Windows PostgreSQL 18 integration replay (AUD-425)
+
+- **Status:** [ ] Awaiting owner/local workstation execution. GitHub Actions PostgreSQL replay and concurrency checks are already PASS; this is a separate Windows-specific verification of the dedicated local cluster.
+- **Repository:** `X:\!PROGECT\pinboard-ai`; required branch `main`, clean worktree, exact `origin/main` HEAD.
+- **Only permitted database:** temporary PostgreSQL 18.6 cluster `X:\PinPosy-verify-pg18`, loopback `127.0.0.1`, port `55439`, role `pinposy_verify_admin`. Expected identity: `127.0.0.1|55439|X:/PinPosy-verify-pg18|WIN1251|pinposy_verify_admin|180006`.
+- **Do not use:** existing PostgreSQL clusters, `PIN_TRIAL`, production, shared databases, or any non-loopback listener. Do not reset/delete user data or bypass a safety stop.
+
+### Steps
+
+1. Open PowerShell and inspect the exact cluster:
+   ```powershell
+   & "X:\Program Files\PostgreSQL\18\bin\pg_ctl.exe" status -D "X:\PinPosy-verify-pg18"
+   ```
+   If the data directory does not exist or the running server is not the dedicated verification cluster, stop. Do not substitute another cluster.
+2. Update the local repository without discarding work:
+   ```powershell
+   cd "X:\!PROGECT\pinboard-ai"
+   git fetch origin main
+   git checkout main
+   git pull --ff-only origin main
+   git status --short
+   git rev-parse HEAD
+   ```
+   If checkout/pull would overwrite local changes, or `git status --short` is not empty, stop and report; do not reset or clean the worktree.
+3. Confirm the local PostgreSQL listener is the expected loopback-only process. The integration script repeats this check and refuses to continue unless the process command line, data directory, host and port match exactly.
+4. Run the guarded integration script from repository root:
+   ```powershell
+   .\scripts\verify-integration.ps1
+   ```
+5. When prompted, enter the password for the temporary role `pinposy_verify_admin` using the hidden prompt. Do not paste the password, connection strings, environment variables or secrets into chat.
+6. Allow the script to finish its own cleanup. It creates a uniquely named `pinposy_sqlint_*` database, applies the legacy fixture, 158 migrations 010–167, two inline assertions and 49 ordered SQL integration tests, then drops only that generated database and any temporary roles it created.
+
+### Expected result
+
+- Console confirms the expected server identity.
+- `PASS: upgrade fixture, migrations 010-167, two inline assertions and 49 SQL integration tests.`
+- `Removed disposable database pinposy_sqlint_...`
+- Exit code 0 and final script success message.
+- The script explicitly does **not** run the ten Bash concurrency scripts on Windows; those are already covered by the passing PostgreSQL GitHub Actions workflow.
+
+### If it fails
+
+- Stop on any safety guard, identity mismatch, unexpected listener, migration failure or cleanup warning.
+- Send the exact final SHA, full error text, failing migration/test name and whether cleanup completed. Redact passwords, tokens and user data.
+- Do not manually drop any database or role unless the script identifies the exact generated disposable name and cleanup failure has been reviewed.
+
