@@ -4195,38 +4195,20 @@ npm.cmd test
 
 ## UA-098 — Runtime acceptance for GPTunnel image-model schema fallback (AUD-424)
 
-- **Status:** [ ] Awaiting exact-HEAD CI completion or owner/local runtime evidence.
-- **Code/test HEAD:** `b94e709443996c11e6cf5049958bf66480022442`. The following documentation commits do not change runtime code.
-- **Why:** the previous fallback parser treated the provider's `params[]` descriptors as an object and converted them to numeric array indexes. The fix parses descriptor keys and exact `aspect_ratio` options; three regression tests cover parsing, matching and fail-closed selection.
-- **First choice:** inspect GitHub Actions runs `46711823274` and `46711823234` and confirm they completed successfully on this exact HEAD. A queued/in-progress run is not acceptance; a failed-before-steps run is not a test result.
-- **If CI does not run the complete backend suite, from a clean checkout of the exact code/test HEAD in PowerShell:**
-  ```powershell
-  git fetch origin
-  git checkout main
-  git pull --ff-only origin main
-  git rev-parse HEAD
-  cd backend
-  node --test test/gptunnel-payload.test.js test/ai-provider-base.test.js test/test-inventory.test.js
-  npm.cmd test
-  ```
-- **Acceptance:** record exact `git rev-parse HEAD`; focused tests pass; inventory reports 1,563 declarations across 190 files (5 in `ai-provider-base.test.js`, 11 in `gptunnel-payload.test.js`); full backend suite exits 0. If the actual inventory differs, provide the complete assertion/output; do not edit the inventory by hand without reconciling test declarations.
-- **Report back:** exact HEAD, each command, pass/fail/skip totals, duration and exit code. Do not send provider keys, tokens, .env contents or customer data.
-- **Safety:** local tests only. Do not call live GPTunnel endpoints, spend credits, connect Pinterest, touch production databases, deploy, or change DNS as part of this task.
+- **Status:** [x] Accepted by exact-main GitHub Actions.
+- **Code/test HEAD:** `7d9714b549d29b31fe38861c8b8744d5fcc8463b`.
+- **Evidence:** Persisted boards run `46720487177` completed frontend PASS and backend PASS. Full `npm test`: 1,572 tests, 1,570 passed, 0 failed, 2 skipped; duration 93.63 seconds. The GPTunnel schema/fallback regressions are included in this full suite.
+- **Inventory:** 1,567 declarations across 190 files; `ai-provider-base.test.js` — 5; `gptunnel-payload.test.js` — 11. Inventory test passed.
+- **E2E:** `test/e2e-email-verify.js` completed 50 passed, 0 failed.
+- **Safety:** CI disposable test environment only. No live GPTunnel endpoints, credit spend, Pinterest connection, production DB, deployment or DNS change.
 
 ## UA-099 — Recheck backend CI after AUD-425 harness fixes
 
-- **Status:** [ ] Await exact-main CI result; owner action only if CI cannot complete.
-- **Reason:** the first full backend run on `b94e709443996c11e6cf5049958bf66480022442` failed three tests: two stale inventory declarations, a shallow-checkout history failure, and one child backend startup failure while using a random shared-range port.
-- **Corrections published:** inventory reconciled to 1,562; backend workflow checkouts now fetch full history; authenticated-read test harness now requests an OS-assigned ephemeral port. Commits are listed in `docs/PLAN_14_DAYS.md` and report `docs/audits/2026-12-01-backend-ci-harness-corrections.md`.
-- **First choice:** inspect latest Actions on current `main`. A successful frontend job alone is not backend acceptance. Confirm backend and PostgreSQL atomicity jobs are complete and green on the final code/test HEAD.
-- **If Actions remain unavailable or fail without usable logs:** run the UA-098 focused tests and full backend suite from current `main`, then report exact SHA, totals, skips, duration and exit codes.
-- **Do not:** edit inventory numbers to make tests green without counting actual declarations; suppress a failing test; run against production DB; execute real payment, Pinterest, Storage or deployment operations.
-- **Latest exact code/test HEAD:** `8eeb91ca98c462e16f96392c0f77e11105bdbb10`; current Actions run IDs: `46714356167` (backend/frontend) and `46714356061` (PostgreSQL atomicity). Await these before treating UA-099 as accepted.
-- PostgreSQL disposable clone commands use `--maintenance-db=postgres`; the shell test creates a unique `pinposy_verify_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}` database and cleanup is conditional on successful creation. Do not run this against any shared or production database.
-- PostgreSQL CI networking: `PGHOST` remains loopback; only the disposable service's private 172.16/12 server address is permitted when the CI step explicitly sets `PINPOSY_ALLOW_DOCKER_BRIDGE=1`. Local runs must not set this opt-in unless using the disposable Docker service.
-- Password-reset race fixture now hashes its per-test random user ID with SHA-256 instead of reusing a fixed token hash. This is test-only; no production auth-token rows were read or modified.
-- Email-verification E2E registrations now pass the required terms/privacy consent boolean; do not remove the server-side consent check to make a test pass.
-- Backend test checkout uses full history but does not persist the GitHub token in Git configuration. No local user action is required if exact-head CI passes.
-- Full Git history reconciliation covers all 742 commits after `SESSION_BASE`; all 47 previously unrecorded implementation/test commits are now listed in the 14-day plan. Await exact-head Actions before considering the backend accepted.
-- The email-verification E2E mock now implements migration 164 login-lockout RPCs with a deterministic unlocked state. Do not remove or bypass production login-lockout checks.
-- Email verification and password reset links use `#token=` fragments, not query strings; the E2E now checks this safer URL contract. Repeated confirmation is idempotent and returns `{ ok: true }`.
+- **Status:** [x] Accepted by exact-main GitHub Actions.
+- **Exact code/test HEAD:** `7d9714b549d29b31fe38861c8b8744d5fcc8463b`.
+- **Backend/frontend run:** `46720487177` — frontend PASS; backend PASS; full backend suite 1,570 passed, 0 failed, 2 skipped; email verification E2E 50/50.
+- **PostgreSQL run:** `46720487295` — PASS. Disposable PostgreSQL applied all 158 migrations 010–167, SQL integration fixtures passed, and all ten concurrency scenarios passed. Disposable database/container cleanup completed.
+- **Corrections validated:** test inventory 1,567/190; full Git history checkout; full/short SHA chronology guard; OS-assigned ephemeral backend test port; PostgreSQL service role provisioning; supported `--maintenance-db=postgres`; explicit private Docker bridge allowlist with loopback `PGHOST`; unique password-reset concurrency token hash; E2E terms consent, login-lockout RPC mock, fragment-based token URLs and idempotent confirmation assertions.
+- **No owner action required for these CI checks.** Local Windows disposable-cluster verification remains a separate task; never point it at production.
+- **Do not:** weaken consent/login-lockout, suppress tests, alter inventory without counting declarations, use a shared/production database, or run live payment/Pinterest/Storage/deployment operations.
+
