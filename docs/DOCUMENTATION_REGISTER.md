@@ -2533,3 +2533,5 @@ AUD-425 final acceptance (2026-12-01): `46720487177` backend/frontend PASS (1,57
 
 AUD-428 final acceptance: main code/test HEAD `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`; persisted boards `46721931737`, PostgreSQL atomicity `46721933342`, and Prodamus checkout/webhook `46721931775` all PASS. No Node20 deprecation warning.
 
+UA-100 is documented in `docs/USER_ACTIONS.md`: guarded Windows PostgreSQL 18.6 replay against the dedicated disposable cluster only; owner execution remains pending.
+
