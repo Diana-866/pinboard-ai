@@ -2535,3 +2535,4 @@ AUD-428 final acceptance: main code/test HEAD `6c0dacd8fc50581b1c7bed610c3cf4f72
 
 UA-100 is documented in `docs/USER_ACTIONS.md`: guarded Windows PostgreSQL 18.6 replay against the dedicated disposable cluster only; owner execution remains pending.
 
+AUD-428 note: scheduler one-shot workflow was not dispatched on exact main; its scheduler job passed on Dependabot PR heads with the same pins. No live Pinterest schedule was triggered.
