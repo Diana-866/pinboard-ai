@@ -2465,3 +2465,18 @@ Commits: test `f500b172d7370dc50a57dd7609715003af6a82d9`; audit `75a163bf4526adc
 - Static re-fetch confirmed the regression file and audit report are present; current backend inventory remains 1,458 declarations across 175 files and the payment-server-error inventory remains 2 declarations.
 - Runtime test after the change NOT RUN by this session; UA-091 pending. The owner-reported 1,458 vs 1,461 inventory assertion still needs a fresh local rerun and reconciliation.
 - No production DB, payments/provider, deployment, DNS or external mutation.
+
+### AUD-424 — GPTunnel image-model schema fallback (2026-12-01)
+
+| Path | Blob SHA | Purpose |
+|---|---|---|
+| `backend/gptunnel.js` | `6b333a1c6efd8845e27c054ded3921aa8f1a47ce` | Parses GPTunnel `params[]` descriptors and exact aspect-ratio options |
+| `backend/index.js` | `cc0248f4e3a798917f8728ce77d464b80b5d25d8` | Passes each task's requested ratio into fallback selection |
+| `backend/test/gptunnel-payload.test.js` | `bfe05c16dafc54bc3eb6119eabfcc08fac4daa22` | Three regressions: schema parsing, ratio preference and fail-closed mismatch |
+| `backend/test/test-inventory.json` | `771fa52f3fb5c46e6a51b762d0c52f6d9fe45c77` | 190 files / 1,560 declarations; GPTunnel payload tests 11 |
+| `docs/audits/2026-12-01-gptunnel-image-model-schema-fallback.md` | created in `1d441cc45bdf39ed1f88b872d792f20cabd9df49` | Root cause, changes, verification boundary and remaining acceptance |
+
+Commits: parser `fff3d306374bef9189c3daff6ae26e99ecdccb48`; generation caller `a4b4feeb93252e5373a0eb47bae8eaa49e99bba2`; regressions `7b239139881a656ee0fd30944eabf27730332efb`; inventory `b94e709443996c11e6cf5049958bf66480022442`; audit `1d441cc45bdf39ed1f88b872d792f20cabd9df49`; PROJECT_STATE `06ad00ae62bf72c3ca8e8d66546f15b16a1c7aa6`; USER_ACTIONS UA-098 `58db9faa51bb1c6286dcb5e61c7c511d0694dea2`.
+
+Static re-fetch confirmed the changed parser/callsite, three test declarations and inventory 1,560/190. GitHub Actions runs `46711823274` and `46711823234` were observed in progress on code/test HEAD `b94e709443996c11e6cf5049958bf66480022442`; runtime tests have not been executed by this session and no PASS is claimed. UA-098 records the exact local acceptance commands. No live provider, production DB, payment, Pinterest, deployment or DNS action.
+
