@@ -293,3 +293,4 @@ worker: удаление    →  Supabase
 
 - `12cddae5ba4921dcf595ba6eccc616a54212cd82` — derives the password-reset race token hash from its random fixture user ID, avoiding collisions with committed SQL test data.
 - `c85bfcf42d1856f3bb7a4fa74fa8e950ed2fe91b` — asserts the auth-recovery concurrency fixture never uses a fixed token hash.
+- `71d47f533e78d5e275cdf2547b57dd1b82a0a1e6` — documents the per-user unique password-reset race fixture beside the CI concurrency step.
