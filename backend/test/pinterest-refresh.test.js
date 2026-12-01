@@ -227,6 +227,18 @@ test("account listing decodes a valid account row", async () => {
   db.state.accountListResult = undefined;
 });
 
+test("includeDisconnected allows a valid disconnected row without an access token", async () => {
+  db.state.accountListResult = {
+    data: [accountRow({ access_token: null, refresh_token: null, disconnected_at: "2026-11-30T00:00:00.000Z" })],
+    error: null,
+  };
+  const accounts = await getAccounts(USER_ID, { includeDisconnected: true });
+  assert.equal(accounts.length, 1);
+  assert.equal(accounts[0].id, ACCOUNT_ID);
+  assert.equal(accounts[0].access_token, null);
+  db.state.accountListResult = undefined;
+});
+
 test("single-account lookup rejects malformed successful PostgREST envelopes", async () => {
   for (const malformed of [
     null,
