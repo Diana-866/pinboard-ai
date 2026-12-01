@@ -277,3 +277,7 @@ worker: удаление    →  Supabase
 - Report: `docs/audits/2026-12-01-pinterest-trial-sandbox-video-requirements.md`. No live Pinterest calls or token use.
 - `422524326723ddfd99f920aee9554e58368cefcf` — replaces the fragile createdb regex with exact command assertions; CI then exposed two additional over-escaped regex assertions in the same test, corrected next.
 - `8eeb91ca98c462e16f96392c0f77e11105bdbb10` — replace the last escaped disposable-database cleanup assertions with exact strings; the next CI run exposed the Docker service's private bridge server address, fixed in the following change.
+
+- `92657b3f22c1582e85a5cde356f19ebf3f4fa27d` — preflight permits only explicitly opted-in private Docker bridge server addresses (172.16/12), while PGHOST itself remains loopback.
+- `bb022a5c2efdd11b8b6f489f861db73762301171` — set the Docker bridge opt-in only for the isolated GitHub Actions concurrency step.
+- `afe4f7cd4df3e01e3d688f25ed67fc58b01dd0ed` — initial regression assertions for Docker bridge allowlisting; the next correction will make the allowlist assertions self-contained and exact.
