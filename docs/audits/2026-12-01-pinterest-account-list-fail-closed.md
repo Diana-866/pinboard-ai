@@ -63,3 +63,22 @@ No production database, PIN_TRIAL, Supabase project, Pinterest account/API, Prod
 - Run focused Pinterest refresh/account-list tests locally, then the full backend suite; capture exact exit codes and output.
 - If both pass, update the evidence in `docs/PROJECT_STATE.md` and close UA-101.
 - Continue the next independent code review after runtime evidence is available; do not merge PR #106 as part of this change.
+
+## AUD-430 follow-up — single-account lookup envelope
+
+A second read path in the same module had the related defect: `getAccount` destructured the result of `.maybeSingle()` without validating the envelope. A malformed success with missing/undefined `data` could be decoded as a missing row; malformed non-object data could be spread into a nonsensical account record. The valid `data: null` result must remain a legitimate “account not found” outcome.
+
+- Added explicit envelope validation and required `data` to be either `null` (valid no-row result) or a non-array object.
+- Returned DB errors are still propagated unchanged; malformed envelopes/data return HTTP 503.
+- Added two more regressions: malformed single-account envelopes/data and valid missing-row → HTTP 404.
+- Updated the test inventory to **1,572 declarations** across 190 files; per-file sum recomputed as 1,572.
+
+Additional commits and blob SHAs:
+
+| Commit | Path | Blob SHA |
+|---|---|---|
+| `e8284c1bd64732c1d3c51b80bb3ff5b65b7b8b71` | `backend/pinterest.js` | `3f36203958385b370f88d0d3aa026456c48204ba` |
+| `d7c8ae9f74f9a2afeb375339d8fae3bb7b36504b` | `backend/test/pinterest-refresh.test.js` | `4a9eaa5f97bf6217a53a1217340199fba3ac9c75` |
+| `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7` | `backend/test/test-inventory.json` | `510279108dc90500176bca0593b14134d0cbae2a` |
+
+The total change now covers both list and single-row Pinterest account reads. Runtime verification remains pending; UA-101 is updated to expect five new regression declarations and the 1,572-declaration inventory.
