@@ -598,5 +598,6 @@ jobs:
           PGHOST: 127.0.0.1
           PGPORT: 5432
           PGUSER: postgres
+          PINPOSY_ALLOW_DOCKER_BRIDGE: "1"
           PGPASSWORD: postgres
         run: bash backend/test/run-disposable-concurrency-suite.sh
