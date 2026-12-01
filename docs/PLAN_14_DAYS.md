@@ -289,3 +289,4 @@ worker: удаление    →  Supabase
 - `fd77fc0793ec17f766850e42de6fa31a35c8e075` — attempted to remove the orphaned assertion tail; a static re-fetch showed the tail remained and is removed in the next correction.
 - `73cdd942df44d2a842beb280f3fd7fb53db30616` — removes the stray orphaned tail; the subsequent static review found the first guard assertion itself still truncated, rebuilt next.
 - `fb949d40f63a3cbbc63750204f77b752e31c581d` — rebuilds the Docker bridge contract as a complete self-contained test; the next workflow run validates it together with the explicit allowlist.
+- `a8a75312a301881109113aa93ac2b94ebd459c4b` — documents the explicit private Docker bridge allowlist boundary in the CI workflow; the next run exposed a hard-coded password-reset token hash collision in the concurrency fixture.
