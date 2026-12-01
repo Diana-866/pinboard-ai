@@ -299,11 +299,18 @@ async function getAccount(userId, accountId = null) {
     .is("disconnected_at", null)
     .not("access_token", "is", null);
   if (accountId) query = query.eq("id", String(accountId));
-  const { data, error } = await query
+  const result = await query
     .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle();
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    throw httpError(503, "Не удалось получить Pinterest-аккаунт. Повторите запрос позже.");
+  }
+  const { data, error } = result;
   if (error) throw error;
+  if (data !== null && (!data || typeof data !== "object" || Array.isArray(data))) {
+    throw httpError(503, "Не удалось получить Pinterest-аккаунт. Повторите запрос позже.");
+  }
   return decodeAccountRecord(data);
 }
 
