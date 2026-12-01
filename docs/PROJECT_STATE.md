@@ -4478,3 +4478,10 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Changed the test fixture to derive a SHA-256 token hash from its unique random user ID; added a regression assertion forbidding the old constant.
 - [ ] Current code/test HEAD `71d47f533e78d5e275cdf2547b57dd1b82a0a1e6`; Actions `46716232359` and `46716232329` queued. Wait for all suites; no PASS claimed.
 
+### AUD-425 final backend acceptance fixes
+
+- [x] PostgreSQL atomicity on `60128eae23684e4baf57ad999382030c29f5a76f` passed, including migration replay 010–167 and all 10 concurrency tests.
+- [x] Documentation chronology guard now recognizes both abbreviated and full SHA references; nine older commits after the workflow boundary are recorded in `docs/PLAN_14_DAYS.md`.
+- [x] Email verification E2E fixture now passes explicit server-side terms consent to all three registration calls; consent enforcement remains intact.
+- [ ] Current code/test HEAD `f66d46bc16673445364fcd0b141e98113b6fdc18`; Actions `46717610889` (backend/frontend) and `46717611382` (PostgreSQL) are queued. Final acceptance pending.
+
