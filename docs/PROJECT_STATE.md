@@ -24,6 +24,14 @@
 - [ ] Дождаться и проверить CI на точном code/test HEAD; локальный runtime suite этой сессией не запускался.
 - [ ] Проверить live provider catalogue/quote только во время отдельно разрешённой Trial-проверки; production не трогать.
 
+
+### AUD-425 — CI failures and test-harness corrections (2026-12-01)
+
+- [x] Inventory discrepancy isolated: two existing declarations in `ai-provider-base.test.js` were not recorded; corrected baseline to 1,562 / 190 files in `f72e866fe41174b901ea7a20e900db89c4bf2b83`.
+- [x] Confirmed the eight commit IDs flagged by `documentation-integrity.test.js` exist on GitHub; the Actions checkout was shallow. Added `fetch-depth: 0` to relevant backend workflow checkouts: `b130d39f3e786988865fe2ddda69760a81beb164`, `8f5727689b93691b432ace8af1ddcb3fbfe2edf6`, `0a9ea3f1eeaa47f0a5908bb5b98d53e8a6f8ede7`.
+- [x] Replaced random 2,000-port selection in the authenticated API test harness with an OS-assigned ephemeral loopback port: `bcc77d76a086305cc162d1752343f331b603c350`. CI evidence showed child startup failed before the listen callback; the port collision was the leading cause, not yet independently proven.
+- [ ] Re-run full backend and PostgreSQL checks on the corrected current main; no PASS is claimed yet. CI run IDs and outcomes are tracked in the AUD-425 audit report.
+
 ## 0. Правила ведения проекта
 
 - [x] Зафиксирован репозиторий: `Diana-866/pinboard-ai`.
