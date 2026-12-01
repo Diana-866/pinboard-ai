@@ -265,3 +265,4 @@ worker: удаление    →  Supabase
 - `6a65708e306545faa98947d0abd0a05996597a3b` — use PostgreSQL's supported `--maintenance-db=postgres` option for disposable concurrency clone creation and cleanup.
 - `3d05d09aa3d79ef510cb0d4bdfc17dcf4e9750d6` — contract assertions prevent regressions to the unsupported `createdb/dropdb -d postgres` syntax.
 - `78e978135cbeede165d9b3018fd454435761230f` — assert the disposable concurrency database name is unique and cleanup only targets that clone.
+- `e690cba9aeef39fda39a81a9a0f9f1e13b13ff80` — first attempt to assert `createdb --maintenance-db` usage; CI showed the regex escaped whitespace literally, so it is superseded by an exact command-string assertion.
