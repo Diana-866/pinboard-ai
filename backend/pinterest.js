@@ -141,7 +141,7 @@ function frontendBase() {
 // ---------- state (защита OAuth-редиректа от подмены) ----------
 
 /** Короткоживущий подписанный state: userId + версия сессии, срок 15 минут. */
-function createState(userId, tokenVersion = 0, attemptId, generation, browserBindingHash) {
+function createState(userId, tokenVersion = 0, attemptId, generation, browserBindingHash, apiEnvironment = PINTEREST_ENV) {
   return jwt.sign(
     {
       userId,
@@ -149,6 +149,7 @@ function createState(userId, tokenVersion = 0, attemptId, generation, browserBin
       attemptId,
       generation: Number(generation),
       browserBindingHash,
+      apiEnvironment,
       purpose: "pinterest_oauth",
     },
     process.env.JWT_SECRET,
@@ -167,6 +168,7 @@ function readStateClaims(state) {
       !decoded ||
       decoded.purpose !== "pinterest_oauth" ||
       !decoded.userId ||
+      !["production", "sandbox"].includes(decoded.apiEnvironment) ||
       typeof decoded.attemptId !== "string" ||
       !/^[0-9a-f-]{36}$/i.test(decoded.attemptId) ||
       // Strict types: every claim here is minted by createState from a number, so a
@@ -183,6 +185,13 @@ function readStateClaims(state) {
   } catch (e) {
     throw httpError(400, "Ссылка подключения Pinterest устарела. Вернитесь в кабинет и нажмите «Подключить» ещё раз.");
   }
+}
+
+function assertPinterestStateEnvironment(stateClaims) {
+  if (stateClaims.apiEnvironment !== PINTEREST_ENV) {
+    throw httpError(400, "Режим Pinterest изменился. Начните подключение заново в текущем режиме.");
+  }
+  return stateClaims;
 }
 
 function readState(state) {
@@ -342,7 +351,26 @@ async function getAccount(userId, accountId = null) {
   return decodeAccountRecord(data);
 }
 
+async function getAccountInCurrentEnvironment(userId, accountId) {
+  const account = await getAccount(userId, accountId);
+  if (!account) throw httpError(409, "Pinterest отключён. Подключите аккаунт заново.");
+  return assertPinterestAccountEnvironment(account);
+}
+
 // ---------- OAuth ----------
+
+async function commitPinterestOAuthAttempt(params) {
+  const result = await supabase.rpc("commit_pinterest_oauth_attempt_v3", params);
+  const errorCode = String(result && result.error && result.error.code || "").toUpperCase();
+  // Production deployments may not have run the additive Sandbox migrations yet.
+  // Fall back only when PostgREST/PostgreSQL explicitly proves v3 is absent; never
+  // retry a timeout or an ambiguous database failure with a second credential write.
+  if (PINTEREST_ENV !== "production" || !["PGRST202", "42883"].includes(errorCode)) return result;
+  logWarning("pinterest.event_031");
+  const legacyParams = { ...params };
+  delete legacyParams.p_api_environment;
+  return supabase.rpc("commit_pinterest_oauth_attempt_v2", legacyParams);
+}
 
 async function exchangeCode(code) {
   requireConfigured();
@@ -372,6 +400,7 @@ async function exchangeCode(code) {
 
 async function refreshAccessToken(account, timing = {}) {
   requireConfigured();
+  assertPinterestAccountEnvironment(account);
   if (!account.refresh_token) {
     throw httpError(409, "Pinterest-доступ истёк. Подключите аккаунт заново.");
   }
@@ -410,7 +439,7 @@ async function refreshAccessToken(account, timing = {}) {
     const waitUntil = now() + maxWaitMs;
     while (now() < waitUntil) {
       await sleep(pollMs);
-      const latest = await getAccount(account.user_id, account.id);
+      const latest = await getAccountInCurrentEnvironment(account.user_id, account.id);
       if (!latest) throw httpError(409, "Pinterest отключён. Подключите аккаунт заново.");
       if (latest.refresh_state === "uncertain") {
         // "uncertain" is also the in-flight marker written by the lease owner
@@ -450,7 +479,7 @@ async function refreshAccessToken(account, timing = {}) {
   try {
     // Re-read after acquiring the lease: a previous refresh may have completed
     // between our initial 401 and the lease acquisition.
-    const latest = await getAccount(account.user_id, account.id);
+    const latest = await getAccountInCurrentEnvironment(account.user_id, account.id);
     if (!latest) throw httpError(409, "Pinterest отключён. Подключите аккаунт заново.");
     if (latest.refresh_state === "uncertain") {
       throw httpError(409, "Не удалось подтвердить обновление Pinterest-доступа. Подключите аккаунт заново.");
@@ -583,13 +612,16 @@ async function refreshAccessToken(account, timing = {}) {
       });
 
       if (!retryCommit.error && retryCommit.data === true) {
-        return getAccount(latest.user_id, latest.id);
+        return getAccountInCurrentEnvironment(latest.user_id, latest.id);
       }
 
       // If the first RPC actually committed, the retry will normally report
       // false because the lease was consumed. Reconcile by comparing stored
       // credentials, not updated_at (the uncertainty fence changes timestamp).
-      const reconciled = await getAccount(latest.user_id, latest.id).catch(() => null);
+      const reconciled = await getAccountInCurrentEnvironment(latest.user_id, latest.id).catch((error) => {
+        if (error && error.httpStatus === 409) throw error;
+        return null;
+      });
       if (isCommittedTokenRefresh(latest, reconciled)) {
         logWarning("pinterest.event_011");
         return reconciled;
@@ -599,13 +631,13 @@ async function refreshAccessToken(account, timing = {}) {
     }
     if (!committed) {
       // OAuth reconnect or lease expiry won the race. Never overwrite its row.
-      const current = await getAccount(latest.user_id, latest.id);
+      const current = await getAccountInCurrentEnvironment(latest.user_id, latest.id);
       if (isCommittedTokenRefresh(latest, current)) {
         return current;
       }
       throw httpError(503, "Не удалось подтвердить обновление Pinterest-доступа. Повторите запрос.");
     }
-    return getAccount(latest.user_id, latest.id);
+    return getAccountInCurrentEnvironment(latest.user_id, latest.id);
   } finally {
     try {
       const { error: releaseError } = await supabase.rpc("release_pinterest_account_refresh_lease", {
@@ -1090,7 +1122,7 @@ function registerRoutes(app, deps) {
     try {
       const state = String(req.body && req.body.state || "");
       const secret = String(req.body && req.body.browser_binding_secret || "");
-      const stateClaims = readStateClaims(state);
+      const stateClaims = assertPinterestStateEnvironment(readStateClaims(state));
       if (!matchesBrowserBinding(secret, stateClaims.browserBindingHash)) {
         throw httpError(400, "Pinterest connection must be started from the original PinPosy browser session.");
       }
@@ -1113,7 +1145,7 @@ function registerRoutes(app, deps) {
   app.get("/integrations/pinterest/callback", pinterestOAuthCallbackLimiter, async (req, res) => {
     const back = (q) => `${frontendBase()}/app?pinterest=${q}`;
     try {
-      const stateClaims = readStateClaims(req.query.state);
+      const stateClaims = assertPinterestStateEnvironment(readStateClaims(req.query.state));
       const browserBindingSecret = readCookie(req.headers.cookie);
       if (!matchesBrowserBinding(browserBindingSecret, stateClaims.browserBindingHash)) {
         throw httpError(400, "Pinterest connection must be completed in the browser where it was started.");
@@ -1164,7 +1196,7 @@ function registerRoutes(app, deps) {
       if (!tariff.active) {
         return res.redirect(back("plan_required"));
       }
-      const { data: committed, error: commitError } = await supabase.rpc("commit_pinterest_oauth_attempt_v3", {
+      const commitParams = {
         p_user_id: String(userId),
         p_attempt_id: String(stateClaims.attemptId || ""),
         p_generation: Number(stateClaims.generation),
@@ -1176,7 +1208,8 @@ function registerRoutes(app, deps) {
         p_scopes: tokenResponse.scope || SCOPES.join(","),
         p_expires_at: expiresAt,
         p_api_environment: PINTEREST_ENV,
-      });
+      };
+      const { data: committed, error: commitError } = await commitPinterestOAuthAttempt(commitParams);
       if (commitError) throw commitError;
       if (!committed || committed.ok !== true) {
         if (committed && committed.reason === "account_limit_reached") {

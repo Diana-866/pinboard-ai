@@ -125,6 +125,9 @@ function createDouble() {
     async rpc(name, params) {
       state.rpcCalls.push({ name, params });
       const handler = state.rpc[name];
+      if (!handler && name === "commit_pinterest_oauth_attempt_v3") {
+        return { data: null, error: { code: "PGRST202", message: "function not found" } };
+      }
       if (!handler) throw new Error(`unexpected rpc ${name}`);
       return handler(params);
     },
@@ -374,7 +377,7 @@ test("the callback always lands back in the app with a verdict and never leaks a
       expected: "limit",
       prepare: (state) => {
         state.axiosGet["GET /user_account"] = { status: 200, data: { id: "pinterest-user-1", username: "pinposy" } };
-        state.rpc.commit_pinterest_oauth_attempt_v3 = async () => ({ data: { ok: false, reason: "account_limit_reached" }, error: null });
+        state.rpc.commit_pinterest_oauth_attempt_v2 = async () => ({ data: { ok: false, reason: "account_limit_reached" }, error: null });
       },
     },
     {
@@ -383,7 +386,7 @@ test("the callback always lands back in the app with a verdict and never leaks a
       expected: "error",
       prepare: (state) => {
         state.axiosGet["GET /user_account"] = { status: 200, data: { id: "pinterest-user-1", username: "pinposy" } };
-        state.rpc.commit_pinterest_oauth_attempt_v3 = async () => ({ data: { ok: false, reason: "attempt_superseded" }, error: null });
+        state.rpc.commit_pinterest_oauth_attempt_v2 = async () => ({ data: { ok: false, reason: "attempt_superseded" }, error: null });
       },
     },
     {
@@ -391,10 +394,8 @@ test("the callback always lands back in the app with a verdict and never leaks a
       state: null,
       expected: "connected",
       prepare: (state) => {
-        state.rpc.commit_pinterest_oauth_attempt_v3 = async (params) => {
+        state.rpc.commit_pinterest_oauth_attempt_v2 = async (params) => {
           state.oauthCommitParams = params;
-          const account = state.accounts.find((row) => row.id === ACCOUNT_ID);
-          if (account) account.api_environment = params.p_api_environment;
           return { data: { ok: true, account_id: ACCOUNT_ID }, error: null };
         };
         state.axiosGet["GET /user_account"] = { status: 200, data: { id: "pinterest-user-1", username: "pinposy" } };
@@ -423,6 +424,11 @@ test("the callback always lands back in the app with a verdict and never leaks a
       const location = response.headers.get("location");
       assert.match(location, new RegExp(`pinterest=${scenario.expected}$`), `${scenario.label}: ${location}`);
       assert.doesNotMatch(location, /new-access|new-refresh|access_token|refresh_token/, scenario.label);
+      if (scenario.label === "successful connection") {
+        assert.ok(app.state.rpcCalls.some((call) => call.name === "commit_pinterest_oauth_attempt_v3"));
+        assert.ok(app.state.rpcCalls.some((call) => call.name === "commit_pinterest_oauth_attempt_v2"));
+        assert.equal(app.state.oauthCommitParams.p_api_environment, undefined, "the v2 fallback must not pass the new parameter");
+      }
       const cookie = response.headers.get("set-cookie");
       assert.match(cookie, /Max-Age=0/, `${scenario.label}: the one-time binding must be cleared`);
     } finally {
@@ -437,7 +443,7 @@ test("a callback completed in another browser is refused and no token is exchang
   // later failure and the check itself would stay unverified.
   const app = await startApp((state) => {
     state.rpc.begin_pinterest_oauth_attempt = async () => ({ data: 7, error: null });
-    state.rpc.commit_pinterest_oauth_attempt_v3 = async () => ({ data: { ok: true }, error: null });
+    state.rpc.commit_pinterest_oauth_attempt_v2 = async () => ({ data: { ok: true }, error: null });
     state.axiosGet["GET /user_account"] = { status: 200, data: { id: "pinterest-user-1", username: "pinposy" } };
   });
   try {
@@ -472,7 +478,7 @@ test("a rejected code at the provider is not stored and lands on the error verdi
     );
     assert.equal(response.status, 302);
     assert.match(response.headers.get("location"), /pinterest=error$/);
-    assert.deepEqual(app.state.rpcCalls.filter((call) => call.name === "commit_pinterest_oauth_attempt_v3"), []);
+    assert.deepEqual(app.state.rpcCalls.filter((call) => call.name === "commit_pinterest_oauth_attempt_v2"), []);
   } finally {
     await app.close();
   }
@@ -565,6 +571,65 @@ test("boards are returned as a flat list and a provider refusal is a 502 with th
     assert.doesNotMatch(JSON.stringify(body), /scope missing/, "provider text must not cross on a 502");
   } finally {
     await failing.close();
+  }
+});
+
+test("an OAuth state cannot be completed after the configured Pinterest API environment changes", async () => {
+  const previousEnvironment = process.env.PINTEREST_ENV;
+  process.env.PINTEREST_ENV = "production";
+  const app = await startApp();
+  try {
+    const binding = createBrowserBinding();
+    const staleSandboxState = app.pinterest.createState(
+      USER_ID, 0, "11111111-1111-4111-8111-111111111111", 1, binding.hash, "sandbox"
+    );
+    const start = await fetch(`${app.base}/integrations/pinterest/start`, {
+      redirect: "manual",
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ state: staleSandboxState, browser_binding_secret: binding.secret }).toString(),
+    });
+    assert.equal(start.status, 400);
+    assert.equal(start.headers.get("set-cookie"), null);
+
+    const callback = await fetch(
+      `${app.base}/integrations/pinterest/callback?state=${encodeURIComponent(staleSandboxState)}&code=auth-code-1`,
+      { redirect: "manual", headers: { cookie: `${COOKIE_NAME}=${binding.secret}` } }
+    );
+    assert.equal(callback.status, 302);
+    assert.match(callback.headers.get("location"), /pinterest=error$/);
+    assert.equal(app.state.tokenUrls.length, 0, "stale state must not exchange a code against another API host");
+    assert.equal(app.state.rpcCalls.length, 0, "stale state must not commit credentials");
+  } finally {
+    await app.close();
+    if (previousEnvironment === undefined) delete process.env.PINTEREST_ENV;
+    else process.env.PINTEREST_ENV = previousEnvironment;
+  }
+});
+
+test("Sandbox fails closed without the atomic OAuth environment RPC", async () => {
+  const previousEnvironment = process.env.PINTEREST_ENV;
+  process.env.PINTEREST_ENV = "sandbox";
+  const app = await startApp((state) => {
+    state.rpc.begin_pinterest_oauth_attempt = async () => ({ data: 7, error: null });
+    state.axiosGet["GET /user_account"] = { status: 200, data: { id: "pinterest-user-1", username: "pinposy" } };
+  });
+  try {
+    const link = await getJson(app, "/integrations/pinterest/link", { method: "POST" });
+    const callback = await fetch(
+      `${app.base}/integrations/pinterest/callback?state=${encodeURIComponent(link.body.state)}&code=auth-code-1`,
+      { redirect: "manual", headers: { cookie: `${COOKIE_NAME}=${link.body.browser_binding_secret}` } }
+    );
+    assert.equal(callback.status, 302);
+    assert.match(callback.headers.get("location"), /pinterest=error$/);
+    assert.deepEqual(app.state.rpcCalls.filter((call) => /commit_pinterest_oauth_attempt/.test(call.name)).map((call) => call.name), [
+      "commit_pinterest_oauth_attempt_v3",
+    ]);
+    assert.deepEqual(app.state.tokenUrls, ["https://api-sandbox.pinterest.com/v5/oauth/token"]);
+  } finally {
+    await app.close();
+    if (previousEnvironment === undefined) delete process.env.PINTEREST_ENV;
+    else process.env.PINTEREST_ENV = previousEnvironment;
   }
 });
 

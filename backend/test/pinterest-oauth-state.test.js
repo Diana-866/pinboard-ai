@@ -29,6 +29,7 @@ function validState(overrides = {}, options = {}) {
     generation: 1,
     browserBindingHash: BINDING,
     purpose: "pinterest_oauth",
+    apiEnvironment: "production",
     ...overrides,
   };
   return jwt.sign(payload, SECRET, {
@@ -64,7 +65,7 @@ test("a tampered state is refused", () => {
 
 test("an expired state is refused", () => {
   const expired = jwt.sign(
-    { userId: USER, attemptId: ATTEMPT_ID, generation: 1, browserBindingHash: BINDING, purpose: "pinterest_oauth" },
+    { userId: USER, attemptId: ATTEMPT_ID, generation: 1, browserBindingHash: BINDING, apiEnvironment: "production", purpose: "pinterest_oauth" },
     SECRET,
     { algorithm: "HS256", expiresIn: "-1s" }
   );
@@ -85,6 +86,7 @@ test("a state missing any required claim is refused", () => {
     attemptId: undefined,
     generation: undefined,
     browserBindingHash: undefined,
+    apiEnvironment: undefined,
     userId: undefined,
   };
   for (const [claim, value] of Object.entries(cases)) {
@@ -97,7 +99,15 @@ test("a state missing any required claim is refused", () => {
   }
 });
 
-test("a state with a malformed attempt, generation or binding is refused", () => {
+test("an OAuth state is bound to its issuing Pinterest API environment", () => {
+  const production = jwt.verify(createState(USER, 3, ATTEMPT_ID, 1, BINDING), SECRET, { algorithms: ["HS256"] });
+  const sandbox = jwt.verify(createState(USER, 3, ATTEMPT_ID, 1, BINDING, "sandbox"), SECRET, { algorithms: ["HS256"] });
+  assert.equal(production.apiEnvironment, "production");
+  assert.equal(sandbox.apiEnvironment, "sandbox");
+  assert.equal(readState(createState(USER, 3, ATTEMPT_ID, 1, BINDING, "sandbox")), USER);
+});
+
+test("a state with a malformed attempt, generation, binding or API environment is refused", () => {
   const malformed = [
     { attemptId: "not-a-uuid" },
     { attemptId: "1111" },
@@ -107,6 +117,7 @@ test("a state with a malformed attempt, generation or binding is refused", () =>
     { generation: "1" },
     { browserBindingHash: "short" },
     { browserBindingHash: "g".repeat(64) },
+    { apiEnvironment: "staging" },
   ];
   for (const overrides of malformed) {
     assert.throws(
@@ -130,6 +141,7 @@ test("an unsigned token is refused", () => {  const header = Buffer.from(JSON.st
     attemptId: ATTEMPT_ID,
     generation: 1,
     browserBindingHash: BINDING,
+    apiEnvironment: "production",
     purpose: "pinterest_oauth",
   })).toString("base64url");
   assert.throws(() => readState(`${header}.${payload}.`), (error) => error.httpStatus === 400);

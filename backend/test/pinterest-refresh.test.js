@@ -504,6 +504,19 @@ test("production-issued credentials are refused before a sandbox refresh request
   assert.equal(axiosCalls.length, 0, "production credentials must never reach the sandbox token endpoint");
 });
 
+test("a concurrent OAuth environment change fences refresh before the provider call", async () => {
+  const snapshot = await reset();
+  db.state.rpcResults.acquire_pinterest_account_refresh_lease = async () => {
+    db.state.account.api_environment = "production";
+    return { data: true, error: null };
+  };
+  await assert.rejects(
+    () => refreshAccessToken(snapshot),
+    (error) => error.httpStatus === 409 && /Среда Pinterest изменилась/.test(error.message)
+  );
+  assert.equal(axiosCalls.length, 0, "a production-issued token must never reach the sandbox refresh endpoint");
+});
+
 test("a stored account is returned with decrypted credentials", async () => {
   await reset();
   const account = await resolveAccount(USER_ID, ACCOUNT_ID);
