@@ -6,6 +6,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const path = require("node:path");
+const net = require("node:net");
 const { startFakePostgrest } = require("./helpers/fake-postgrest");
 
 /**
@@ -22,10 +23,23 @@ const BACKEND = path.join(__dirname, "..");
 const ENTRY = path.join(BACKEND, "index.js");
 const API_LIMIT = 20;
 
+async function reserveEphemeralPort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const { port } = server.address();
+  await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  return port;
+}
+
 async function startBackend({ apiLimit = API_LIMIT, extraEnv = {} } = {}) {
   const db = startFakePostgrest();
   const dbUrl = await db.listen();
-  const port = 34000 + Math.floor(Math.random() * 2000);
+  // Ask the OS for an ephemeral port instead of selecting from a shared range:
+  // parallel test processes can otherwise collide and fail before exercising routes.
+  const port = await reserveEphemeralPort();
 
   const child = spawn(process.execPath, [ENTRY], {
     cwd: BACKEND,
