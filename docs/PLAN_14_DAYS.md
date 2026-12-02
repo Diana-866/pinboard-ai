@@ -441,3 +441,11 @@ AUD-430 compatibility follow-up — preserve explicit disconnected-account inven
 - `45a3f449f694e315c5aaad3cb59d1948e3bfd936` — add the disconnected-account regression.
 - `f63aaa4a260be8bc1704dd462ae0b604e78957dd` — update inventory to 1,576 declarations / 190 files.
 - AUD-430 total: nine new regression declarations. Runtime verification remains pending under UA-101.
+
+
+## AUD-431–AUD-433 — 2026-12-02 implementation chronology
+
+- 800de7afd05abfa6addd55e71f3b137d13674e2b — fix(Pinterest): avoid lazy-encryption writes for null/empty disconnected credentials; reject malformed non-string credential fields; add two regressions and update backend inventory to 1,578.
+- 929cb3421fba20714eadfdd30168b0cd51444e41 — test(Pinterest): correct the API route fixture to use the same account ID as its connected test account; classify generic malformed PostgREST 503 errors in the customer-actionability contract test without weakening runtime behavior.
+- 8ea96f7fc561e7d22de83ecf9870187dacf8521d — fix(calendar): request persisted schedule data immediately when the signed-in user opens the calendar; keep visible-only 30-second polling and cleanup; add four helper/wiring regressions.
+- 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 — test(calendar): type-safe timer callback capture after the first CI lint run exposed TS2349 in the new regression test.

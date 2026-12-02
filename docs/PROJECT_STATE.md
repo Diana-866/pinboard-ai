@@ -4582,3 +4582,38 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Added all three commits to `docs/PLAN_14_DAYS.md` for chronology validation.
 - [~] Runtime verification remains pending under UA-101; no PASS claimed.
 - Audit: `docs/audits/2026-12-01-pinterest-account-list-fail-closed.md`.
+
+
+## 2026-12-02 — AUD-431 / AUD-432 / AUD-433 implementation update
+
+### AUD-431 — Pinterest disconnected-account token migration side effect
+
+- [x] decodePinterestAccountRecord no longer attempts lazy key migration for null/empty token values; a normal read of a disconnected account therefore performs no credential write and does not churn updated_at.
+- [x] hasValidPinterestAccountRow now rejects non-string access/refresh credential values (including object/array values) while preserving null/empty disconnected-account inventory semantics. Active account reads still require a non-empty access token.
+- [x] Added two regression declarations: non-string credentials are rejected on includeDisconnected list reads without writes; null/empty token pairs decode to null without Supabase update calls.
+- [x] Backend inventory updated to **1,578 declarations / 190 files**; per-file sum recomputed to 1,578.
+- Commit: 800de7afd05abfa6addd55e71f3b137d13674e2b (implementation, regressions, inventory).
+- Audit: docs/audits/2026-12-02-pinterest-disconnected-account-token-migration.md.
+
+### AUD-432 — exact backend CI failures and test-fixture correction
+
+- [x] First backend run on 800de7afd05abfa6addd55e71f3b137d13674e2b exposed eight failures: seven schedule retry/change-board tests had a fixture account ID inconsistent with the connected Pinterest test account; one static contract test had not yet classified four deliberately generic PostgREST 503 responses.
+- [x] Corrected the schedule fixture to use PIN_ACCOUNT_ID; production account-identity validation was not relaxed.
+- [x] Added narrowly scoped explanations to pinterest-server-error-codes.test.js for generic internal account-list/single-read data-access failures; did not add a misleading customer-facing provider code to errors that the customer cannot act on.
+- [x] The subsequent backend run on 929cb3421fba20714eadfdd30168b0cd51444e41 had 1,580 passing tests and one remaining failure: the documentation-integrity chronology guard, because this session's implementation/test commits had not yet been recorded in this plan. This addendum records all four session commits. The backend run on the documentation-updated HEAD is the final acceptance gate; no PASS is claimed before that result.
+- Audit: docs/audits/2026-12-02-pinterest-ci-regression-corrections.md.
+
+### AUD-433 — calendar schedule refresh on tab activation
+
+- [x] Root cause: the schedule-loading effect depends on scheduleReloadToken, while the calendar-tab effect only created a 30-second interval; opening the tab did not trigger an immediate reload.
+- [x] Added startCalendarSchedulePolling with immediate foreground refresh, visibility-gated 30-second polling, disabled behavior and interval cleanup; connected it only to an authenticated calendar view. Existing visibilitychange listener remains the immediate foreground-return path.
+- [x] Added four frontend tests. The initial commit's lint run exposed a TypeScript callback-narrowing error in the test; commit 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 corrected it with a typed no-op callback and an explicit interval-registration assertion.
+- [x] On exact code/test SHA 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8, frontend CI passed and Vercel status was success at the last check. Backend full suite and PostgreSQL atomicity were still running at that timestamp; see the audit and exact-head verification below.
+- Audit: docs/audits/2026-12-02-calendar-schedule-tab-refresh.md.
+
+### Current repo snapshot
+
+- Code/test HEAD before this documentation commit: 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8.
+- Open PR snapshot: 69; PR #106 remains open and currently reports mergeable=false. No PR was merged or closed.
+- The backend chronology guard failure on the preceding SHA is addressed by the four explicit commit entries in docs/PLAN_14_DAYS.md. A new exact-head CI run must confirm backend and PostgreSQL results after this documentation commit.
+- Safety: no production DB, Supabase data, Pinterest live API/OAuth/publication, Prodamus, real user data, DNS, VPS, infrastructure or deployment configuration was accessed or changed.

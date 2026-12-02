@@ -2571,3 +2571,38 @@ AUD-430 final scope: both Pinterest account list and single-row reads now valida
 AUD-430 compatibility correction: the account-row validator requires a token for active account lookups but deliberately permits tokenless rows for the explicit `includeDisconnected: true` inventory path. One regression covers this compatibility. Final inventory: 1,576 declarations / 190 files; AUD-430 has nine new regression declarations and twelve implementation/test/inventory commits recorded in `docs/PLAN_14_DAYS.md`. Runtime verification remains pending under UA-101.
 
 UA-101 focused filter now explicitly includes `includeDisconnected`, so the ninth regression for a tokenless disconnected account is executed rather than skipped by the test-name pattern.
+
+
+### AUD-431 — Pinterest empty-token migration side effect (2026-12-02)
+
+| Path | Purpose |
+|---|---|
+| backend/pinterestAccountRecord.js | Skip lazy encryption writes when token fields are null/empty; retain migration for actual non-empty legacy tokens |
+| backend/pinterest.js | Validate token field types for account rows, including disconnected inventory mode |
+| backend/test/pinterest-account-record.test.js | Regression: empty/null token pairs decode to null without Supabase writes |
+| backend/test/pinterest-refresh.test.js | Regression: malformed disconnected credential types fail closed with no write |
+| backend/test/test-inventory.json | Update backend inventory to 1,578 declarations across 190 files |
+| docs/audits/2026-12-02-pinterest-disconnected-account-token-migration.md | Root cause, fix, regressions, CI and safety evidence |
+
+Implementation/test/inventory commit: 800de7afd05abfa6addd55e71f3b137d13674e2b. Two additional regressions; inventory 1,578 / 190.
+
+### AUD-432 — Pinterest CI fixture and error-contract correction (2026-12-02)
+
+| Path | Purpose |
+|---|---|
+| backend/test/api-authenticated-reads.test.js | Use the real connected account ID in schedule mutation fixtures; preserve the account-identity guard |
+| backend/test/pinterest-server-error-codes.test.js | Explicitly document non-customer-actionable generic PostgREST read failures |
+| docs/audits/2026-12-02-pinterest-ci-regression-corrections.md | Record the eight initial CI failures, exact causes, corrections and rerun boundary |
+
+Commit: 929cb3421fba20714eadfdd30168b0cd51444e41. The subsequent backend run reduced failures to the chronology guard only; chronology is updated in docs/PLAN_14_DAYS.md and requires exact-head rerun.
+
+### AUD-433 — calendar schedule tab activation refresh (2026-12-02)
+
+| Path | Purpose |
+|---|---|
+| frontend/src/App.tsx | Trigger an immediate schedule refresh on entry to the signed-in calendar tab |
+| frontend/src/utils/calendarSchedulePolling.ts | Pure polling helper: foreground gate, 30-second cadence and cleanup |
+| frontend/src/utils/calendarSchedulePolling.test.ts | Four tests for immediate refresh, visibility, disabled state, cleanup and App wiring |
+| docs/audits/2026-12-02-calendar-schedule-tab-refresh.md | Root cause, implementation, lint correction and CI status |
+
+Commits: 8ea96f7fc561e7d22de83ecf9870187dacf8521d (feature/tests) and 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 (TypeScript test correction). Exact-head frontend CI and Vercel passed on 723ccb5; backend/PG were in progress at last snapshot.

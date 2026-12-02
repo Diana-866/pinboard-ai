@@ -4269,7 +4269,7 @@ npm.cmd test
 
 ## UA-101 — Runtime verification of Pinterest account-list fail-closed fix (AUD-430)
 
-- **Status:** [ ] Awaiting owner/local Windows execution. The code, nine regression declarations and inventory are committed to `main`; runtime verification is not available from the current GitHub-only execution context.
+- **Status:** [ ] Owner/local Windows cross-platform verification still pending. Linux runtime and the full GitHub Actions gate are recorded separately; this local step does not contact production or external services.
 - **Relevant commits:** list-read implementation `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3`; list-read tests `5c3f43e5bfb1b38aa8bd290c1ba8248a712baa10`; initial inventory `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`; single-read implementation `e8284c1bd64732c1d3c51b80bb3ff5b65b7b8b71`; single-read tests `d7c8ae9f74f9a2afeb375339d8fae3bb7b36504b`; intermediate inventory `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7`; row-identity implementation `11aaf88389b2ab0fb77d3594e380a013547e173e`; row-identity tests `26ccfc3cb538e874cde5500687f2b3bdff51a0b2`; intermediate inventory `a90396e3586f4c5ca77d20f4f0f6ff8830ada270`; disconnected-list implementation `a4621f8efd7440283b245141754349252fddb705`; disconnected-list test `45a3f449f694e315c5aaad3cb59d1948e3bfd936`; final inventory `f63aaa4a260be8bc1704dd462ae0b604e78957dd`.
 - **Purpose:** prove malformed successful PostgREST list and single-row responses return HTTP 503, preserve DB errors, and do not get mistaken for an empty account or missing row.
 
@@ -4292,7 +4292,7 @@ npm.cmd test
 3. Run focused regressions from the backend directory:
    ```powershell
    cd "X:\!PROGECT\pinboard-ai\backend"
-   node --test --test-name-pattern="account listing|single-account lookup|includeDisconnected" test/pinterest-refresh.test.js
+   node --test test/pinterest-refresh.test.js test/pinterest-account-record.test.js
    ```
 4. If the focused command exits 0, run the complete backend suite:
    ```powershell
@@ -4310,3 +4310,29 @@ npm.cmd test
 
 - These commands run the backend Node test suite only; they do not apply migrations or access PIN_TRIAL/production by design.
 - Do not run live Pinterest OAuth/publication, Prodamus payments, DNS, VPS or deployment actions as part of this verification.
+
+
+### UA-101 addendum — empty-token migration regression and current Windows command (2026-12-02)
+
+Two regression declarations were added beyond the original nine:
+
+- backend/test/pinterest-refresh.test.js: includeDisconnected rejects object/array credential fields before decoding and performs no update.
+- backend/test/pinterest-account-record.test.js: null/empty access and refresh token values decode to null and cause zero Supabase writes; ordinary reads do not churn updated_at.
+
+The backend inventory is now **1,578 declarations across 190 files** (the per-file sum must equal 1,578). The relevant implementation/test/inventory change is 800de7afd05abfa6addd55e71f3b137d13674e2b.
+
+Run both focused files in full rather than a name-filter that could miss the empty-token test:
+
+```powershell
+cd "X:\!PROGECT\pinboard-ai"
+git status --short
+git fetch origin main
+git switch main
+git pull --ff-only origin main
+git rev-parse HEAD
+cd "X:\!PROGECT\pinboard-ai\backend"
+node --test test/pinterest-refresh.test.js test/pinterest-account-record.test.js
+npm.cmd test
+```
+
+Expected: both focused files exit 0; the full backend suite exits 0; the inventory guard reports 1,578 declared tests / 190 files. Capture the SHA, commands, complete relevant output and exit codes. These commands do not apply migrations or contact production. If the worktree is not clean or the pull is not a fast-forward, stop without resetting/stashing/cleaning.
