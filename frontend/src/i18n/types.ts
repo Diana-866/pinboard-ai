@@ -602,6 +602,14 @@ export interface TranslationSchema {
     pinterestAccountFallback: string;
     pinterestReauthRequired: string;
     pinterestReauthDescription: string;
+    pinterestSandboxMode: string;
+    pinterestSandboxDescription: string;
+    pinterestTestBoardNameLabel: string;
+    pinterestTestBoardNamePlaceholder: string;
+    pinterestCreateTestBoard: string;
+    pinterestCreatingTestBoard: string;
+    pinterestTestBoardCreated: string;
+    pinterestTestBoardCreateError: string;
     pinterestPinsLabel: string;
     billingSection: string;
     billingSectionDesc: string;
