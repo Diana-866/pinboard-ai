@@ -9,13 +9,13 @@ const scriptsDirectory = path.join(__dirname, "..", "..", "scripts");
 const script = fs.readFileSync(path.join(scriptsDirectory, "verify.sh"), "utf8");
 const windowsScript = fs.readFileSync(path.join(scriptsDirectory, "verify.ps1"), "utf8");
 
-test("active repository migrations are contiguous from 010 through 167", () => {
+test("active repository migrations are contiguous from 010 through 169", () => {
   const migrationDirectory = path.join(__dirname, "..", "..", "db", "migrations");
   const actual = fs.readdirSync(migrationDirectory)
     .filter((name) => /^\d{3}_.+\.sql$/.test(name) && Number(name.slice(0, 3)) >= 10)
     .map((name) => name.slice(0, 3))
     .sort();
-  const expected = Array.from({ length: 158 }, (_, index) => String(index + 10).padStart(3, "0"));
+  const expected = Array.from({ length: 160 }, (_, index) => String(index + 10).padStart(3, "0"));
   assert.deepEqual(actual, expected);
 });
 
@@ -39,8 +39,8 @@ test("Linux replay uses an explicit local socket and port, not inherited PGHOST 
 });
 
 test("Linux replay rejects incomplete or out-of-range migration sequences", () => {
-  assert.match(script, /version=10; version<=167/);
-  assert.match(script, /active_migrations\[@\].*158/s);
+  assert.match(script, /version=10; version<=169/);
+  assert.match(script, /active_migrations\[@\] .*160/s);
   assert.match(script, /actual_sequence.*expected_sequence/s);
 });
 
@@ -93,23 +93,23 @@ test("Windows migration replay pins every psql connection to explicit loopback h
   assert.ok(psqlCalls.every((call) => /"127\.0\.0\.1".*"\$PostgresPort"/.test(call)));
 });
 
-test("Windows replay applies stubs, canonical baseline, then exactly 158 active migrations", () => {
+test("Windows replay applies stubs, canonical baseline, then exactly 160 active migrations", () => {
   assert.match(windowsScript, /db\/supabase-stub\.sql/);
   assert.match(windowsScript, /001_baseline\.sql/);
   assert.match(windowsScript, /-ge 10/);
-  assert.match(windowsScript, /-ne 158/);
+  assert.match(windowsScript, /-ne 160/);
   assert.match(windowsScript, /foreach \(\$migration in \$activeMigrations\)/);
 });
 
-test("Windows replay rejects gaps or out-of-range migrations in the 010-167 chain", () => {
-  assert.match(windowsScript, /10\.\.167/);
+test("Windows replay rejects gaps or out-of-range migrations in the 010-169 chain", () => {
+  assert.match(windowsScript, /10\.\.169/);
   assert.match(windowsScript, /expectedMigrationSequence/);
   assert.match(windowsScript, /actualMigrationSequence/);
   assert.match(windowsScript, /\$actualMigrationSequence -ne \$expectedMigrationSequence/);
 });
 
-test("Windows migration replay summary reports the current 010-167 range", () => {
-  assert.match(windowsScript, /001 \+ 010-167/);
+test("Windows migration replay summary reports the current 010-169 range", () => {
+  assert.match(windowsScript, /001 \+ 010-169/);
   assert.doesNotMatch(windowsScript, /001 \+ 010-161/);
 });
 
