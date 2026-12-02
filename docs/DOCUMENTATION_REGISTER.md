@@ -2655,3 +2655,17 @@ Commit: `39f103af3a3892dbc6c705b50995eebdd184de75`. Four regression declarations
 | docs/audits/2026-12-02-email-verification-owner-smoke-test.md | Record owner-provided evidence that the confirmation email arrived from support@pinposy.com and the link ended at the successful verified-email page |
 
 Scope is only confirmation-email delivery and link redemption. Do not infer which transport delivered it, or mark password-reset/outbox scenarios verified.
+
+
+### AUD-438 — exact-main CI regression corrections (2026-12-02)
+
+| Path | Purpose |
+|---|---|
+| `backend/test/api-wiring.test.js` | Replace collision-prone random port range with OS-assigned ephemeral port |
+| `backend/test/verify-script-migration-chain.test.js` | Align assertion with current explicit migration count guard |
+| `docs/PLAN_14_DAYS.md` | Record six missing Pinterest Sandbox chronology commits |
+| `docs/PROJECT_STATE.md` | Record actual CI failure, root causes, published corrections and pending acceptance |
+| `docs/USER_ACTIONS.md` | UA-103: exact-head CI acceptance and guarded local fallback |
+| `docs/audits/2026-12-02-exact-main-ci-regression-corrections.md` | Full evidence, root causes, changes and verification boundary |
+
+Code/test commits: `70d95103f92446eff4ea44ff16a315f54a9a5f2d`, `22ddd15a49eab98d51f767bf75edf626f6ad8f38`. Documentation commits: plan `f4ef9abc9391a2202b9d0bab21f0f424e53a37c4`, audit `1202c06644f4ced91887835dda9b7ce6fd042755`, state `5b495f674c5bb4ab55ea7f1cabb5fec1aa6bce76`, user actions `7926ac2188ecfb508fc0bcfe44fdcb58e1aead1c`. Runtime acceptance is pending; see UA-103.
