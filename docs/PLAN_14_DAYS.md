@@ -467,3 +467,17 @@ PR #106 is not mergeable as-is: current head `9f465410d6331d764ef4c602a7ca001bdc
 
 - On 2026-12-02 the owner confirmed that the email from support@pinposy.com arrived and its single-use confirmation link ended at «Email подтверждён!».
 - This confirms only that specific email verification delivery/redemption flow; transport mechanism, password reset and other transactional email flows are not implied.
+
+
+## AUD-438 — exact-main CI regression fixes (2026-12-02)
+
+- `70d95103f92446eff4ea44ff16a315f54a9a5f2d` — test(api): reserve an OS-assigned ephemeral port for API-wiring child processes; removes collisions from the shared 34000–35999 random range.
+- `22ddd15a49eab98d51f767bf75edf626f6ad8f38` — test(db): update the migration-chain guard assertion to match the explicit 160-migration count expression.
+- `2af6b4930c9a2aeae3d4ef62665529cf5ff30ead` — test(db): assert Pinterest OAuth environment rollback fixture.
+- `8ff64dd5586f83cfa07536467d722ed3ca87efd2` — test(pinterest): verify OAuth environment commit atomicity.
+- `6919e40a76f892069868fcf6b11da834508a8e85` — feat(pinterest): expose isolated sandbox board tools in settings.
+- `5c8f6ed65abbd2f4513c6dae62cfaf8cb07ac608` — test(db): extend disposable replay through Pinterest sandbox migrations.
+- `2c83cddbd9fffc682c2d5259b5a633b3744c8758` — test(pinterest): cover API sandbox isolation and OAuth environment.
+- `420e085687192cdbbbd20f3da6a164ecb3bf12cb` — feat(pinterest): add isolated API sandbox environment.
+
+The exact-main backend run 46951014577 exposed two EADDRINUSE fixture failures, one stale migration-chain assertion, and six missing chronology entries (the six commits listed above). The code/test corrections are published on main; exact-head CI after this documentation-triggering commit is the acceptance gate. No test result is inferred from the source edits.
