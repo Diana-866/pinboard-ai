@@ -92,13 +92,13 @@ try {
     $migrations = @(Get-ChildItem -LiteralPath $migrationDirectory -Filter '*.sql' -File |
         Where-Object { $_.Name -match '^(\d{3})_' -and [int]$Matches[1] -ge 10 -and [int]$Matches[1] -le 169 } |
         Sort-Object { [int]($_.Name.Substring(0,3)) })
-    if ($migrations.Count -ne 160) { throw "Expected 158 active migrations 010-169; found $($migrations.Count)." }
+    if ($migrations.Count -ne 160) { throw "Expected 160 active migrations 010-169; found $($migrations.Count)." }
     for ($i = 0; $i -lt 160; $i++) {
         if ([int]$migrations[$i].Name.Substring(0,3) -ne ($i + 10)) { throw "Migration sequence gap at prefix $($i + 10)." }
     }
 
     $sqlTests = @(Get-Content -LiteralPath $manifestPath | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') })
-    if ($sqlTests.Count -ne 49 -or ($sqlTests | Select-Object -Unique).Count -ne 49) { throw "Expected 49 unique SQL integration tests; found $($sqlTests.Count)." }
+    if ($sqlTests.Count -ne 50 -or ($sqlTests | Select-Object -Unique).Count -ne 50) { throw "Expected 50 unique SQL integration tests; found $($sqlTests.Count)." }
     foreach ($test in $sqlTests) {
         if ([IO.Path]::GetFileName($test) -ne $test -or -not $test.EndsWith('.sql',[System.StringComparison]::OrdinalIgnoreCase)) {
             throw "Unsafe SQL test manifest entry: $test"
@@ -184,7 +184,7 @@ try {
         Write-Host "[$index/$($sqlTests.Count)] $test"
         Invoke-Psql -Database $createdDatabase -PsqlArguments @('-f',(Join-Path $repoRoot "backend/test/$test"))
     }
-    Write-Host 'PASS: upgrade fixture, migrations 010-169, two inline assertions and 49 SQL integration tests.'
+    Write-Host 'PASS: upgrade fixture, migrations 010-169, two inline assertions and 50 SQL integration tests.'
     Write-Host 'NOT RUN: ten Bash concurrency scripts; these require a separately validated Bash runtime.'
 }
 catch { $failure = $_ }

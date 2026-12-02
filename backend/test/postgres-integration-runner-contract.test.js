@@ -86,7 +86,7 @@ test('SQL manifest exactly preserves all CI SQL integration tests in order', () 
   const expected = [...workflow.matchAll(/-f backend\/test\/([A-Za-z0-9._-]+\.sql)/g)].map((match) => match[1]);
   const actual = read('backend/test/postgres-integration-sql-manifest.txt')
     .split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
-  assert.equal(expected.length, 49);
+  assert.equal(expected.length, 50);
   assert.deepEqual(actual, expected);
   for (const filename of actual) assert.ok(fs.existsSync(path.join(root, 'backend/test', filename)), filename);
 });
@@ -130,7 +130,8 @@ test('runner logs migration progress and inspects the preferred-language constra
   assert.match(runner, /\$migrations\.Count -ne 160/);
   assert.match(runner, /Expected 160 active migrations 010-169/);
   assert.match(runner, /Applying 160 migrations 010-169/);
-  assert.match(runner, /\$sqlTests\.Count -ne 49/);
+  assert.match(runner, /\$sqlTests\.Count -ne 50/);
+  assert.match(runner, /Select-Object -Unique\)\.Count -ne 50/);
 });
 
 

@@ -39,6 +39,7 @@ postgres-integration.sql
 pinterest-oauth.integration.sql
 pinterest-account-foundation.integration.sql
 pinterest-multi-account-oauth.integration.sql
+pinterest-oauth-environment-atomicity.integration.sql
 pinterest-account-publication.integration.sql
 pinterest-known-remote-id-recovery.integration.sql
 pinterest-publication-board-integrity.integration.sql
