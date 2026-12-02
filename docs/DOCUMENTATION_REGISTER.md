@@ -2617,3 +2617,8 @@ Commits: 8ea96f7fc561e7d22de83ecf9870187dacf8521d (feature/tests) and 723ccb57e3
 | docs/audits/2026-12-02-pinterest-ci-regression-corrections.md | Record why the chronology-only failure occurred, exact-head CI evidence and trigger correction |
 
 Root cause: the backend integrity test reads documentation, but the workflow's paths-ignore excluded docs/**. The 723ccb5 full backend run recorded 1,580 pass, 1 fail, 2 skipped; the only failure was the chronology guard. Frontend and PostgreSQL atomicity passed. New docs changes will now trigger the persisted-boards workflow.
+
+
+### AUD-434 final CI evidence (2026-12-02)
+
+Workflow/configuration commit: 77b02003bd94a9089e76ebbac8c8ab66821196f9. Persisted-boards run 46933217450: backend job 143647652884 PASS (1,581 pass / 0 fail / 2 skipped; chronology guard test 516 passed), frontend job 143647653036 PASS (lint/tests/build). PostgreSQL atomicity run 46933217480, job 143647653030 PASS. Vercel status success. Separate report: docs/audits/2026-12-02-documentation-integrity-ci-trigger.md.

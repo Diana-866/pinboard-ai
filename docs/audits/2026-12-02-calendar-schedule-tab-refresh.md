@@ -32,10 +32,15 @@ No live publish was triggered. No production database, Supabase data, Pinterest 
 
 ## Remaining
 
-- Confirm backend full-suite and PostgreSQL atomicity results after the chronology entries for this session have landed.
-- Optional browser/UI smoke test after the next ordinary app session; the regression helper is independently covered in Node tests.
+- Backend full suite and PostgreSQL atomicity were confirmed PASS on 77b02003bd94a9089e76ebbac8c8ab66821196f9; see AUD-434.
+- Optional browser/UI smoke test remains useful in an ordinary app session; no live publish was triggered.
 
 
 ## Exact backend result and CI trigger correction
 
 Backend job 143645320815 on 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 ended with 1,580 pass / 1 fail / 2 skipped (1,583 total). The one failing test was the documentation-integrity chronology guard; it reported the three earlier commits because their plan entries were not backtick-wrapped. Frontend and PostgreSQL jobs passed, and Vercel status passed. The workflow previously ignored docs/**, so a docs-only fix would not invoke the test that reads those documents. AUD-434 corrects both issues and ensures documentation changes trigger the persisted-boards gate.
+
+
+## Exact acceptance result
+
+Persisted-boards workflow 46933217450: frontend job 143647653036 PASS and backend job 143647652884 PASS. PostgreSQL atomicity workflow 46933217480, job 143647653030 PASS. Backend npm test: 1,583 total, 1,581 pass, 0 fail, 2 skipped; chronology guard test 516 passed. Frontend lint, tests and production build passed. Vercel status for the same commit: success.

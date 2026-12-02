@@ -4269,7 +4269,7 @@ npm.cmd test
 
 ## UA-101 — Runtime verification of Pinterest account-list fail-closed fix (AUD-430)
 
-- **Status:** [ ] Owner/local Windows cross-platform verification still pending. Linux runtime and the full GitHub Actions gate are recorded separately; this local step does not contact production or external services.
+- **Status:** [x] GitHub Actions Linux runtime verification PASS on 77b02003bd94a9089e76ebbac8c8ab66821196f9 (backend 1,581 passed / 0 failed / 2 skipped); [ ] optional owner/local Windows cross-platform run remains pending.
 - **Relevant commits:** list-read implementation `67191edb24c1a5bab85c2f3bc4c89f7ef7bf61e3`; list-read tests `5c3f43e5bfb1b38aa8bd290c1ba8248a712baa10`; initial inventory `61ee7862ee6aaac3c319ffb104953ab3c0aeaae8`; single-read implementation `e8284c1bd64732c1d3c51b80bb3ff5b65b7b8b71`; single-read tests `d7c8ae9f74f9a2afeb375339d8fae3bb7b36504b`; intermediate inventory `251e19f8fc5f93d8ebdfcc9971b8b08ef6f6c1a7`; row-identity implementation `11aaf88389b2ab0fb77d3594e380a013547e173e`; row-identity tests `26ccfc3cb538e874cde5500687f2b3bdff51a0b2`; intermediate inventory `a90396e3586f4c5ca77d20f4f0f6ff8830ada270`; disconnected-list implementation `a4621f8efd7440283b245141754349252fddb705`; disconnected-list test `45a3f449f694e315c5aaad3cb59d1948e3bfd936`; final inventory `f63aaa4a260be8bc1704dd462ae0b604e78957dd`.
 - **Purpose:** prove malformed successful PostgREST list and single-row responses return HTTP 503, preserve DB errors, and do not get mistaken for an empty account or missing row.
 
@@ -4336,3 +4336,8 @@ npm.cmd test
 ```
 
 Expected: both focused files exit 0; the full backend suite exits 0; the inventory guard reports 1,578 declared tests / 190 files. Capture the SHA, commands, complete relevant output and exit codes. These commands do not apply migrations or contact production. If the worktree is not clean or the pull is not a fast-forward, stop without resetting/stashing/cleaning.
+
+
+### UA-101 final CI result (2026-12-02)
+
+GitHub Actions backend job 143647652884 on exact main commit 77b02003bd94a9089e76ebbac8c8ab66821196f9 completed successfully: 1,583 tests, 1,581 passed, 0 failed, 2 skipped; npm test exit code 0. This full run includes the null/empty disconnected-token and malformed-credential regressions. The optional local Windows focused run remains unexecuted and is not reported as complete.

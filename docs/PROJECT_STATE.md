@@ -4627,3 +4627,19 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [x] Exact SHA 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 results: frontend PASS (job 143645320529), PostgreSQL atomicity PASS (job 143645320474), Vercel PASS; backend full run completed 1,580 pass / 1 fail / 2 skipped, with the only failure being the chronology guard rejecting the unformatted SHA entries. Seven route-fixture failures and the provider-error contract failure no longer appeared.
 - New workflow-triggering commit will be recorded in the plan by its follow-up documentation commit; exact-head CI after that follow-up remains the final acceptance gate.
 - Audit addendum: docs/audits/2026-12-02-pinterest-ci-regression-corrections.md.
+
+
+## AUD-434 final exact-head verification — 2026-12-02
+
+- [x] persisted-boards-checks.yml now includes docs/** changes for push and pull_request; README.md remains excluded.
+- [x] All implementation/configuration commits in this session are recorded in docs/PLAN_14_DAYS.md using the backtick-wrapped SHA syntax consumed by the chronology guard.
+- [x] Exact source/config SHA: 77b02003bd94a9089e76ebbac8c8ab66821196f9.
+- [x] Persisted-boards workflow 46933217450: backend job 143647652884 PASS; frontend job 143647653036 PASS.
+- [x] Backend npm test: 1,583 total, 1,581 pass, 0 fail, 2 skipped; duration 165,598.665 ms. Documentation-integrity chronology guard test 516 passed.
+- [x] Frontend npm ci, lint, tests and production build all passed.
+- [x] PostgreSQL atomicity workflow 46933217480, job 143647653030 PASS; all disposable-schema, migration, Pinterest fencing and isolated concurrency steps succeeded.
+- [x] Vercel status for 77b02003bd94a9089e76ebbac8c8ab66821196f9: success.
+- [x] Backend inventory: 1,578 declarations / 190 files; per-file sum checked.
+- [ ] Optional owner-side Windows focused run remains pending under UA-101.
+- Open PR snapshot: 69; PR #106 remains open and reports mergeable=false. No PR merged or closed.
+- Safety boundary: no production DB, live Pinterest API/OAuth/publication, Prodamus, real user data, DNS, VPS, infrastructure or deployment configuration was touched.

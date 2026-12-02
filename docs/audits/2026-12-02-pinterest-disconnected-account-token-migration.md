@@ -43,3 +43,8 @@ Backend inventory: **1,578 declarations / 190 test files**. The change adds two 
 
 - Complete the post-chronology exact-main backend and PostgreSQL checks.
 - Complete optional local Windows focused test run via UA-101.
+
+
+## Exact-head runtime result
+
+On 77b02003bd94a9089e76ebbac8c8ab66821196f9, backend full npm test passed: 1,583 total, 1,581 passed, 0 failed, 2 skipped. The two regressions in this report were included in that full run. Frontend lint/tests/build and PostgreSQL atomicity/concurrency also passed. Optional Windows execution remains pending under UA-101.

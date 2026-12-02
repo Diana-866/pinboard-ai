@@ -50,3 +50,8 @@ The 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 backend run completed with **1,580 
 The earlier documentation commit did not trigger another persisted-boards run because .github/workflows/persisted-boards-checks.yml had paths-ignore: docs/** for both push and pull_request. That was a second, independent verification gap: backend npm test actively reads PROJECT_STATE.md, USER_ACTIONS.md and PLAN_14_DAYS.md, but documentation changes bypassed the workflow.
 
 AUD-434 removes docs/** from those two ignore lists while retaining README.md as ignored. The exact four code/test commit SHA references in PLAN_14_DAYS.md have been wrapped in backticks. This workflow change triggers a fresh push run; the next documentation-only follow-up will also run CI and record this workflow commit SHA. No GitHub Actions secrets, permissions, external services or deployment config were changed.
+
+
+## AUD-434 final verification
+
+Backend run on 77b02003bd94a9089e76ebbac8c8ab66821196f9 passed: 1,583 tests, 1,581 pass, 0 fail, 2 skipped. The chronology guard test 516 passed. Frontend job 143647653036 and PostgreSQL job 143647653030 passed; Vercel status was success. The exact workflow run IDs are 46933217450 (persisted boards) and 46933217480 (PostgreSQL atomicity). The root cause and trigger correction are detailed separately in docs/audits/2026-12-02-documentation-integrity-ci-trigger.md.
