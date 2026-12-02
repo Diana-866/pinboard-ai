@@ -11,7 +11,8 @@ import {
 test('entering the calendar refreshes immediately and starts a visible-only poll', () => {
   let visible = true;
   let refreshes = 0;
-  let intervalCallback: (() => void) | null = null;
+  let intervalCallback = () => {};
+  let intervalRegistered = false;
   let clearedInterval: number | null = null;
 
   const stop = startCalendarSchedulePolling({
@@ -20,6 +21,7 @@ test('entering the calendar refreshes immediately and starts a visible-only poll
     refresh: () => { refreshes += 1; },
     setIntervalFn: (callback, intervalMs) => {
       assert.equal(intervalMs, CALENDAR_SCHEDULE_POLL_INTERVAL_MS);
+      intervalRegistered = true;
       intervalCallback = callback;
       return 41;
     },
@@ -27,7 +29,7 @@ test('entering the calendar refreshes immediately and starts a visible-only poll
   });
 
   assert.equal(refreshes, 1, 'opening the calendar must request the latest persisted rows immediately');
-  assert.ok(intervalCallback);
+  assert.equal(intervalRegistered, true, 'the polling interval must be registered');
 
   visible = false;
   intervalCallback();
@@ -44,13 +46,15 @@ test('entering the calendar refreshes immediately and starts a visible-only poll
 test('a hidden calendar does not refresh until a foreground event or tick', () => {
   let visible = false;
   let refreshes = 0;
-  let intervalCallback: (() => void) | null = null;
+  let intervalCallback = () => {};
+  let intervalRegistered = false;
 
   const stop = startCalendarSchedulePolling({
     enabled: true,
     isVisible: () => visible,
     refresh: () => { refreshes += 1; },
     setIntervalFn: (callback) => {
+      intervalRegistered = true;
       intervalCallback = callback;
       return 42;
     },
@@ -58,7 +62,7 @@ test('a hidden calendar does not refresh until a foreground event or tick', () =
   });
 
   assert.equal(refreshes, 0);
-  assert.ok(intervalCallback);
+  assert.equal(intervalRegistered, true, 'the polling interval must be registered');
   intervalCallback();
   assert.equal(refreshes, 0);
 
