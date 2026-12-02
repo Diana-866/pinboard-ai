@@ -38,6 +38,10 @@ const EXEMPT = {
     "The reservation is ours; the customer cannot distinguish this from any other server hiccup, and a retry is safe.",
   "Не удалось безопасно отключить Pinterest":
     "The disconnect did not happen, so the account is still connected; a retry is safe and there is nothing else to say.",
+  "Не удалось получить список Pinterest-аккаунтов":
+    "The account-list PostgREST response was malformed or unavailable. This is an internal data-access failure; reconnecting, republishing or changing account settings cannot repair it, so only a generic retry-later answer is honest.",
+  "Не удалось получить Pinterest-аккаунт":
+    "The single-account PostgREST response was malformed or unavailable. This is an internal data-access failure; reconnecting, republishing or changing account settings cannot repair it, so only a generic retry-later answer is honest.",
 };
 
 /** Requests every 5xx and every coded refusal in the module, bound by the end of the statement. */

@@ -2504,7 +2504,7 @@ function scheduleRow(overrides = {}) {
     id: SCHEDULE_ID,
     user_id: USER_ID,
     pin_id: PIN_ID,
-    pinterest_account_id: "99999999-9999-4999-8999-999999999999",
+    pinterest_account_id: PIN_ACCOUNT_ID,
     pinterest_board_id: "remote-board-1",
     status: "scheduled",
     next_attempt_at: "2030-01-01T00:00:00Z",
