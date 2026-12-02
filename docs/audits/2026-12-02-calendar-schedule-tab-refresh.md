@@ -24,7 +24,7 @@ Four frontend test declarations cover immediate entry refresh, foreground-only t
 
 The first feature commit's frontend lint job failed with four TS2349 diagnostics in the test file: TypeScript could not narrow a callback variable assigned inside the timer-registration closure. Commit 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 changed the test to use a typed no-op callback and an explicit interval-registration flag.
 
-On exact SHA 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8, GitHub Actions frontend passed and Vercel status was success at the last observed status check. Backend and PostgreSQL atomicity were still running at that observation; their final status must be read from the exact-head checks, not inferred.
+On exact SHA 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8, GitHub Actions frontend passed (job 143645320529), PostgreSQL atomicity passed (job 143645320474), and Vercel status was success. Backend completed with 1,580 pass, 1 fail and 2 skipped; the only failure was the documentation-integrity chronology guard because the four session SHA entries were not wrapped in backticks. The route fixture and Pinterest 5xx contract failures no longer appeared. AUD-434 records the format correction and CI trigger fix.
 
 ## Safety
 
@@ -34,3 +34,8 @@ No live publish was triggered. No production database, Supabase data, Pinterest 
 
 - Confirm backend full-suite and PostgreSQL atomicity results after the chronology entries for this session have landed.
 - Optional browser/UI smoke test after the next ordinary app session; the regression helper is independently covered in Node tests.
+
+
+## Exact backend result and CI trigger correction
+
+Backend job 143645320815 on 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 ended with 1,580 pass / 1 fail / 2 skipped (1,583 total). The one failing test was the documentation-integrity chronology guard; it reported the three earlier commits because their plan entries were not backtick-wrapped. Frontend and PostgreSQL jobs passed, and Vercel status passed. The workflow previously ignored docs/**, so a docs-only fix would not invoke the test that reads those documents. AUD-434 corrects both issues and ensures documentation changes trigger the persisted-boards gate.

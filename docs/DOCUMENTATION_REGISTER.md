@@ -2606,3 +2606,14 @@ Commit: 929cb3421fba20714eadfdd30168b0cd51444e41. The subsequent backend run red
 | docs/audits/2026-12-02-calendar-schedule-tab-refresh.md | Root cause, implementation, lint correction and CI status |
 
 Commits: 8ea96f7fc561e7d22de83ecf9870187dacf8521d (feature/tests) and 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 (TypeScript test correction). Exact-head frontend CI and Vercel passed on 723ccb5; backend/PG were in progress at last snapshot.
+
+
+### AUD-434 — run documentation-integrity checks on documentation changes (2026-12-02)
+
+| Path | Purpose |
+|---|---|
+| .github/workflows/persisted-boards-checks.yml | Stop ignoring docs/** changes for push and pull_request; retain README.md exclusion so backend documentation-integrity tests run when their input documents change |
+| docs/PLAN_14_DAYS.md | Wrap all four session implementation/test SHAs in the syntax consumed by planMentionsCommit |
+| docs/audits/2026-12-02-pinterest-ci-regression-corrections.md | Record why the chronology-only failure occurred, exact-head CI evidence and trigger correction |
+
+Root cause: the backend integrity test reads documentation, but the workflow's paths-ignore excluded docs/**. The 723ccb5 full backend run recorded 1,580 pass, 1 fail, 2 skipped; the only failure was the chronology guard. Frontend and PostgreSQL atomicity passed. New docs changes will now trigger the persisted-boards workflow.

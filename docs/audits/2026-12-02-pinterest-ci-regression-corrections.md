@@ -41,3 +41,12 @@ The four commits from this session are now listed in docs/PLAN_14_DAYS.md. The n
 ## Safety
 
 No production code was modified in this correction commit. No live provider, database, payment, DNS, VPS, deployment configuration or real user data was touched.
+
+
+## AUD-434 addendum — chronology parser and docs-only CI trigger
+
+The 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 backend run completed with **1,580 pass, 1 fail, 2 skipped**. Its sole failure was the chronology guard. The plan contained the four commit hashes as plain text, but planMentionsCommit() deliberately accepts a backtick-wrapped abbreviated or full hexadecimal SHA. This was a formatting error in the documentation entry, not a missing implementation commit.
+
+The earlier documentation commit did not trigger another persisted-boards run because .github/workflows/persisted-boards-checks.yml had paths-ignore: docs/** for both push and pull_request. That was a second, independent verification gap: backend npm test actively reads PROJECT_STATE.md, USER_ACTIONS.md and PLAN_14_DAYS.md, but documentation changes bypassed the workflow.
+
+AUD-434 removes docs/** from those two ignore lists while retaining README.md as ignored. The exact four code/test commit SHA references in PLAN_14_DAYS.md have been wrapped in backticks. This workflow change triggers a fresh push run; the next documentation-only follow-up will also run CI and record this workflow commit SHA. No GitHub Actions secrets, permissions, external services or deployment config were changed.

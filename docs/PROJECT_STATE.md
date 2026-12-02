@@ -4617,3 +4617,13 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - Open PR snapshot: 69; PR #106 remains open and currently reports mergeable=false. No PR was merged or closed.
 - The backend chronology guard failure on the preceding SHA is addressed by the four explicit commit entries in docs/PLAN_14_DAYS.md. A new exact-head CI run must confirm backend and PostgreSQL results after this documentation commit.
 - Safety: no production DB, Supabase data, Pinterest live API/OAuth/publication, Prodamus, real user data, DNS, VPS, infrastructure or deployment configuration was accessed or changed.
+
+
+## AUD-434 — documentation changes now run the integrity gate (2026-12-02)
+
+- [x] Found why the earlier documentation correction did not rerun CI: .github/workflows/persisted-boards-checks.yml excluded every docs/** change for both push and pull_request, while backend/test/documentation-integrity.test.js validates docs/PLAN_14_DAYS.md and documentation references on every full npm test.
+- [x] Removed docs/** from both paths-ignore lists. README.md remains excluded; code, workflow, project-state, user-action, register, plan and audit changes now trigger the persisted-boards checks.
+- [x] Corrected all four current-session SHA entries in docs/PLAN_14_DAYS.md to the exact backtick-wrapped format recognized by planMentionsCommit().
+- [x] Exact SHA 723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8 results: frontend PASS (job 143645320529), PostgreSQL atomicity PASS (job 143645320474), Vercel PASS; backend full run completed 1,580 pass / 1 fail / 2 skipped, with the only failure being the chronology guard rejecting the unformatted SHA entries. Seven route-fixture failures and the provider-error contract failure no longer appeared.
+- New workflow-triggering commit will be recorded in the plan by its follow-up documentation commit; exact-head CI after that follow-up remains the final acceptance gate.
+- Audit addendum: docs/audits/2026-12-02-pinterest-ci-regression-corrections.md.
