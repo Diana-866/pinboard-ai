@@ -89,6 +89,12 @@ test('SQL manifest exactly preserves all CI SQL integration tests in order', () 
   assert.equal(expected.length, 50);
   assert.deepEqual(actual, expected);
   for (const filename of actual) assert.ok(fs.existsSync(path.join(root, 'backend/test', filename)), filename);
+  const environmentAtomicity = read('backend/test/pinterest-oauth-environment-atomicity.integration.sql');
+  assert.match(environmentAtomicity, /commit_pinterest_oauth_attempt_v3/);
+  assert.match(environmentAtomicity, /invalid_api_environment/);
+  assert.match(environmentAtomicity, /failed environment commit left/);
+  assert.match(environmentAtomicity, /current_attempt_id/);
+  assert.match(environmentAtomicity, /ROLLBACK;/);
 });
 
 test('runner is UTF-8 BOM encoded for Windows PowerShell 5.1', () => {
