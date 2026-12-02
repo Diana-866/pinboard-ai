@@ -1,6 +1,11 @@
 const { logError, logWarning, logInfo } = require("./safeLogger");
 const { settleQuery } = require("./settleQuery");
-const { resolveServiceBaseUrl } = require("./serviceBaseUrl");
+const {
+  DEFAULT_API_BASE,
+  resolvePinterestEnvironment,
+  resolvePinterestApiBase,
+  resolvePinterestTokenUrl,
+} = require("./pinterestEnvironment");
 // Pinterest API v5: OAuth 2.0 (вход через Pinterest) и публикация пинов.
 // Документация:
 //   авторизация: https://developers.pinterest.com/docs/getting-started/set-up-authentication-and-authorization/
@@ -45,21 +50,12 @@ const {
 } = require("./pinterestOAuthBrowserBinding");
 
 const AUTHORIZE_URL = "https://www.pinterest.com/oauth/";
-const TOKEN_URL = "https://api.pinterest.com/v5/oauth/token";
-const DEFAULT_API_BASE = "https://api.pinterest.com/v5";
-
-/**
- * The Pinterest API address, with the same narrow, fail-closed test seam the AI provider has.
- *
- * Retrying a failed publication is duplicate-risk work: the route revalidates the account and the remote
- * board before making the schedule due again, and that validation could not be exercised at all while the
- * address was a constant. `PINTEREST_API_BASE_URL` is honoured only in development and test.
- */
-function resolvePinterestApiBase(env = process.env) {
-  return resolveServiceBaseUrl({ env, variable: "PINTEREST_API_BASE_URL", defaultBase: DEFAULT_API_BASE });
-}
-
+// Trial access and Pinterest's separate API Sandbox are different concepts.
+// The consent page stays on Pinterest.com; the selected API environment controls
+// both token exchange/refresh and every versioned API request.
+const PINTEREST_ENV = resolvePinterestEnvironment();
 const API_BASE = resolvePinterestApiBase();
+const TOKEN_URL = resolvePinterestTokenUrl();
 
 // Минимально необходимые права: читать доски, публиковать пины, читать свой аккаунт.
 const SCOPES = ["boards:read", "boards:write", "pins:read", "pins:write", "user_accounts:read"];
@@ -287,6 +283,17 @@ async function getAccounts(userId, { includeDisconnected = false } = {}) {
   return Promise.all(data.map(decodeAccountRecord));
 }
 
+function assertPinterestAccountEnvironment(account) {
+  // Rows created before migration 168 have no marker and are production credentials.
+  // A deployment environment switch must never send those tokens to the other host.
+  if (String(account.api_environment || "production") !== PINTEREST_ENV) {
+    const error = httpError(409, "Среда Pinterest изменилась. Переподключите аккаунт Pinterest в текущем режиме.");
+    error.retryable = false;
+    throw error;
+  }
+  return account;
+}
+
 async function resolveAccount(userId, accountId = null) {
   if (accountId) {
     const account = await getAccount(userId, accountId);
@@ -295,7 +302,7 @@ async function resolveAccount(userId, accountId = null) {
       error.retryable = false;
       throw error;
     }
-    return account;
+    return assertPinterestAccountEnvironment(account);
   }
   const accounts = await getAccounts(userId);
   if (accounts.length > 1) {
@@ -308,7 +315,7 @@ async function resolveAccount(userId, accountId = null) {
     error.retryable = false;
     throw error;
   }
-  return accounts[0];
+  return assertPinterestAccountEnvironment(accounts[0]);
 }
 
 /** Legacy single-account callers select the oldest active connection deterministically. */
@@ -1025,13 +1032,14 @@ function registerRoutes(app, deps) {
       res.json({
         configured: true,
         connected: accounts.length > 0,
+        environment: PINTEREST_ENV,
         account_count: accounts.length,
         account_limit: accountLimit,
-        accounts: accounts.map(toPublicPinterestAccount),
+        accounts: accounts.map((account) => toPublicPinterestAccount(account, Date.now(), PINTEREST_ENV)),
         // Backward-compatible fields for the current single-account settings card.
         username: primary ? primary.username : null,
         expires_at: primary ? primary.expires_at : null,
-        needs_reauth: isPinterestReauthRequired(primary),
+        needs_reauth: isPinterestReauthRequired(primary, Date.now(), PINTEREST_ENV),
       });
     } catch (e) {
       handleError(res, e);
@@ -1156,7 +1164,7 @@ function registerRoutes(app, deps) {
       if (!tariff.active) {
         return res.redirect(back("plan_required"));
       }
-      const { data: committed, error: commitError } = await supabase.rpc("commit_pinterest_oauth_attempt_v2", {
+      const { data: committed, error: commitError } = await supabase.rpc("commit_pinterest_oauth_attempt_v3", {
         p_user_id: String(userId),
         p_attempt_id: String(stateClaims.attemptId || ""),
         p_generation: Number(stateClaims.generation),
@@ -1167,6 +1175,7 @@ function registerRoutes(app, deps) {
         p_refresh_token: encryptToken(tokenResponse.refresh_token || null),
         p_scopes: tokenResponse.scope || SCOPES.join(","),
         p_expires_at: expiresAt,
+        p_api_environment: PINTEREST_ENV,
       });
       if (commitError) throw commitError;
       if (!committed || committed.ok !== true) {
@@ -1238,6 +1247,56 @@ function registerRoutes(app, deps) {
       const items = (result.data && result.data.items) || [];
       res.json({
         boards: items.map((b) => ({ id: String(b.id), name: b.name, pin_count: b.pin_count ?? null })),
+      });
+    } catch (e) {
+      handleError(res, e);
+    }
+  });
+
+  // This endpoint only creates objects in Pinterest's separate API Sandbox.
+  // Trial access itself does not require this separate Sandbox endpoint.
+  app.post("/integrations/pinterest/boards", requireAuth, pinterestAccountLimiter, async (req, res) => {
+    try {
+      if (PINTEREST_ENV !== "sandbox") {
+        throw httpError(409, "Создание тестовых досок доступно только в Pinterest API Sandbox.");
+      }
+      const rawName = req.body && req.body.name;
+      const name = typeof rawName === "string" ? rawName.trim() : "";
+      if (!name || name.length > 100) {
+        const error = httpError(422, "Название тестовой доски должно содержать от 1 до 100 символов.");
+        error.retryable = false;
+        throw error;
+      }
+      const rawAccountId = req.body && req.body.account_id;
+      const accountId = typeof rawAccountId === "string" && rawAccountId.trim()
+        ? rawAccountId.trim()
+        : null;
+      const result = await withAccount(req.userId, (token) =>
+        callPinterest("POST", "/boards", { token, body: { name } }), accountId);
+      if (!result.ok) {
+        throw pinterestTransientError(
+          "pinterest_unavailable",
+          `Pinterest не создал тестовую доску: ${pinterestMessage(result.data, "неизвестная ошибка")}`,
+          502
+        );
+      }
+      const board = result.data;
+      const boardId = board && (
+        (typeof board.id === "string" && board.id.trim()) ||
+        (typeof board.id === "number" && Number.isFinite(board.id) ? String(board.id) : "")
+      );
+      if (!boardId) {
+        throw pinterestTransientError("pinterest_unavailable", "Pinterest не подтвердил идентификатор созданной тестовой доски.", 502);
+      }
+      const boardName = board && typeof board.name === "string" && board.name.trim()
+        ? board.name.trim()
+        : name;
+      res.status(201).json({
+        board: {
+          id: String(boardId),
+          name: boardName,
+          pin_count: board && board.pin_count != null ? board.pin_count : null,
+        },
       });
     } catch (e) {
       handleError(res, e);
@@ -1591,6 +1650,7 @@ module.exports = {
   publishPin,
   verifyPinterestBoard,
   resolvePinterestApiBase,
+  resolvePinterestTokenUrl,
   DEFAULT_API_BASE,
   SCOPES,
 };
