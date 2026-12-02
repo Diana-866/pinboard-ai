@@ -1,6 +1,6 @@
 {
-  "files": 190,
-  "total": 1578,
+  "files": 191,
+  "total": 1590,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -108,17 +108,17 @@
     "pins-provider-boundary.test.js": 26,
     "pinterest-account-record.test.js": 7,
     "pinterest-account-request.test.js": 8,
-    "pinterest-boards-pagination.test.js": 8,
+    "pinterest-boards-pagination.test.js": 9,
     "pinterest-oauth-browser-binding.test.js": 3,
     "pinterest-oauth-start-url.test.js": 4,
     "pinterest-oauth-state.test.js": 13,
     "pinterest-oauth.test.js": 5,
-    "pinterest-public-account.test.js": 8,
+    "pinterest-public-account.test.js": 11,
     "pinterest-publish-pin.test.js": 28,
     "pinterest-rate-limit.test.js": 4,
     "pinterest-refresh-recovery.test.js": 10,
-    "pinterest-refresh.test.js": 31,
-    "pinterest-routes-behaviour.test.js": 17,
+    "pinterest-refresh.test.js": 32,
+    "pinterest-routes-behaviour.test.js": 20,
     "pinterest-schedule-list-contract.test.js": 3,
     "pinterest-schedule-request.test.js": 6,
     "pinterest-schedule.test.js": 61,
@@ -191,6 +191,7 @@
     "user-actions-reference.test.js": 3,
     "validate.test.js": 8,
     "verify-script-migration-chain.test.js": 18,
-    "worker-boot.test.js": 2
+    "worker-boot.test.js": 2,
+    "pinterest-environment.test.js": 4
   }
 }

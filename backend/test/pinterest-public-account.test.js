@@ -87,3 +87,22 @@ test("a future valid token expiry remains healthy", () => {
     expires_at: "2026-11-07T12:00:00.000Z",
   }, Date.parse("2026-11-07T11:00:00.000Z")), false);
 });
+
+
+test("production-issued accounts require reconnect before using Pinterest API Sandbox", () => {
+  const account = { ...secretAccount, refresh_state: "ready", api_environment: "production" };
+  assert.equal(isPinterestReauthRequired(account, Date.now(), "sandbox"), true);
+  assert.equal(toPublicPinterestAccount(account, Date.now(), "sandbox").needs_reauth, true);
+});
+
+test("sandbox-issued accounts require reconnect when switching back to production", () => {
+  const account = { ...secretAccount, refresh_state: "ready", api_environment: "sandbox" };
+  assert.equal(isPinterestReauthRequired(account, Date.now(), "sandbox"), false);
+  assert.equal(isPinterestReauthRequired(account, Date.now(), "production"), true);
+});
+
+test("legacy accounts without an environment marker remain production credentials", () => {
+  const account = { ...secretAccount, refresh_state: "ready" };
+  assert.equal(isPinterestReauthRequired(account, Date.now(), "production"), false);
+  assert.equal(isPinterestReauthRequired(account, Date.now(), "sandbox"), true);
+});

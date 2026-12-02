@@ -49,6 +49,7 @@ function accountRow(overrides = {}) {
     refresh_state: "ready",
     updated_at: "2026-11-18T00:00:00.000Z",
     scopes: "pins:read,pins:write",
+    api_environment: "production",
     ...overrides,
   };
 }
@@ -74,6 +75,8 @@ function createDouble() {
     axiosGet: {},
     tokenResponse: { access_token: "new-access", refresh_token: "new-refresh", expires_in: 3600, scope: "pins:read" },
     tokenStatus: 200,
+    tokenUrls: [],
+    axiosCalls: [],
   };
 
   function builder(table) {
@@ -90,8 +93,15 @@ function createDouble() {
         if (table === "users") return { data: state.userError ? null : state.user, error: state.userError };
         if (table === "pins") return { data: state.pin, error: null };
         if (table === "pinterest_accounts") {
-          if (ops.some(([op]) => op === "update")) return { data: state.accounts[0] || null, error: null };
-          const wanted = ops.filter(([op]) => op === "eq" && ops.some(([o]) => o === "eq")) .find(([op, column]) => column === "id");
+          const update = ops.find(([op]) => op === "update");
+          if (update) {
+            const idFilter = ops.find(([op, column]) => op === "eq" && column === "id");
+            const userFilter = ops.find(([op, column]) => op === "eq" && column === "user_id");
+            const row = state.accounts.find((item) => (!idFilter || item.id === idFilter[2]) && (!userFilter || item.user_id === userFilter[2])) || null;
+            if (row) Object.assign(row, update[1]);
+            return { data: row, error: state.accountError };
+          }
+          const wanted = ops.find(([op, column]) => op === "eq" && column === "id");
           const rows = wanted ? state.accounts.filter((row) => row.id === wanted[2]) : state.accounts;
           return { data: rows[0] || null, error: state.accountError };
         }
@@ -122,11 +132,15 @@ function createDouble() {
 
   const axios = async (config) => {
     const url = String(config.url || "");
-    const key = `${config.method || "get"} ${url.replace("https://api.pinterest.com/v5", "")}`;
+    const method = String(config.method || "GET").toUpperCase();
+    state.axiosCalls.push({ method, url, data: config.data });
+    const requestPath = url.replace(/^https?:\/\/[^/]+\/v5/, "");
+    const key = `${method} ${requestPath}`;
     if (state.axiosGet[key]) return state.axiosGet[key];
     throw new Error(`unexpected axios call ${config.method} ${url}`);
   };
   axios.post = async (url) => {
+    state.tokenUrls.push(String(url));
     if (String(url).includes("oauth/token")) {
       if (state.tokenStatus !== 200) return { status: state.tokenStatus, data: { error: "invalid_grant" } };
       return { status: 200, data: state.tokenResponse };
@@ -360,7 +374,7 @@ test("the callback always lands back in the app with a verdict and never leaks a
       expected: "limit",
       prepare: (state) => {
         state.axiosGet["GET /user_account"] = { status: 200, data: { id: "pinterest-user-1", username: "pinposy" } };
-        state.rpc.commit_pinterest_oauth_attempt_v2 = async () => ({ data: { ok: false, reason: "account_limit_reached" }, error: null });
+        state.rpc.commit_pinterest_oauth_attempt_v3 = async () => ({ data: { ok: false, reason: "account_limit_reached" }, error: null });
       },
     },
     {
@@ -369,7 +383,7 @@ test("the callback always lands back in the app with a verdict and never leaks a
       expected: "error",
       prepare: (state) => {
         state.axiosGet["GET /user_account"] = { status: 200, data: { id: "pinterest-user-1", username: "pinposy" } };
-        state.rpc.commit_pinterest_oauth_attempt_v2 = async () => ({ data: { ok: false, reason: "attempt_superseded" }, error: null });
+        state.rpc.commit_pinterest_oauth_attempt_v3 = async () => ({ data: { ok: false, reason: "attempt_superseded" }, error: null });
       },
     },
     {
@@ -377,7 +391,12 @@ test("the callback always lands back in the app with a verdict and never leaks a
       state: null,
       expected: "connected",
       prepare: (state) => {
-        state.rpc.commit_pinterest_oauth_attempt_v2 = async () => ({ data: { ok: true }, error: null });
+        state.rpc.commit_pinterest_oauth_attempt_v3 = async (params) => {
+          state.oauthCommitParams = params;
+          const account = state.accounts.find((row) => row.id === ACCOUNT_ID);
+          if (account) account.api_environment = params.p_api_environment;
+          return { data: { ok: true, account_id: ACCOUNT_ID }, error: null };
+        };
         state.axiosGet["GET /user_account"] = { status: 200, data: { id: "pinterest-user-1", username: "pinposy" } };
       },
     },
@@ -418,7 +437,7 @@ test("a callback completed in another browser is refused and no token is exchang
   // later failure and the check itself would stay unverified.
   const app = await startApp((state) => {
     state.rpc.begin_pinterest_oauth_attempt = async () => ({ data: 7, error: null });
-    state.rpc.commit_pinterest_oauth_attempt_v2 = async () => ({ data: { ok: true }, error: null });
+    state.rpc.commit_pinterest_oauth_attempt_v3 = async () => ({ data: { ok: true }, error: null });
     state.axiosGet["GET /user_account"] = { status: 200, data: { id: "pinterest-user-1", username: "pinposy" } };
   });
   try {
@@ -431,7 +450,7 @@ test("a callback completed in another browser is refused and no token is exchang
     assert.match(response.headers.get("location"), /pinterest=error$/);
     assert.equal(app.state.tokenStatus, 200);
     assert.deepEqual(
-      app.state.rpcCalls.filter((call) => call.name === "commit_pinterest_oauth_attempt_v2"),
+      app.state.rpcCalls.filter((call) => call.name === "commit_pinterest_oauth_attempt_v3"),
       [],
       "a callback without the browser proof must not store credentials"
     );
@@ -453,7 +472,7 @@ test("a rejected code at the provider is not stored and lands on the error verdi
     );
     assert.equal(response.status, 302);
     assert.match(response.headers.get("location"), /pinterest=error$/);
-    assert.deepEqual(app.state.rpcCalls.filter((call) => call.name === "commit_pinterest_oauth_attempt_v2"), []);
+    assert.deepEqual(app.state.rpcCalls.filter((call) => call.name === "commit_pinterest_oauth_attempt_v3"), []);
   } finally {
     await app.close();
   }
@@ -549,6 +568,82 @@ test("boards are returned as a flat list and a provider refusal is a 502 with th
   }
 });
 
+test("sandbox OAuth keeps consent on Pinterest.com and exchanges tokens on the sandbox API", async () => {
+  const previousEnvironment = process.env.PINTEREST_ENV;
+  process.env.PINTEREST_ENV = "sandbox";
+  const app = await startApp((state) => {
+    state.rpc.begin_pinterest_oauth_attempt = async () => ({ data: 7, error: null });
+    state.rpc.commit_pinterest_oauth_attempt_v3 = async (params) => {
+      const account = state.accounts.find((row) => row.id === ACCOUNT_ID);
+      if (account) account.api_environment = params.p_api_environment;
+      return { data: { ok: true, account_id: ACCOUNT_ID }, error: null };
+    };
+    state.axiosGet["GET /user_account"] = { status: 200, data: { id: "pinterest-user-1", username: "pinposy" } };
+  });
+  try {
+    const link = await getJson(app, "/integrations/pinterest/link", { method: "POST" });
+    const started = await getJson(app, "/integrations/pinterest/start", {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ state: link.body.state, browser_binding_secret: link.body.browser_binding_secret }).toString(),
+    });
+    assert.equal(started.status, 302);
+    assert.match(started.headers.get("location"), /^https:\/\/www\.pinterest\.com\/oauth\//);
+    const callback = await fetch(`${app.base}/integrations/pinterest/callback?state=${encodeURIComponent(link.body.state)}&code=auth-code-1`, {
+      redirect: "manual", headers: { cookie: `${COOKIE_NAME}=${link.body.browser_binding_secret}` },
+    });
+    assert.equal(callback.status, 302);
+    assert.match(callback.headers.get("location"), /pinterest=connected$/);
+    assert.deepEqual(app.state.tokenUrls, ["https://api-sandbox.pinterest.com/v5/oauth/token"]);
+    assert.ok(app.state.axiosCalls.some((call) => call.url === "https://api-sandbox.pinterest.com/v5/user_account"));
+    assert.equal(app.state.accounts[0].api_environment, "sandbox");
+    const status = await getJson(app, "/integrations/pinterest/status");
+    assert.equal(status.body.environment, "sandbox");
+    assert.equal(status.body.accounts[0].needs_reauth, false);
+  } finally {
+    await app.close();
+    if (previousEnvironment === undefined) delete process.env.PINTEREST_ENV;
+    else process.env.PINTEREST_ENV = previousEnvironment;
+  }
+});
+
+test("sandbox board creation uses POST /boards and returns the created board", async () => {
+  const previousEnvironment = process.env.PINTEREST_ENV;
+  process.env.PINTEREST_ENV = "sandbox";
+  const app = await startApp((state) => {
+    state.accounts[0].api_environment = "sandbox";
+    state.axiosGet["POST /boards"] = { status: 201, data: { id: "sandbox-board-1", name: "PinPosy Sandbox Test", pin_count: 0 } };
+  });
+  try {
+    const response = await getJson(app, "/integrations/pinterest/boards", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ account_id: ACCOUNT_ID, name: "PinPosy Sandbox Test" }),
+    });
+    assert.equal(response.status, 201);
+    assert.deepEqual(response.body.board, { id: "sandbox-board-1", name: "PinPosy Sandbox Test", pin_count: 0 });
+    assert.ok(app.state.axiosCalls.some((call) => call.method === "POST" && call.url === "https://api-sandbox.pinterest.com/v5/boards" && call.data.name === "PinPosy Sandbox Test"));
+  } finally {
+    await app.close();
+    if (previousEnvironment === undefined) delete process.env.PINTEREST_ENV;
+    else process.env.PINTEREST_ENV = previousEnvironment;
+  }
+});
+
+test("test-board creation is refused outside Sandbox and sends no provider request", async () => {
+  const previousEnvironment = process.env.PINTEREST_ENV;
+  delete process.env.PINTEREST_ENV;
+  const app = await startApp();
+  try {
+    const response = await getJson(app, "/integrations/pinterest/boards", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ account_id: ACCOUNT_ID, name: "Should not be created" }),
+    });
+    assert.equal(response.status, 409);
+    assert.equal(app.state.axiosCalls.length, 0);
+  } finally {
+    await app.close();
+    if (previousEnvironment !== undefined) process.env.PINTEREST_ENV = previousEnvironment;
+  }
+});
 test("publishing forwards both body spellings of the board and the chosen account", async () => {
   // The route adds no validation of its own, which is only safe if it forwards exactly what
   // the customer sent. A silent rename here would publish to the wrong board.

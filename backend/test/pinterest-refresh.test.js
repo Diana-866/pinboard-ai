@@ -20,6 +20,7 @@ process.env.PINTEREST_CLIENT_ID = "client-id";
 process.env.PINTEREST_CLIENT_SECRET = "client-secret";
 process.env.PINTEREST_REDIRECT_URI = "https://app.example.com/api/pinterest/callback";
 process.env.PINTEREST_TOKEN_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
+process.env.PINTEREST_ENV = "sandbox";
 
 const { encryptToken, decryptToken } = require("../pinterestTokenCrypto");
 
@@ -136,6 +137,7 @@ function accountRow(overrides = {}) {
     refresh_token: encryptToken("old-refresh"),
     refresh_state: "ready",
     scopes: "boards:read",
+    api_environment: "sandbox",
     updated_at: "2026-11-18T00:00:00.000Z",
     disconnected_at: null,
     created_at: "2026-11-01T00:00:00.000Z",
@@ -471,6 +473,7 @@ test("a failed commit is retried with the same response, never with another prov
   assert.equal(decryptToken(commits[0].args.p_refresh_token), decryptToken(commits[1].args.p_refresh_token));
   assert.equal(decryptToken(commits[1].args.p_access_token), "new-access");
   assert.equal(axiosCalls.length, 1, "Pinterest must be called exactly once");
+  assert.equal(axiosCalls[0].url, "https://api-sandbox.pinterest.com/v5/oauth/token");
 });
 
 test("a lost commit race is reported as retryable rather than silently accepted", async () => {
@@ -491,6 +494,14 @@ test("the lease is released even when the provider call throws", async () => {
   await assert.rejects(() => refreshAccessToken(snapshot));
   const released = db.state.rpcCalls.filter((call) => call.name === "release_pinterest_account_refresh_lease");
   assert.equal(released.length, 1);
+});
+
+test("production-issued credentials are refused before a sandbox refresh request", async () => {
+  await assert.rejects(
+    () => reset({ account: accountRow({ api_environment: "production" }) }),
+    (error) => error.httpStatus === 409 && /Среда Pinterest изменилась/.test(error.message)
+  );
+  assert.equal(axiosCalls.length, 0, "production credentials must never reach the sandbox token endpoint");
 });
 
 test("a stored account is returned with decrypted credentials", async () => {

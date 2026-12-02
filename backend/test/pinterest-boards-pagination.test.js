@@ -85,3 +85,19 @@ test("a numeric board id stays usable, because Pinterest is free to send one", a
   assert.equal(result.ok, true);
   assert.deepEqual(result.data.items.map((item) => item.id), [12345]);
 });
+
+
+test("an empty Sandbox board page with a bookmark continues pagination", async () => {
+  const calls = [];
+  const pages = [
+    { ok: true, status: 200, data: { items: [], bookmark: "sandbox-next-page" } },
+    { ok: true, status: 200, data: { items: [{ id: "sandbox-board", name: "Sandbox board" }] } },
+  ];
+  const result = await fetchAllPinterestBoards(async (bookmark) => {
+    calls.push(bookmark);
+    return pages[calls.length - 1];
+  });
+  assert.deepEqual(calls, [null, "sandbox-next-page"]);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.data.items.map((item) => item.id), ["sandbox-board"]);
+});
