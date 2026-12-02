@@ -4375,3 +4375,17 @@ npm.cmd test
 - Capture the exact SHA, complete relevant output, Node version and exit codes for both test commands. Do not report PASS based only on Vercel status.
 - Stop if the worktree is not clean, pull is not fast-forward, or HEAD does not match origin/main. Do not reset/stash/clean. Never point this test at production Supabase or live Pinterest credentials. Do not switch PINTEREST_ENV in a deployed environment.
 - No additional owner action is required for the email-verification smoke test: delivery and successful redemption were confirmed by the owner on 2026-12-02. SMTP-versus-HTTPS-fallback transport, password reset and other email flows are not inferred from that observation.
+
+
+## UA-103 — exact-main CI regression acceptance (AUD-438; 2026-12-02)
+
+- Status: [ ] Waiting for GitHub Actions on documentation-triggering main commit `f4ef9abc9391a2202b9d0bab21f0f424e53a37c4` and subsequent docs commits.
+- No owner action is required while exact-head CI is running.
+- Changes under test: OS-assigned ephemeral port in `backend/test/api-wiring.test.js`; corrected migration-chain contract assertion; complete chronology rows for the six Pinterest Sandbox commits.
+- Expected: backend full suite exits 0, frontend lint/tests/build pass, and PostgreSQL atomicity workflow passes if triggered. Preserve raw job output and exact SHA.
+- If backend CI fails or no run is dispatched, on the Windows workstation:
+  1. Ensure `git status --short` is clean; do not reset, stash, clean or overwrite local work.
+  2. `git fetch origin main; git switch main; git pull --ff-only origin main; git rev-parse HEAD`.
+  3. In `X:\!PROGECT\pinboard-ai\backend`, run `node --test test/api-wiring.test.js test/verify-script-migration-chain.test.js`, then `npm.cmd test`.
+  4. Capture full output and exit codes. Do not change inventory or relax guards to obtain a pass.
+- These tests use local child processes/fakes and do not require production credentials, DB, Pinterest, payments or deployment.
