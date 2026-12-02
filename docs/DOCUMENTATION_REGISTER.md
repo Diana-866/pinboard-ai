@@ -2622,3 +2622,15 @@ Root cause: the backend integrity test reads documentation, but the workflow's p
 ### AUD-434 final CI evidence (2026-12-02)
 
 Workflow/configuration commit: 77b02003bd94a9089e76ebbac8c8ab66821196f9. Persisted-boards run 46933217450: backend job 143647652884 PASS (1,581 pass / 0 fail / 2 skipped; chronology guard test 516 passed), frontend job 143647653036 PASS (lint/tests/build). PostgreSQL atomicity run 46933217480, job 143647653030 PASS. Vercel status success. Separate report: docs/audits/2026-12-02-documentation-integrity-ci-trigger.md.
+
+
+### AUD-435 — Pinterest Trial sandbox PR #106 blocker (2026-12-02)
+
+| Path | Purpose |
+|---|---|
+| `docs/audits/2026-12-02-pinterest-trial-pr106-blocker.md` | Exact PR/main divergence, 14 missing chronology commits, failing workflow jobs, safety boundary and reviewed reconciliation sequence |
+| `docs/PROJECT_STATE.md` | Current PR #106 state and next implementation barrier |
+| `docs/USER_ACTIONS.md` | Current no-owner-action status and safe non-merge instruction |
+| `docs/PLAN_14_DAYS.md` | Next priority: reconcile sandbox feature against current main after its dirty/diverged status is resolved |
+
+Evidence: PR head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3`; main `fe3a808b0da4839a6d75313f28cc12d106c8d62c`; 67 PR commits ahead / 237 behind; 14 unrecorded chronology commits. Backend run `46697285912` and Prodamus run `46697285888` fail only chronology test 515; frontend, scheduler, atomic-payment/PostgreSQL and Vercel preview checks pass. No merge or PR branch mutation.

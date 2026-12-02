@@ -451,3 +451,8 @@ AUD-430 compatibility follow-up — preserve explicit disconnected-account inven
 - `723ccb57e3b5bfb4644cbe8df69ad580f1c09cb8` — test(calendar): type-safe timer callback capture after the first CI lint run exposed TS2349 in the new regression test.
 
 - `77b02003bd94a9089e76ebbac8c8ab66821196f9` — fix(CI): run persisted-boards checks after documentation changes; keep README excluded.
+
+
+## AUD-435 — next priority: Pinterest Trial sandbox integration
+
+PR #106 is not mergeable as-is: current head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3`, current main `fe3a808b0da4839a6d75313f28cc12d106c8d62c`, 67 PR commits ahead / 237 behind, `mergeable_state=dirty`, 40 changed files. Its backend and Prodamus workflows fail chronology test 515 because 14 PR commits lack rows in the PR branch plan. Keep the guard; do not merge or mutate the stale branch. Reconcile/port the sandbox implementation onto current main with explicit conflict resolution, verify the migrations and all credential/environment paths, then rerun all exact-head workflows. Detailed audit: `docs/audits/2026-12-02-pinterest-trial-pr106-blocker.md`.

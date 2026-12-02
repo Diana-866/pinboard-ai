@@ -4341,3 +4341,12 @@ Expected: both focused files exit 0; the full backend suite exits 0; the invento
 ### UA-101 final CI result (2026-12-02)
 
 GitHub Actions backend job 143647652884 on exact main commit 77b02003bd94a9089e76ebbac8c8ab66821196f9 completed successfully: 1,583 tests, 1,581 passed, 0 failed, 2 skipped; npm test exit code 0. This full run includes the null/empty disconnected-token and malformed-credential regressions. The optional local Windows focused run remains unexecuted and is not reported as complete.
+
+
+### AUD-435 addendum — exact PR #106 state (2026-12-02; no owner action required now)
+
+PR #106 is still open/unmerged. Current PR head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3`; current main `fe3a808b0da4839a6d75313f28cc12d106c8d62c`; common base `d1b9231ea172901ea87b92288b367a5526b1bd64`. Compare `main...PR`: 67 PR commits ahead / 237 commits behind; 40 files (+859/-105); GitHub says `mergeable_state=dirty`.
+
+Backend job 142820695648 (run 46697285912) and Prodamus job 142820685718 (run 46697285888) both fail the same chronology guard, test 515: the PR branch's plan has no rows for 14 branch commits. The exact full SHA/message list and safe recovery sequence are in `docs/audits/2026-12-02-pinterest-trial-pr106-blocker.md`. Frontend, scheduler, atomic payment/PostgreSQL and Vercel preview checks passed.
+
+No action is requested from the owner at this point. Do not manually merge, force-push, or disable the chronology guard. The assistant should continue from current main with a reviewed sandbox-feature port/reconciliation, retaining migrations 168/169 and the environment-bound OAuth token rules only after full exact-head verification. No database or live Pinterest action was made.

@@ -4643,3 +4643,13 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [ ] Optional owner-side Windows focused run remains pending under UA-101.
 - Open PR snapshot: 69; PR #106 remains open and reports mergeable=false. No PR merged or closed.
 - Safety boundary: no production DB, live Pinterest API/OAuth/publication, Prodamus, real user data, DNS, VPS, infrastructure or deployment configuration was touched.
+
+
+## AUD-435 — PR #106 Pinterest Trial sandbox integration blocker (2026-12-02)
+
+- PR #106 remains open/unmerged: head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3`, base/common ancestor `d1b9231ea172901ea87b92288b367a5526b1bd64`; current main is `fe3a808b0da4839a6d75313f28cc12d106c8d62c`.
+- Compare `main...PR`: diverged, PR has 67 unique commits and is 237 commits behind main. GitHub metadata: `mergeable=false`, `mergeable_state=dirty`, 40 files (+859/-105).
+- Exact PR-head backend CI failure: run 46697285912 / job 142820695648; Prodamus backend suite also fails in run 46697285888 / job 142820685718. Both fail only `documentation-integrity.test.js` subtest 515 because 14 PR commits lack chronology rows in the PR branch's `docs/PLAN_14_DAYS.md`; see AUD-435.
+- Frontend, scheduler, atomic payment/PostgreSQL and Vercel preview status passed on that PR head. The PR body's blanket "all workflows passed" text is stale.
+- No PR branch update or merge performed. The current task is not safe for a blind merge because of 237 commits of divergence and shared-file conflicts with AUD-431–434. Preserve the fail-closed account/token changes and docs integrity guard; next step is a reviewed port/rebase with accurate chronology and complete exact-head verification.
+- Audit: `docs/audits/2026-12-02-pinterest-trial-pr106-blocker.md`.
