@@ -2634,3 +2634,24 @@ Workflow/configuration commit: 77b02003bd94a9089e76ebbac8c8ab66821196f9. Persist
 | `docs/PLAN_14_DAYS.md` | Next priority: reconcile sandbox feature against current main after its dirty/diverged status is resolved |
 
 Evidence: PR head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3`; main `fe3a808b0da4839a6d75313f28cc12d106c8d62c`; 67 PR commits ahead / 237 behind; 14 unrecorded chronology commits. Backend run `46697285912` and Prodamus run `46697285888` fail only chronology test 515; frontend, scheduler, atomic-payment/PostgreSQL and Vercel preview checks pass. No merge or PR branch mutation.
+
+### AUD-436 — Pinterest API environment fences and production OAuth compatibility (2026-12-02)
+
+| Path | Purpose |
+|---|---|
+| backend/pinterest.js | Bind signed OAuth state to the issuing API environment; revalidate account environment during refresh-lease rereads; allow production-only v2 fallback for explicit v3 function-not-found responses |
+| backend/test/pinterest-oauth-state.test.js | Regression for signed environment claim, missing claim and invalid environment |
+| backend/test/pinterest-refresh.test.js | Regression for environment switch after refresh lease acquisition; no provider call is allowed |
+| backend/test/pinterest-routes-behaviour.test.js | Regressions for stale OAuth state, production v3-to-v2 fallback, and Sandbox fail-closed behavior |
+| backend/test/pinterest-security-contract.test.js | Assert the restricted fallback and state environment binding |
+| backend/test/test-inventory.json | Update inventory to 1,594 declarations / 191 files |
+
+Commit: `39f103af3a3892dbc6c705b50995eebdd184de75`. Four regression declarations added; per-file inventory sum equals 1,594. Runtime is pending because no GitHub Actions run exists for this exact SHA; Vercel success is not a backend test result. See docs/audits/2026-12-02-pinterest-api-environment-fences.md.
+
+### AUD-437 — Owner-confirmed email verification smoke test (2026-12-02)
+
+| Path | Purpose |
+|---|---|
+| docs/audits/2026-12-02-email-verification-owner-smoke-test.md | Record owner-provided evidence that the confirmation email arrived from support@pinposy.com and the link ended at the successful verified-email page |
+
+Scope is only confirmation-email delivery and link redemption. Do not infer which transport delivered it, or mark password-reset/outbox scenarios verified.

@@ -456,3 +456,14 @@ AUD-430 compatibility follow-up — preserve explicit disconnected-account inven
 ## AUD-435 — next priority: Pinterest Trial sandbox integration
 
 PR #106 is not mergeable as-is: current head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3`, current main `fe3a808b0da4839a6d75313f28cc12d106c8d62c`, 67 PR commits ahead / 237 behind, `mergeable_state=dirty`, 40 changed files. Its backend and Prodamus workflows fail chronology test 515 because 14 PR commits lack rows in the PR branch plan. Keep the guard; do not merge or mutate the stale branch. Reconcile/port the sandbox implementation onto current main with explicit conflict resolution, verify the migrations and all credential/environment paths, then rerun all exact-head workflows. Detailed audit: `docs/audits/2026-12-02-pinterest-trial-pr106-blocker.md`.
+
+## AUD-436 — Pinterest OAuth API-environment fence and v2 compatibility
+
+- `39f103af3a3892dbc6c705b50995eebdd184de75` — fix(pinterest): bind signed OAuth state and refresh rereads to the API environment; allow production-only v2 fallback when v3 is explicitly absent.
+- Four regression declarations added; backend inventory is 1,594 / 191.
+- Runtime acceptance remains pending: exact-head GitHub Actions returned no runs. Owner-local commands and expected evidence are recorded in UA-102. Vercel success is not a backend test result.
+
+## AUD-437 — Owner-confirmed email verification smoke test
+
+- On 2026-12-02 the owner confirmed that the email from support@pinposy.com arrived and its single-use confirmation link ended at «Email подтверждён!».
+- This confirms only that specific email verification delivery/redemption flow; transport mechanism, password reset and other transactional email flows are not implied.

@@ -4653,3 +4653,32 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - Frontend, scheduler, atomic payment/PostgreSQL and Vercel preview status passed on that PR head. The PR body's blanket "all workflows passed" text is stale.
 - No PR branch update or merge performed. The current task is not safe for a blind merge because of 237 commits of divergence and shared-file conflicts with AUD-431–434. Preserve the fail-closed account/token changes and docs integrity guard; next step is a reviewed port/rebase with accurate chronology and complete exact-head verification.
 - Audit: `docs/audits/2026-12-02-pinterest-trial-pr106-blocker.md`.
+
+## AUD-436 — Pinterest API environment fences and production OAuth compatibility (2026-12-02)
+
+- [x] OAuth state is now signed with the issuing apiEnvironment (production or sandbox). The start and callback endpoints reject an environment mismatch before setting browser proof, exchanging an authorization code or committing credentials.
+- [x] Refresh verifies the account environment from its initial snapshot and on rereads under the distributed refresh lease. A concurrent OAuth environment switch detected after lease acquisition aborts before the provider token request.
+- [x] OAuth commit tries the atomic v3 RPC first. Only explicit function-not-found responses (PGRST202 or PostgreSQL 42883) in production may fall back to the legacy v2 RPC; the new environment argument is stripped. Generic DB failures, timeouts and all Sandbox errors remain fail-closed.
+- [x] Added four backend regression declarations across pinterest-oauth-state.test.js, pinterest-routes-behaviour.test.js (two) and pinterest-refresh.test.js; strengthened the existing OAuth security contract test.
+- [x] Backend inventory is 1,594 declarations / 191 files; the sum of per-file counts is 1,594.
+- Implementation SHA: `39f103af3a3892dbc6c705b50995eebdd184de75`. Detailed audit: docs/audits/2026-12-02-pinterest-api-environment-fences.md.
+
+### Exact-head verification boundary
+
+- GitHub Actions lookup for exact HEAD 39f103af3a3892dbc6c705b50995eebdd184de75 returned zero workflow runs through both the commit workflow-runs endpoint and repository Actions-runs endpoint.
+- Combined commit status reports Vercel success only. This is not evidence that the backend Node suite executed.
+- [ ] Runtime acceptance remains pending under UA-102. Do not mark the change accepted until focused tests and the full backend suite pass.
+
+### Owner-confirmed email verification smoke test (2026-12-02)
+
+- [x] Owner confirmed receiving the confirmation email from support@pinposy.com and completing the flow to the browser page «Email подтверждён!».
+- The supplied screenshot shows a 24-hour validity statement and single-use confirmation link; the successful landing page confirms redemption.
+- Scope is limited to confirmation-email delivery and redemption. The screenshot does not identify SMTP versus HTTPS fallback transport; password-reset and other transactional email scenarios remain separate.
+- Evidence record: docs/audits/2026-12-02-email-verification-owner-smoke-test.md.
+
+### Current snapshot and next step
+
+- Current main code/test HEAD: `39f103af3a3892dbc6c705b50995eebdd184de75`; this follow-up records the implementation SHA.
+- PR #106 remains open and unmerged; no PR branch mutation or merge was performed.
+- No production DB, live Pinterest OAuth/API, board creation, pin publication, Prodamus, DNS, VPS or deployment configuration was accessed or changed.
+- Next: recheck exact-head GitHub Actions after the documentation update. If no Actions run appears, complete UA-102 on the local Windows workstation and preserve full output and exit codes.

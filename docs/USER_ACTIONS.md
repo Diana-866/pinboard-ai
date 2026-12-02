@@ -4350,3 +4350,28 @@ PR #106 is still open/unmerged. Current PR head `9f465410d6331d764ef4c602a7ca001
 Backend job 142820695648 (run 46697285912) and Prodamus job 142820685718 (run 46697285888) both fail the same chronology guard, test 515: the PR branch's plan has no rows for 14 branch commits. The exact full SHA/message list and safe recovery sequence are in `docs/audits/2026-12-02-pinterest-trial-pr106-blocker.md`. Frontend, scheduler, atomic payment/PostgreSQL and Vercel preview checks passed.
 
 No action is requested from the owner at this point. Do not manually merge, force-push, or disable the chronology guard. The assistant should continue from current main with a reviewed sandbox-feature port/reconciliation, retaining migrations 168/169 and the environment-bound OAuth token rules only after full exact-head verification. No database or live Pinterest action was made.
+
+## UA-102 — Runtime verification of Pinterest OAuth environment fences (AUD-436)
+
+- Status: [ ] Runtime confirmation is pending. GitHub Actions returned no workflow run for exact HEAD 39f103af3a3892dbc6c705b50995eebdd184de75; Vercel success is not a backend test result.
+- Scope: local backend Node tests only. Tests use stubbed Supabase/HTTP providers; do not use production credentials or live Pinterest endpoints.
+
+Run in Windows PowerShell:
+
+```powershell
+cd "X:\!PROGECT\pinboard-ai"
+git status --short
+git fetch origin main
+git switch main
+git pull --ff-only origin main
+git rev-parse HEAD
+cd "X:\!PROGECT\pinboard-ai\backend"
+node --check pinterest.js
+node --test test/pinterest-oauth-state.test.js test/pinterest-refresh.test.js test/pinterest-routes-behaviour.test.js test/pinterest-security-contract.test.js
+npm.cmd test
+```
+
+- Expected: focused tests exit 0; full backend suite exits 0; inventory guard reports 1,594 declarations / 191 files. The full suite includes OAuth state environment mismatch, refresh-lease environment switch, production v2 fallback and Sandbox no-fallback regressions.
+- Capture the exact SHA, complete relevant output, Node version and exit codes for both test commands. Do not report PASS based only on Vercel status.
+- Stop if the worktree is not clean, pull is not fast-forward, or HEAD does not match origin/main. Do not reset/stash/clean. Never point this test at production Supabase or live Pinterest credentials. Do not switch PINTEREST_ENV in a deployed environment.
+- No additional owner action is required for the email-verification smoke test: delivery and successful redemption were confirmed by the owner on 2026-12-02. SMTP-versus-HTTPS-fallback transport, password reset and other email flows are not inferred from that observation.
