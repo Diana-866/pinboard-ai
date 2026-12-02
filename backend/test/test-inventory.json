@@ -1,6 +1,6 @@
 {
   "files": 190,
-  "total": 1576,
+  "total": 1578,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -106,7 +106,7 @@
     "pin-status-publication-fencing.test.js": 6,
     "pins-journal-branches.test.js": 14,
     "pins-provider-boundary.test.js": 26,
-    "pinterest-account-record.test.js": 6,
+    "pinterest-account-record.test.js": 7,
     "pinterest-account-request.test.js": 8,
     "pinterest-boards-pagination.test.js": 8,
     "pinterest-oauth-browser-binding.test.js": 3,
@@ -117,7 +117,7 @@
     "pinterest-publish-pin.test.js": 28,
     "pinterest-rate-limit.test.js": 4,
     "pinterest-refresh-recovery.test.js": 10,
-    "pinterest-refresh.test.js": 30,
+    "pinterest-refresh.test.js": 31,
     "pinterest-routes-behaviour.test.js": 17,
     "pinterest-schedule-list-contract.test.js": 3,
     "pinterest-schedule-request.test.js": 6,

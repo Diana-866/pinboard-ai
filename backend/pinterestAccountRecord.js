@@ -16,9 +16,14 @@ async function decodePinterestAccountRecord(data, {
   let stored = data;
 
   // A refresh uncertainty fence is durable state: never rewrite that row here.
+  // Empty token fields represent a disconnected/legacy-empty value, not ciphertext
+  // that needs migration. Avoid updating updated_at when there is nothing to encrypt.
+  const needsKeyMigration = (token) =>
+    typeof token === "string" &&
+    token.trim().length > 0 &&
+    (!isEncryptedToken(token) || !isEncryptedWithActiveKey(token));
   if (hasEncryptionKey() && data.refresh_state !== "uncertain" &&
-      ((!isEncryptedToken(data.access_token) || !isEncryptedWithActiveKey(data.access_token)) ||
-       (data.refresh_token && (!isEncryptedToken(data.refresh_token) || !isEncryptedWithActiveKey(data.refresh_token))))) {
+      (needsKeyMigration(data.access_token) || needsKeyMigration(data.refresh_token))) {
     const encrypted = {
       access_token: data.access_token ? encryptToken(decryptToken(data.access_token)) : null,
       refresh_token: data.refresh_token ? encryptToken(decryptToken(data.refresh_token)) : null,

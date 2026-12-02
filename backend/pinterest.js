@@ -252,11 +252,17 @@ function hasValidPinterestAccountRow(row, userId, accountId = null, requireAcces
   const ownerId = String(row.user_id == null ? "" : row.user_id).trim();
   const accessToken = row.access_token;
   const hasAccessToken = typeof accessToken === "string" && accessToken.trim().length > 0;
+  const isOptionalTokenValue = (value) =>
+    value === null ||
+    (typeof value === "string" && (value.length === 0 || value.trim().length > 0));
+  const hasValidTokenTypes =
+    isOptionalTokenValue(accessToken) && isOptionalTokenValue(row.refresh_token);
   return Boolean(
     id &&
     ownerId &&
     ownerId === String(userId) &&
     (!accountId || id === String(accountId)) &&
+    hasValidTokenTypes &&
     (!requireAccessToken || hasAccessToken)
   );
 }

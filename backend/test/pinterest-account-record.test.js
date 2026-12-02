@@ -30,7 +30,7 @@ function cryptoDependencies(overrides = {}) {
     hasEncryptionKey: () => true,
     isEncryptedToken: (value) => String(value || "").startsWith("enc:"),
     isEncryptedWithActiveKey: (value) => String(value || "").startsWith("enc:active:"),
-    decryptToken: (value) => value == null ? null : (
+    decryptToken: (value) => value == null || value === "" ? null : (
       String(value).startsWith("enc:") ? String(value).split(":").at(-1) : value
     ),
     encryptToken: (value) => `enc:active:${value}`,
@@ -125,6 +125,27 @@ test("already active-key ciphertext does not cause a database write", async () =
   assert.equal(result.access_token, "access-secret");
   assert.equal(result.refresh_token, "refresh-secret");
   assert.deepEqual(supabase.calls, []);
+});
+
+test("empty token fields do not trigger lazy encryption writes", async () => {
+  for (const tokenFields of [
+    { access_token: null, refresh_token: null },
+    { access_token: "", refresh_token: "" },
+  ]) {
+    const supabase = makeSupabase();
+    const result = await decodePinterestAccountRecord({
+      ...baseRow,
+      ...tokenFields,
+      disconnected_at: "2026-11-30T00:00:00.000Z",
+    }, {
+      supabase,
+      ...cryptoDependencies(),
+    });
+
+    assert.equal(result.access_token, null);
+    assert.equal(result.refresh_token, null);
+    assert.deepEqual(supabase.calls, []);
+  }
 });
 
 test("database errors during lazy migration fail closed", async () => {

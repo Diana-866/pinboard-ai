@@ -239,6 +239,26 @@ test("includeDisconnected allows a valid disconnected row without an access toke
   db.state.accountListResult = undefined;
 });
 
+test("includeDisconnected rejects non-string credential fields before decoding", async () => {
+  db.state.accountListResult = undefined;
+  db.state.updates = [];
+  for (const tokenFields of [
+    { access_token: { malformed: true }, refresh_token: null },
+    { access_token: null, refresh_token: ["malformed"] },
+  ]) {
+    db.state.accountListResult = {
+      data: [accountRow({ ...tokenFields, disconnected_at: "2026-11-30T00:00:00.000Z" })],
+      error: null,
+    };
+    await assert.rejects(
+      () => getAccounts(USER_ID, { includeDisconnected: true }),
+      (error) => error.httpStatus === 503
+    );
+  }
+  assert.deepEqual(db.state.updates, []);
+  db.state.accountListResult = undefined;
+});
+
 test("single-account lookup rejects malformed successful PostgREST envelopes", async () => {
   for (const malformed of [
     null,
