@@ -4682,3 +4682,17 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - PR #106 remains open and unmerged; no PR branch mutation or merge was performed.
 - No production DB, live Pinterest OAuth/API, board creation, pin publication, Prodamus, DNS, VPS or deployment configuration was accessed or changed.
 - Next: recheck exact-head GitHub Actions after the documentation update. If no Actions run appears, complete UA-102 on the local Windows workstation and preserve full output and exit codes.
+
+
+## AUD-438 — exact-main CI regression corrections (2026-12-02)
+
+- [x] Rechecked repository main, latest commits, open PRs, current project/action/register docs, and the prior AUD-436 implementation evidence before changing files.
+- [x] Exact-main run 46951014577: frontend job 143711929461 passed lint, tests and build. Backend job 143711928822 failed: 1,593 passed, 4 failed, 2 skipped.
+- [x] Root causes identified from job logs: two API-wiring fixtures collided on randomly selected ports (EADDRINUSE); migration-chain test asserted obsolete source text; chronology guard found six missing Pinterest Sandbox commit rows.
+- [x] Published API-wiring ephemeral-port fixture correction: 70d95103f92446eff4ea44ff16a315f54a9a5f2d.
+- [x] Published migration-chain assertion correction: 22ddd15a49eab98d51f767bf75edf626f6ad8f38.
+- [x] Recorded the six missing full SHAs in docs/PLAN_14_DAYS.md: f4ef9abc9391a2202b9d0bab21f0f424e53a37c4.
+- [x] Added detailed audit docs/audits/2026-12-02-exact-main-ci-regression-corrections.md: 1202c06644f4ced91887835dda9b7ce6fd042755.
+- [ ] Exact-head CI acceptance remains pending; do not mark the regressions verified until the rerun completes successfully.
+- No local checkout/test runner is available in this session. No production or external service was accessed or modified.
+- PR #106 remains open and unmerged; do not merge while its divergence/verification gates remain unresolved.
