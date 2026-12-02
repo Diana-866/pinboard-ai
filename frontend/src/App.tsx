@@ -45,6 +45,7 @@ import { validatePersistedScheduleRows } from './utils/persistedSchedule';
 import { mergeRestoredReviewQueue } from './utils/reviewQueueHydration';
 import { isReviewQueueOwnerCurrent } from './utils/reviewQueueOwnerFence';
 import { isScheduleOwnerCurrent } from './utils/scheduleOwnerFence';
+import { startCalendarSchedulePolling } from './utils/calendarSchedulePolling';
 import { findPersistedScheduleMutation, findPersistedScheduleRequest, isPersistedScheduleMutationResponse, isScheduleAbsentFromActiveList, isPersistedScheduleCancellationResponse } from './utils/scheduleMutationReconciliation';
 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
@@ -167,18 +168,16 @@ const MainApp: React.FC = () => {
     };
   }, []);
 
-  // Keep the visible publishing calendar in sync with background worker results.
-  // Poll only while the user is viewing the calendar and the tab is foregrounded;
-  // visibilitychange above performs an immediate refresh when they return.
-  React.useEffect(() => {
-    if (!user?.id || activeTab !== 'calendar') return;
-    const intervalId = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        setScheduleReloadToken((value) => value + 1);
-      }
-    }, 30_000);
-    return () => window.clearInterval(intervalId);
-  }, [user?.id, activeTab]);
+  // Refresh as soon as the calendar becomes active, then poll only while the
+  // user is viewing it in a foreground tab. The visibility listener above also
+  // refreshes immediately when the browser tab becomes visible again.
+  React.useEffect(() => startCalendarSchedulePolling({
+    enabled: Boolean(user?.id && activeTab === 'calendar'),
+    isVisible: () => document.visibilityState === 'visible',
+    refresh: () => setScheduleReloadToken((value) => value + 1),
+    setIntervalFn: (callback, delayMs) => window.setInterval(callback, delayMs),
+    clearIntervalFn: (intervalId) => window.clearInterval(intervalId),
+  }), [user?.id, activeTab]);
 
   // Расписание загружается из БД; демонстрационные публикации не показываем.
   React.useEffect(() => {
