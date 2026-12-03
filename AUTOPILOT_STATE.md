@@ -190,7 +190,7 @@ PASS  Frontend production build
 - Tariff gating enforced on frontend via `tariff_plan` + `subscription_active` from `/me`
 
 ## Files Changed This Session
-- `AUTOPILOT_STATE.md` — updated with full verification re-run (8/8 PASS), both services confirmed running (backend PID 30064 on port 8080, frontend PID 29756 on port 3000)
+- `AUTOPILOT_STATE.md` — updated with full verification re-run (8/8 PASS), both services confirmed running (backend on port 8080, frontend on port 3000). Health check passes, frontend serves React app connecting to local backend.
 - (No code changes — autonomous verification only; all tests and builds pass)
 
 ## Files Changed This Autonomous Run
