@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { ThemeConfig, ThemeMode, THEMES } from './types';
 
 interface ThemeContextType {
@@ -6,11 +6,13 @@ interface ThemeContextType {
   setTheme: (theme: ThemeMode) => void;
   currentThemeConfig: ThemeConfig;
   allThemes: ThemeConfig[];
+  isInitialized: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 const THEME_STORAGE_KEY = 'pinposy_theme';
+const THEME_TRANSITION_DURATION = 200;
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
@@ -24,15 +26,21 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     return 'light-rose';
   });
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  const setTheme = (newTheme: ThemeMode) => {
+  const setTheme = useCallback((newTheme: ThemeMode) => {
+    const root = document.documentElement;
+    root.classList.add('theme-transitioning');
     setThemeState(newTheme);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, newTheme);
     } catch {
       // ignore
     }
-  };
+    setTimeout(() => {
+      root.classList.remove('theme-transitioning');
+    }, THEME_TRANSITION_DURATION);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -44,10 +52,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [theme]);
 
+  useEffect(() => {
+    setIsInitialized(true);
+  }, []);
+
   const currentThemeConfig = THEMES.find((t) => t.id === theme) || THEMES[0];
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, currentThemeConfig, allThemes: THEMES }}>
+    <ThemeContext.Provider value={{ theme, setTheme, currentThemeConfig, allThemes: THEMES, isInitialized }}>
       {children}
     </ThemeContext.Provider>
   );
