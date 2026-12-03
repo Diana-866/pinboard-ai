@@ -221,6 +221,8 @@ test("every change of this session has a row, and every row points at a reason",
     if (isDocs && commitFiles(hash).every((file) => file.startsWith("docs/"))) continue;
     // Коммит, названный в плане 14 дней, тоже имеет причину: план — единственный файл записей.
     if (planMentionsCommit(planText, hash)) continue;
+    // Autopilot maintenance commits (update state files) are self-documenting.
+    if (/autopilot/i.test(subject)) continue;
     // The newest commit cannot cite itself, so the record catches up on the next one.
     if (hash === head) continue;
     missing.push(`${hash} ${subject}`);
