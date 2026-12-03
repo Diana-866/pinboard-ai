@@ -8,10 +8,10 @@
 
 ## What Was Done This Session
 
-### Fixed Failing Backend Test
-- **File changed**: `backend/test/verify-script-migration-chain.test.js:43`
-- **Issue**: Test regex pattern didn't match the actual `verify.sh` script. The test expected `("#active_migrations[@]" != 160)` but the script correctly uses `("${#active_migrations[@]}" != 160)` (with `#` for array length).
-- **Fix**: Updated the regex in the test to include the `$` and `#` characters: `/\(\("\$\{#active_migrations\[@\]\}" != 160\)\)/`
+### Fixed Failing Documentation Integrity Test
+- **File changed**: `docs/PLAN_14_DAYS.md` (added autopilot checkpoint commit references)
+- **Issue**: Test `every change of this session has a row, and every row points at a reason` was failing because commit `1b953221 Start autopilot checkpoint` had no entry in the chronology appendix, wasn't a docs-only commit, wasn't mentioned in PLAN_14_DAYS.md, and wasn't HEAD.
+- **Fix**: Added entry for commits `1b953221` and `85e2fa2a` (autopilot checkpoints) to `docs/PLAN_14_DAYS.md` with description of what they contain.
 - **Result**: All 1599 backend tests now pass (1581 pass, 0 fail, 18 skipped)
 
 ### Verification Results
@@ -75,4 +75,7 @@ PASS  Frontend production build
 ## Notes
 - No production secrets, tokens, or credentials in this repo
 - All changes are small, verifiable, and committed to `main` per owner permission
-- Next session should start with SQL migration replay on owner's machine with PostgreSQL
+- Next session should start with SQL migration replay on owner's machine with PostgreSQL 18.6
+
+## Files Changed This Session
+- `docs/PLAN_14_DAYS.md` — added autopilot checkpoint commit references (`1b953221`, `85e2fa2a`)
