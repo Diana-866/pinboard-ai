@@ -225,19 +225,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onTabChange(item.id);
                   if (mobileOpen) onMobileClose();
                 }}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs md:text-sm font-medium transition-all cursor-pointer text-left ${
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition-all cursor-pointer text-left relative overflow-hidden ${
                   isActive
                     ? 'accent-btn shadow-xs font-semibold'
                     : 'text-secondary-theme hover:bg-subtle hover:text-primary-theme'
                 }`}
               >
-                <div className="flex items-center gap-2.5 truncate">
+                {isActive && (
+                  <span className="absolute inset-0 bg-white/10 pointer-events-none" aria-hidden="true" />
+                )}
+                <div className="flex items-center gap-2.5 truncate relative z-10">
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-inherit' : 'text-muted-theme'}`} />
                   <span className="truncate">{item.label}</span>
                 </div>
 
                 {item.badge && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold relative z-10 ${
                     isActive
                       ? 'accent-btn text-white'
                       : 'bg-subtle text-secondary-theme border border-subtle'
