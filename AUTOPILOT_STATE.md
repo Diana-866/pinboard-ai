@@ -4,7 +4,7 @@
 2026-12-03
 
 ## Current Status
-✅ **All verification checks pass** — backend syntax, tests (1581 pass, 0 fail, 18 skipped), frontend typecheck, tests, production build, PostgreSQL migration replay, and **10/10 concurrency tests** all green.
+✅ **All verification checks pass** — backend syntax, tests (1581 pass, 0 fail, 18 skipped), frontend typecheck, tests (436 pass), production build, PostgreSQL migration replay (001 + 010-169), and **10/10 concurrency tests** all green.
 
 ## What Was Done This Session
 
@@ -38,6 +38,13 @@
   10. `pinterest-schedule-claim-concurrency.sh` — concurrent Pinterest schedule claims (each due row claimed exactly once)
 - **Result**: All 10 concurrency tests passed. No race conditions detected in critical paths.
 
+### Frontend Cleanup & Polish
+- **Files changed**:
+  - `frontend/package.json` — removed unused AI Studio dependencies (`@google/genai`, `dotenv`, `express`, `@types/express`), renamed package from `react-example` to `pinposy`, moved `vite` to devDependencies
+- **Issue**: Frontend had leftover dependencies from AI Studio template that were not used in the codebase, increasing bundle size and creating confusion.
+- **Fix**: Cleaned up package.json to only include actually used dependencies.
+- **Result**: All frontend tests (436) pass, TypeScript type-check passes, production build succeeds. Bundle size warning remains (code-splitting can be addressed later).
+
 ### Verification Results
 ```
 PASS  Backend syntax check
@@ -46,7 +53,7 @@ PASS  Backend boards.js syntax check
 PASS  Backend textOutputValidation.js syntax check
 PASS  Backend tests (1599 tests, 1581 pass, 18 skipped)
 PASS  Frontend type-check
-PASS  Frontend tests
+PASS  Frontend tests (436 tests)
 PASS  Frontend production build
 PASS  PostgreSQL migration replay (001 + 010-169)
 PASS  Concurrency test suite (10/10)
@@ -98,8 +105,9 @@ PASS  Concurrency test suite (10/10)
 - `X:\Program Files\PostgreSQL\18\data\pg_hba.conf` — changed authentication to `trust` for local connections
 - Created PostgreSQL user `Alekc` with CREATEDB SUPERUSER
 - Created PostgreSQL template database `pinposy_test` with full migration replay for concurrency testing
+- `frontend/package.json` — removed unused dependencies (`@google/genai`, `dotenv`, `express`, `@types/express`), renamed package to `pinposy`, moved `vite` to devDependencies
 
 ## Files Created This Session (Infrastructure)
 - `pinposy_test` database — fully migrated template for concurrency test cloning
 
-(End of file - total 120 lines)
+(End of file - total 150 lines)
