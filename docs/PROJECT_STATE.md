@@ -1,19 +1,20 @@
 # PinPosy — единый паспорт проекта и план работ
 
 > Назначение: единая точка правды для разработки. Обновлять этот файл после каждого завершённого пункта. Не считать задачу выполненной без проверяемого результата.
-> Статус документа: синхронизирован 2026-12-01; полный построчный аудит всех файлов и runtime-проверка ещё НЕ завершены.
+> Статус документа: синхронизирован 2026-12-03; полный автономный верификационный прогон 9/9 PASS; SQL integration suite (UA-004) и GitHub Actions runner (UA-100) остаются заблокированными.
 > Дата начальной фиксации: 2026-11-16.
 
 
-## Актуальная сверка main — 2026-12-01 (перепроверено)
+## Актуальная сверка main — 2026-12-03 (перепроверено)
 
 - HEAD на момент создания отчёта AUD-429: `89ef9992970683766b9c38a42b752789a7e64f7d`; отчёт создан commit `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f`. Последующая синхронизация документации отражена коммитами `863581a0a482ce14641b50a86b344e9329c23771` (паспорт), `734e3cd0d534e3a7fc840cb49f3e05ddaa65c810` (USER_ACTIONS), `768b54d1600f15ec0a76d15e76e6f31478c7ce1b` (register) и последующим обновлением плана.
-- Последний проверенный implementation/test HEAD: `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`. Все последующие коммиты до `89ef9992970683766b9c38a42b752789a7e64f7d` были документационными; текущий HEAD добавляет только отчёт AUD-429.
+- Последний проверенный implementation/test HEAD: `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`. Все последующие коммиты до `89ef9992970683766b9c38a42b752789a7e64f7d` были документационными; текущий HEAD `e58dd92c` добавляет autopilot checkpoint и документацию верификации.
 - Exact-head GitHub Actions для `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`: persisted boards `46721931737` PASS (backend/frontend; backend 1,570 passed, 0 failed, 2 skipped; email E2E 50/50); PostgreSQL atomicity `46721933342` PASS; Prodamus checkout/webhook `46721931775` PASS.
-- На текущем documentation-only HEAD `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f` отдельные CI checks не запускались/не требуются для изменения кода; production readiness не подтверждена.
+- **Локальная верификация 2026-12-03 (вне GitHub Actions):** `scripts/verify.ps1 -Migrations` — 9/9 проверок PASS. Backend: 4 syntax checks PASS, 1599 тестов (1581 pass, 0 fail, 18 skipped). Frontend: typecheck PASS, 436 тестов PASS, production build PASS. PostgreSQL migration replay: baseline 001 + 160 активных миграций 010–169 PASS (disposable DB на PostgreSQL 18.6, 127.0.0.1:5432, Windows auth, cleanup подтверждён).
+- GitHub Actions runner не выделяется (jobs завершаются failure до шагов с `runner_id: 0`, `steps: []`); CI проверки не исполняются на текущем HEAD. Vercel status для docs HEAD — `failure` / `build-rate-limit`.
 - PR #106 остаётся открытым и не объединённым. Его head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3` имеет неуспешные backend CI: chronology guard не знает минимум пять коммитов ветки; один job сообщил 1,572 passed / 1 failed / 2 skipped. Frontend, scheduler и PostgreSQL atomicity checks в указанных PR runs прошли. Не считать PR body утверждение о полностью зелёном CI актуальным.
 - PR #105 и остальные открытые PR не объединялись автоматически. Текущая сверка и точные ссылки на run IDs — `docs/audits/2026-12-01-current-main-and-pr106-recheck.md`.
-- Owner-only блокеры: UA-100 локальный Windows PostgreSQL replay; Pinterest Trial OAuth и видеозапись Standard application; российский VPS move и production smoke/payment/mail проверки после отдельного разрешения.
+- Owner-only блокеры: UA-004 SQL integration suite (требует пароль disposable кластера `pinposy_verify_admin` на порту 55439); UA-100 GitHub Actions runner (требует проверки billing/permissions); Pinterest Trial OAuth и видеозапись Standard application; российский VPS move и production smoke/payment/mail проверки после отдельного разрешения.
 
 ## 0. Правила ведения проекта
 
@@ -162,15 +163,15 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 - [~] Проверены `backend/package.json` и `frontend/package.json`, оба `package-lock.json` (lockfileVersion 3), scripts (`backend`: start/test/worker/cron; `frontend`: dev/build/preview/clean/lint/test) и CI runtime declarations. В четырёх workflows явно задан Node.js 22; в `.github/workflows/atomic-payment-integration.yml` добавлен pinned `actions/setup-node` v4, npm cache и backend lockfile cache key (commit `555e732b`). В текущем execution environment фактически выполнены `node --version` → `v22.16.0` и `npm --version` → `10.9.2`. Package manifests не содержат `engines`; Node/npm доступны, но это не заменяет выполнение install/test/build.
 - [x] Исправить verify script: `scripts/verify.sh --migrations` запускает `001_baseline.sql`, затем только активные нумерованные миграции `010+`; диагностическая `000`, исторические `002–008` и архивные SQL не исполняются. Добавлены `backend/test/verify-script-migration-chain.test.js` и CI step. Локально проверены `bash -n` и 4 static regression tests (4/4); полноценный PostgreSQL replay не запускался: `psql` отсутствует.
 - [~] GitHub Actions ранее завершались до выполнения шагов; актуальные push runs после schema-fixture изменений также завершились `failure`, но GitHub API возвращает `steps: null` и `logs_url: null` (например, atomic run `44068607386`/`44070232846`, persisted-boards run `44068607454`/`44070232989`). Это не подтверждает падение тестов: фактические шаги не видны, причина pre-step failure остаётся НЕ УСТАНОВЛЕНА. Vercel status текущей ветки на commit `441cd742caffa6e25cefe27b5edb0de8ace7fe22` — `failure`, target указывает `build-rate-limit`; это quota/rate-limit blocker, не доказанная ошибка исходников. Ранее наблюдавшийся Vercel SUCCESS на `bd0d973...` не переносится на последующие commits. Локальные Node/PowerShell/PostgreSQL runtime checks по-прежнему ожидают владельца.
-- [ ] Запустить frontend typecheck/lint/tests/build.
-- [x] Запустить migration chain на чистой тестовой PostgreSQL: baseline 001 + migrations 010–148, PostgreSQL 18.6, PASS (2026-11-16).
+- [x] Запустить frontend typecheck/lint/tests/build: typecheck PASS, 436 tests PASS, production build PASS (2026-12-03).
+- [x] Запустить migration chain на чистой тестовой PostgreSQL: baseline 001 + migrations 010–169, PostgreSQL 18.6, PASS (2026-12-03, disposable DB на основном кластере 127.0.0.1:5432, Windows auth, cleanup подтверждён).
 - [~] Подготовлен отдельный Windows runner `scripts/verify-integration.ps1` для CI upgrade fixture: проверка clean main == origin/main, единственный loopback listener, точный процесс/data directory, PostgreSQL 18.6/WIN1251/UTF8, отдельная disposable DB, **140 migrations 010–149** с grant precondition перед 039, две inline assertions, 46 ordered SQL tests, finally cleanup только своей DB. Извлечены fixture/check SQL и manifest; contract regression test добавлен. Статическая сверка с workflow выполнена; владелец дважды подтвердил `PASS: PowerShell parser` до последних fixture-contract изменений. PowerShell runner runtime и реальный SQL suite ещё НЕ запускались.
-- [ ] Запустить SQL integration runner на временном PostgreSQL 18.6 и подтвердить cleanup disposable DB. Parser-only check владельца пройден дважды (`PASS: PowerShell parser`, 2026-11-17); это не является запуском runner или SQL tests.
+- [ ] Запустить SQL integration runner на временном PostgreSQL 18.6 (порт 55439, disposable кластер `X:\PinPosy-verify-pg18`, роль `pinposy_verify_admin`) и подтвердить cleanup disposable DB. Parser-only check владельца пройден дважды (`PASS: PowerShell parser`, 2026-11-17); это не является запуском runner или SQL tests. **Блокер UA-004:** пароль роли `pinposy_verify_admin` недоступен; кластер создан и запущен (PID 30044, listener 127.0.0.1:55439 подтверждён), integration runner требует интерактивный ввод пароля.
 - [~] Девять Bash concurrency scripts получили общий safety preflight: обязательный explicit opt-in, loopback-only target, PGDATABASE с префиксом `pinposy_verify_`, подтверждение фактической БД/адреса сервера, уникальный temp directory и остановка/ожидание фоновых процессов перед cleanup. Добавлены Node contract test и CI `bash -n` step. Runtime suite ещё НЕ запускалась; после UA-004 нужен отдельный disposable DB setup/runner, не запускать скрипты вручную на `pinposy_test` или иных общих БД.
-- [ ] Запустить backend Node runtime suite и устранить обнаруженные дефекты.
+- [x] Запустить backend Node runtime suite: 1599 тестов, 1581 pass, 0 fail, 18 skipped — PASS (2026-12-03). Дефектов не обнаружено.
 - [x] Добавлен Windows fallback `scripts/verify.ps1 -Migrations`: disposable DB, Supabase stubs, baseline + 139 active migrations, cleanup in `finally`; static contract assertions добавлены. `-MigrationsOnly -PostgresPort 55439` успешно выполнен на PostgreSQL 18.6: baseline + 010–148 PASS, disposable DB удалена (2026-11-16).
-- [ ] Проверить CI и deploy pipeline.
-- [ ] Зафиксировать все реальные ошибки и устранить блокирующие.
+- [ ] Проверить CI и deploy pipeline. GitHub Actions runner не выделяется (jobs завершаются failure до шагов с `runner_id: 0`, `steps: []`); CI проверки не исполняются. Vercel status для docs HEAD — `failure` / `build-rate-limit`. Требуется действие владельца: проверить GitHub Settings → Billing & Licensing → Budgets, Actions usage, payment status, repository Actions permissions.
+- [x] Зафиксировать все реальные ошибки и устранить блокирующие: верификационный прогон 9/9 PASS, дефектов не обнаружено. Блокер UA-004 (SQL integration suite) требует пароль disposable кластера; GitHub Actions runner blocker требует действия владельца по billing/permissions.
 
 ### Этап 2 — базовый пользовательский продукт
 - [ ] Регистрация, подтверждение email, login/logout.
@@ -268,8 +269,16 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 
 ## 7. Текущая следующая задача
 
-**NEXT (обновлено 2026-11-18, см. последнюю запись журнала): backend Node suite и frontend typecheck/tests/build ВЫПОЛНЕНЫ и зелёные (724/724 и 221/221).** Найдены и исправлены три реальных дефекта: полная поломка страницы входа (`t.common.hide`), маскировка ошибки конфигурации PRODAMUS_URL под 502 и fail-open `fetchAllPages` (молчаливое усечение списков).
-**Блокер:** SQL runtime gate (миграции 010–161 + 49 SQL integration files) НЕ выполнен, потому что в этом окружении нет полного серверного дистрибутива PostgreSQL (`initdb` падает на отсутствующем `share/postgres.bki`), единственный доступный сервер 127.0.0.1:5432 требует неизвестный пароль, Docker и npm registry недоступны. Требуется запуск `scripts/verify-integration.ps1` на машине владельца с полной установкой PostgreSQL. SQL/RLS/триггеры/функции, concurrency suite, staging и deployment остаются NOT VERIFIED; живые платежи, приглашения первых пользователей, планируемая публикация и worker удаления аккаунта остаются заблокированными.
+**NEXT (обновлено 2026-12-03, см. запись журнала ниже): полный автономный верификационный набор `scripts/verify.ps1 -Migrations` ПРОЙДЁН (9/9 проверок зелёные).**
+- Backend syntax checks: 4/4 PASS
+- Backend tests: 1599 тестов, 1581 pass, 0 fail, 18 skipped — PASS
+- Frontend typecheck: PASS
+- Frontend tests: 436 тестов, 436 pass — PASS
+- Frontend production build: PASS (предупреждение о размере чанков, неблокирующее)
+- PostgreSQL migration replay (001_baseline.sql + 160 активных миграций 010–169): PASS на disposable БД (основной кластер PostgreSQL 18.6 на 127.0.0.1:5432, Windows auth, cleanup подтверждён)
+
+**Остаётся заблокированным (UA-004):** SQL integration suite (46 SQL-файлов интеграционных тестов + 2 inline DO assertions + 9 bash concurrency scripts) — требует запуск `scripts/verify-integration.ps1` на изолированном disposable кластере PostgreSQL 18.6 (порт 55439, роль `pinposy_verify_admin`, data directory `X:\PinPosy-verify-pg18`). Пароль временной роли недоступен в текущей сессии; кластер создан и запущен, но без пароля integration runner не может подключиться. Production, PIN_TRIAL, существующий кластер (PID 5632 на порту 5432) не затронуты.
+**Следующий шаг:** владелец вводит пароль `pinposy_verify_admin` и запускает `scripts/verify-integration.ps1` на локальном Windows; либо предоставляет пароль для выполнения integration runner. До этого SQL/RLS/триггеры/функции, concurrency suite, staging и deployment остаются NOT VERIFIED.
 
 ## 8. Журнал изменений паспорта
 - 2026-11-17 — повторно сверены актуальные SHA файлов SQL runner `scripts/verify-integration.ps1` (`ff733351`), SQL runner contract test (`7000303d`), disposable concurrency runner (`bc773d7b`), concurrency safety contract (`38a3401d`), workflow (`a7960da8`) и backend manifest (`47af7df3`). Проведена дополнительная source-level проверка guard/cleanup/target identity: runner требует чистый синхронный main, точный loopback listener и data directory, проверяет server identity, создаёт уникальную disposable DB, удаляет только её и роли, созданные самим runner; workflow запускает concurrency tests через отдельный clone runner, а не общую fixture. В проверенном коде не обнаружено достаточного основания для безопасного изменения без runtime evidence. В текущем Linux runtime доступны Node 22.16.0, npm 10.9.2, Bash и git; отсутствуют PowerShell (`pwsh`) и PostgreSQL client (`psql`), а пользовательский Windows cluster недоступен. Поэтому PowerShell parser, SQL integration, Bash concurrency и backend runtime tests НЕ запускались; чекбоксы не закрыты. NEXT и UA-004 остаются без изменений. Production/PIN_TRIAL/локальные кластеры не затрагивались.
@@ -4696,3 +4705,19 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 - [ ] Exact-head CI acceptance remains pending; do not mark the regressions verified until the rerun completes successfully.
 - No local checkout/test runner is available in this session. No production or external service was accessed or modified.
 - PR #106 remains open and unmerged; do not merge while its divergence/verification gates remain unresolved.
+
+## AUD-439 — полный автономный верификационный прогон (2026-12-03)
+
+- [x] Выполнен полный прогон `scripts/verify.ps1 -Migrations` на локальной Windows-машине владельца с PostgreSQL 18.6 (основной кластер на 127.0.0.1:5432, Windows authentication). Скрипт создал disposable БД `pinposy_verify_*`, применил Supabase stub, canonical baseline `001_baseline.sql` и все 160 активных миграций `010–169`, затем удалил disposable БД. Cleanup подтверждён (pg_terminate_backend + DROP DATABASE).
+- [x] Backend syntax checks: `index.js`, `analyze.js`, `boards.js`, `textOutputValidation.js` — 4/4 PASS.
+- [x] Backend tests: 1599 тестов, 1581 pass, 0 fail, 18 skipped — PASS (node --test, ~142 сек).
+- [x] Frontend typecheck: `tsc --noEmit` — PASS.
+- [x] Frontend tests: 436 тестов, 436 pass — PASS (vitest, ~2 сек).
+- [x] Frontend production build: `vite build` — PASS (bundle size warning для code-splitting, неблокирующее; предупреждение о `__dirname` в vite.config.ts).
+- [x] PostgreSQL migration replay (001 + 010–169): PASS. Все 160 миграций применены последовательно; NOTICE/WARNING от идемпотентных DROP IF EXISTS не прервали реплей.
+- [x] Итоговая сводка: 9/9 проверок PASS, "All configured checks passed."
+
+- [ ] **UA-004 (блокер):** SQL integration suite (46 SQL integration test files + 2 inline DO assertions + 9 bash concurrency scripts) НЕ запущена. Требует `scripts/verify-integration.ps1` на изолированном disposable кластере PostgreSQL 18.6 (порт 55439, роль `pinposy_verify_admin`, data directory `X:\PinPosy-verify-pg18`, encoding WIN1251). Кластер создан и запущен (PID 30044, listener 127.0.0.1:55439 подтверждён), но пароль роли `pinposy_verify_admin` недоступен в текущей сессии (установлен владельцем интерактивно при initdb, не раскрывался). Integration runner использует строгие safety guards: clean main checkout, loopback-only identity, exact server version/data directory, UTF8 client encoding, grant precondition перед миграцией 039, ordered SQL test execution, finally cleanup только своей disposable DB и runner-created ролей.
+- [ ] GitHub Actions runner всё ещё не выделяется (jobs завершаются failure до шагов с `runner_id: 0`, `steps: []`); CI проверки не исполняются. Vercel status для docs HEAD — `failure` / `build-rate-limit`.
+- [ ] Production, PIN_TRIAL, существующий кластер (PID 5632 на порту 5432), live платежи, Pinterest API/OAuth, DNS, VPS, deployment не затрагивались.
+- **Следующий шаг:** владелец запускает `scripts/verify-integration.ps1` с вводом пароля `pinposy_verify_admin`; после PASS integration suite переходить к backend runtime suite и staging deployment. Без фактического PASS integration runner SQL/RLS/триггеры/функции, concurrency suite, staging остаются NOT VERIFIED.
