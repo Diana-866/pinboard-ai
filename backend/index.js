@@ -2030,12 +2030,11 @@ app.post("/boards/:id/pins/generate", requireAuth, aiLimiter, requireTariff(["st
                 fallbackModel = gptunnelModule.chooseFallbackImageModel(candidates, task.model || model, task.aspect_ratio);
                 if (fallbackModel) {
                   // Идентификаторы моделей — публичный каталог провайдера, не секрет.
-                  console.log(JSON.stringify({
-                    event: "generation.model_fallback",
+                  logInfo("generation.model_fallback", {
                     requested: task.model || model,
                     using: fallbackModel.id,
                     price: fallbackModel.price,
-                  }));
+                  });
                   try {
                     quote = await quoteImageTask(task.prompt, fallbackModel.id, task.aspect_ratio);
                     failure = null;
@@ -2044,7 +2043,7 @@ app.post("/boards/:id/pins/generate", requireAuth, aiLimiter, requireTariff(["st
                   }
                 }
               } catch (listError) {
-                console.log(JSON.stringify({ event: "generation.model_list_unavailable" }));
+                logInfo("generation.model_list_unavailable");
               }
             }
             if (!quote) {
