@@ -71,6 +71,7 @@ app.use(
         "https://www.pinposy.com",
         "https://pinboard-ai-web.vercel.app",
         "http://localhost:3000",
+        "http://localhost:5173",
         ...(process.env.FRONTEND_URL
           ? process.env.FRONTEND_URL.split(",").map((s) => s.trim()).filter(Boolean)
           : []),
