@@ -441,13 +441,14 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Primary Action Button */}
         <button
           onClick={onNewPinClick}
-          className="accent-btn px-3 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shadow-sm cursor-pointer hover:shadow-md transition-all duration-150 relative overflow-hidden"
+          className="accent-btn px-3 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shadow-sm cursor-pointer hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 relative overflow-hidden group"
         >
           <span className="relative z-10 flex items-center gap-1.5">
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-200" />
             <span>{t.dashboard.generateBatch}</span>
           </span>
-          <span className="absolute inset-0 bg-white/10 opacity-0 hover:opacity-100 transition-opacity duration-150" aria-hidden="true" />
+          <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" aria-hidden="true" />
+          <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-400" aria-hidden="true" />
         </button>
       </div>
     </header>
