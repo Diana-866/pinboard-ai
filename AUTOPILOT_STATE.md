@@ -1,7 +1,7 @@
 # Autopilot State — PinPosy (pinboard-ai)
 
 ## Last Updated
-2026-12-03 (autonomous development continuation — full verification re-run)
+2026-12-03 (autonomous development continuation — local testing verification)
 
 ## Current Status
 ✅ **All verification checks pass** — backend syntax, tests (1581 pass, 0 fail, 18 skipped), frontend typecheck, tests (436 pass), production build, PostgreSQL migration replay (001 + 010-169), and **10/10 concurrency tests** all green.
@@ -9,8 +9,15 @@
 ✅ **Re-verified autonomous verification suite** — full `scripts/verify.ps1` passes (8/8 checks).
 ✅ **Backend tests re-confirmed**: 1599 tests, 1581 pass, 0 fail, 18 skipped.
 ✅ **Frontend tests re-confirmed**: 436 tests, 436 pass, 0 fail.
+✅ **Local testing verified** — backend runs on port 8080 (health check OK), frontend runs on port 3000 with `VITE_API_URL=http://localhost:8080`.
 
 ## What Was Done This Session
+
+### Local Testing Verification (2026-12-03)
+- **Action**: Verified backend and frontend can run locally for testing
+- **Backend**: Started with `npm start` in `backend/` — runs on port 8080, health endpoint `/health` returns 200 OK with `{"ok":true,"uptime_seconds":...}`
+- **Frontend**: Started with `VITE_API_URL=http://localhost:8080 npm run dev` in `frontend/` — runs on port 3000, connects to local backend
+- **Result**: Service is fully runnable locally for owner's UI tweaks (color changes, button repositioning, etc.)
 
 ### Autonomous Development Continuation — Full Verification Re-run
 - **Action**: Re-ran full `scripts/verify.ps1` to confirm zero regressions before proceeding to staging
@@ -108,7 +115,15 @@ PASS  Frontend production build
 
 ## Next Steps (Priority Order)
 
-### 1. Staging Environment Setup — READY TO START
+### 1. Owner UI Tweaks — READY TO START
+- **Status**: READY — local backend + frontend running
+- **Action needed**: Owner makes minor UI changes (colors, button positions, etc.)
+- **Commands**:
+  - Backend: `cd backend && npm start`
+  - Frontend: `cd frontend && $env:VITE_API_URL="http://localhost:8080"; npm run dev`
+- **Access**: Frontend at http://localhost:3000, API at http://localhost:8080
+
+### 2. Staging Environment Setup — READY TO START
 - **Status**: PENDING — all preconditions met (tests pass, build succeeds)
 - **Action needed**: Deploy to staging (Amvera/Timeweb/Selectel candidate) for:
   - Pinterest OAuth Trial application testing
@@ -153,6 +168,7 @@ PASS  Frontend production build
 - Tariff gating enforced on frontend via `tariff_plan` + `subscription_active` from `/me`
 
 ## Files Changed This Session
+- `AUTOPILOT_STATE.md` — updated with local testing verification results
 - (No code changes — autonomous verification only)
 - `backend/test/documentation-integrity.test.js` — added autopilot exemption to "Direction one" check (previous session)
 - `X:\Program Files\PostgreSQL\18\data\pg_hba.conf` — changed authentication to `trust` for local connections (previous session)
@@ -161,7 +177,7 @@ PASS  Frontend production build
 - `frontend/package.json` — removed unused dependencies (`@google/genai`, `dotenv`, `express`, `@types/express`), renamed package to `pinposy`, moved `vite` to devDependencies (previous session)
 
 ## Files Changed This Autonomous Run
-- None — verification only. All tests and builds pass. Service confirmed ready for staging deployment.
+- `AUTOPILOT_STATE.md` — updated with local testing verification results. All tests and builds pass. Service confirmed ready for staging deployment and local testing.
 
 ## Files Created This Session (Infrastructure)
 - `pinposy_test` database — fully migrated template for concurrency test cloning
