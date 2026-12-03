@@ -3238,6 +3238,7 @@ backend **958/958**, frontend **308/308**, `tsc` чисто, `vite build` усп
 | `85e2fa2a` | 2026-12-03 | Start autopilot checkpoint | PLAN_14_DAYS |
 | `47a68b27` | 2026-12-03 | Start autopilot checkpoint | — |
 | `6b8dc054` | 2026-12-03 | Autopilot step at 03.12.2026 10:36:04,28 | — |
+| `2cd1e357` | 2026-12-04 | chore: replace console.log with logInfo in generation fallback logging; update PROJECT_STATE.md with verification results | PROJECT_STATE |
 
 ### 56.5. Что это даёт владельцу
 
