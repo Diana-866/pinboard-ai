@@ -2710,6 +2710,534 @@ backend **958/958**, frontend **308/308**, `tsc` чисто, `vite build` усп
 | `d86ae9d9` | 2026-11-21 | feat(auth): согласие с условиями требуется сервером и фиксируется (раздел 164); исправлены тестовые ключи после §159 | реестр, строка 500 |
 | `a451a73d` | 2026-11-21 | docs: хронология и журнал после раздела 164 | реестр, строка 505 |
 | `9fc9ebe0` | 2026-11-21 | docs: раздел 164 — согласие на сервере, регрессия §159 и нарушение с тестовыми аккаунтами | §164, §164.1, §164.2, §164.3, §164.4, §164.5, §164.6, §164.7 — написаны этим коммитом |
+| `5486a264` | 2026-11-21 | docs: причина для коммита хронологии a451a73d (строка 505) | реестр — расширен этим коммитом |
+| `91e6edf0` | 2026-11-22 | fix(auth): fail closed when consent timestamp column is missing | PROJECT_STATE |
+| `f4ddd250` | 2026-11-22 | test(auth): cover fail-closed consent persistence | PROJECT_STATE |
+| `097eefc3` | 2026-11-22 | docs(audit): record consent persistence hardening | PROJECT_STATE |
+| `fc85704f` | 2026-11-22 | docs(owner): add consent schema verification action | docs/USER_ACTIONS.md UA-075 — добавлено этим коммитом |
+| `a6d01304` | 2026-11-22 | docs(state): record consent persistence fix and verification boundary | PROJECT_STATE |
+| `1093a34c` | 2026-11-22 | docs(register): add current consent hardening artifacts | PROJECT_STATE |
+| `6d0998af` | 2026-11-22 | docs(audit): record CI outcome and PR storage blockers | PROJECT_STATE |
+| `b3259740` | 2026-11-22 | docs(closeout): sync consent fix evidence and release blockers | PROJECT_STATE |
+| `d9ad1806` | 2026-11-22 | docs(closeout): record final main revision and current register | PROJECT_STATE |
+| `f84885b0` | 2026-11-22 | fix(auth): report verification email delivery accurately | docs/USER_ACTIONS.md UA-076 — добавлено этим коммитом |
+| `e76f9d87` | 2026-11-22 | docs(closeout): record registration mail fix and CI boundary | docs/USER_ACTIONS.md UA-075, UA-076 — добавлено этим коммитом |
+| `4ff3b350` | 2026-11-22 | fix(verify): include migration 166 in replay checks | docs/USER_ACTIONS.md UA-077 — добавлено этим коммитом |
+| `e02b16f3` | 2026-11-22 | test(verify): correct migration inventory regex | PROJECT_STATE |
+| `d1cdf597` | 2026-11-22 | fix(verify): correct Windows migration summary range | PROJECT_STATE |
+| `7a57d1aa` | 2026-11-22 | test(verify): prevent stale Windows migration summary | PROJECT_STATE |
+| `567b852e` | 2026-11-22 | docs(audit): record Windows migration summary correction | PROJECT_STATE |
+| `3a70e433` | 2026-11-22 | docs(state): record Windows migration summary correction | — |
+| `97bffe6f` | 2026-11-22 | docs(actions): record migration replay acceptance gate | docs/USER_ACTIONS.md UA-078 — добавлено этим коммитом |
+| `6bba725f` | 2026-11-22 | docs(register): add Windows replay summary audit | PROJECT_STATE |
+| `925f9e50` | 2026-11-22 | docs(closeout): reconcile migration verification evidence | docs/USER_ACTIONS.md UA-077 — добавлено этим коммитом |
+| `69f95f7d` | 2026-11-22 | docs(audit): record PR 96 storage migration findings | PROJECT_STATE |
+| `d9c0d85d` | 2026-11-22 | docs(state): record PR 96 storage migration review | — |
+| `8cbd3e0c` | 2026-11-22 | docs(actions): track PR 96 storage safety blockers | docs/USER_ACTIONS.md UA-079 — добавлено этим коммитом |
+| `b55523be` | 2026-11-22 | docs(register): add PR 96 storage review | PROJECT_STATE |
+| `ec337203` | 2026-11-22 | docs(closeout): record AUD-405 and PR 96 review period | — |
+| `ffda1f19` | 2026-11-22 | docs(register): close out AUD-405 and PR 96 review | PROJECT_STATE |
+| `8b80eff4` | 2026-11-22 | fix(review-queue): validate database query envelopes | PROJECT_STATE |
+| `9d6b1c9d` | 2026-11-22 | fix(review-queue): fail closed on malformed related reads | PROJECT_STATE |
+| `d3187215` | 2026-11-22 | test(review-queue): cover malformed query envelopes | PROJECT_STATE |
+| `0a76269d` | 2026-11-22 | test(review-queue): prevent cleanup on malformed reads | PROJECT_STATE |
+| `5bb199b3` | 2026-11-22 | test(review-queue): assert fail-closed route contract | PROJECT_STATE |
+| `3db7df92` | 2026-11-22 | test(inventory): record review queue regression coverage | PROJECT_STATE |
+| `4aec2622` | 2026-11-22 | docs(audit): record review queue malformed envelope fix | PROJECT_STATE |
+| `19e1c547` | 2026-11-22 | docs(state): record review queue fail-closed fix | — |
+| `2e7362a9` | 2026-11-22 | docs(actions): add review queue runtime acceptance | docs/USER_ACTIONS.md UA-076 — добавлено этим коммитом |
+| `d898c119` | 2026-11-22 | docs(register): add review queue fail-closed audit | — |
+| `afc394d9` | 2026-11-22 | fix(schedule): disable retries on malformed metadata | PROJECT_STATE |
+| `94ae91a3` | 2026-11-22 | test(schedule): disable retry on malformed metadata | PROJECT_STATE |
+| `6978b999` | 2026-11-22 | test(schedule): assert retry metadata fail-closed contract | PROJECT_STATE |
+| `cfe38600` | 2026-11-22 | test(inventory): record schedule metadata regression | PROJECT_STATE |
+| `c7dc4a52` | 2026-11-22 | docs(audit): record schedule retry metadata fix | PROJECT_STATE |
+| `aeab804f` | 2026-11-22 | docs(state): record safe schedule retry metadata | — |
+| `82a88c88` | 2026-11-22 | docs(actions): add schedule metadata acceptance | — |
+| `ce44eaee` | 2026-11-22 | docs(register): add schedule retry metadata audit | — |
+| `42e45469` | 2026-11-22 | fix(billing): reject malformed admin inventory reads | PROJECT_STATE |
+| `e2cc97ed` | 2026-11-22 | test(billing): reject malformed admin inventory reads | PROJECT_STATE |
+| `dfc64df3` | 2026-11-22 | test(schedule): assert account recovery fails closed | PROJECT_STATE |
+| `5e88940e` | 2026-11-22 | test(inventory): record billing and schedule regressions | PROJECT_STATE |
+| `6b36bf3d` | 2026-11-22 | docs(audit): record billing inventory fail-closed fix | PROJECT_STATE |
+| `421a6262` | 2026-11-22 | docs(state): record billing inventory fail-closed fix | — |
+| `e1259e51` | 2026-11-22 | docs(actions): add billing inventory runtime acceptance | docs/USER_ACTIONS.md UA-080 — добавлено этим коммитом |
+| `5daa7667` | 2026-11-22 | docs(register): close out AUD-409 billing read hardening | PROJECT_STATE |
+| `a5a1a370` | 2026-11-22 | docs(closeout): record AUD-409 verification boundary | PROJECT_STATE |
+| `63c38302` | 2026-11-22 | fix(billing): reject malformed subscription and outbox reads | PROJECT_STATE |
+| `b2cd1d44` | 2026-11-22 | test(billing): reject malformed admin subscription inventory | PROJECT_STATE |
+| `6fbcf5bf` | 2026-11-22 | test(billing): reject malformed email outbox health reads | PROJECT_STATE |
+| `0223cb5e` | 2026-11-22 | test(inventory): record malformed billing read regressions | PROJECT_STATE |
+| `066fba1f` | 2026-11-22 | docs(audit): record billing and outbox malformed read fix | PROJECT_STATE |
+| `c0fb9299` | 2026-11-22 | docs(state): record AUD-410 billing read hardening | — |
+| `08c91d0f` | 2026-11-22 | docs(actions): add AUD-410 runtime acceptance | docs/USER_ACTIONS.md UA-081 — добавлено этим коммитом |
+| `11ea72e5` | 2026-11-22 | docs(register): add AUD-410 billing read hardening | — |
+| `f7d6ade5` | 2026-11-22 | fix(storage): reject malformed retention inventory rpc | PROJECT_STATE |
+| `1d78395f` | 2026-11-22 | test(storage): reject malformed retention inventory rpc | PROJECT_STATE |
+| `c8f0835a` | 2026-11-22 | test(inventory): record retention inventory regression | PROJECT_STATE |
+| `c110f859` | 2026-11-22 | docs(audit): record malformed retention inventory fix | PROJECT_STATE |
+| `55831c3a` | 2026-11-22 | docs(state): record AUD-411 retention read hardening | — |
+| `bc9d5494` | 2026-11-22 | docs(actions): include AUD-411 retention runtime gate | docs/USER_ACTIONS.md UA-081 — добавлено этим коммитом |
+| `c51c60d1` | 2026-11-22 | docs(register): add AUD-411 retention inventory hardening | — |
+| `0958b429` | 2026-11-22 | fix(billing): validate financial reconciliation query envelopes | PROJECT_STATE |
+| `78698054` | 2026-11-22 | test(billing): fail closed on malformed reconciliation reads | PROJECT_STATE |
+| `d08d5350` | 2026-11-22 | fix(billing): reject malformed credit purchase history | PROJECT_STATE |
+| `b31b1f4a` | 2026-11-22 | test(billing): reject malformed credit purchase history | PROJECT_STATE |
+| `19c883ab` | 2026-11-22 | test(inventory): record financial reconciliation regressions | PROJECT_STATE |
+| `f042bf92` | 2026-11-22 | docs(audit): record financial reconciliation read hardening | PROJECT_STATE |
+| `65e80aed` | 2026-11-22 | docs(state): record AUD-412 reconciliation hardening | — |
+| `25f9247b` | 2026-11-22 | docs(actions): include AUD-412 financial reconciliation gate | — |
+| `3ebbea3e` | 2026-11-22 | docs(register): add AUD-412 financial read hardening | — |
+| `13d99f9e` | 2026-11-22 | docs(actions): expand storage migration and CI identity blockers | docs/USER_ACTIONS.md UA-082, UA-080 — добавлено этим коммитом |
+| `9526edcf` | 2026-11-22 | docs(register): record storage and CI release blockers | PROJECT_STATE |
+| `b28a6db7` | 2026-11-22 | docs(closeout): record AUD-410 through AUD-412 verification | PROJECT_STATE |
+| `866a8206` | 2026-11-22 | fix(billing): validate payment creation reconciliation reads | PROJECT_STATE |
+| `188a2e95` | 2026-11-22 | test(billing): reject malformed payment reconciliation reads | PROJECT_STATE |
+| `82e84cfe` | 2026-11-22 | test(inventory): record payment reconciliation regression | PROJECT_STATE |
+| `14a5601b` | 2026-11-22 | docs(audit): record payment creation reconciliation read fix | PROJECT_STATE |
+| `b540153b` | 2026-11-22 | docs(state): record AUD-413 payment reconciliation hardening | PROJECT_STATE |
+| `222fc0e4` | 2026-11-22 | docs(actions): include AUD-413 payment reconciliation runtime gate | PROJECT_STATE |
+| `1a36afa5` | 2026-11-22 | docs(register): add AUD-413 payment reconciliation hardening | PROJECT_STATE |
+| `3ddbc228` | 2026-11-22 | docs(actions): update CI and Vercel acceptance status | — |
+| `1e67bee7` | 2026-11-22 | docs(closeout): record AUD-413 and current release checks | — |
+| `12546979` | 2026-11-22 | docs(register): update Vercel and runtime verification status | PROJECT_STATE |
+| `d2a33ef6` | 2026-11-22 | docs(closeout): synchronize AUD-413 final repository state | — |
+| `a0c0bd5d` | 2026-11-22 | docs(register): record final AUD-413 synchronization | PROJECT_STATE |
+| `7b7ddd4c` | 2026-11-22 | fix(billing): reject duplicate subscription reconciliation matches | PROJECT_STATE |
+| `b9a95230` | 2026-11-22 | test(billing): cover duplicate local payment reconciliation rows | PROJECT_STATE |
+| `b64d0e69` | 2026-11-22 | test(billing): ensure duplicate fixture uses distinct local IDs | PROJECT_STATE |
+| `5047f749` | 2026-11-22 | test(inventory): record duplicate payment match regression | PROJECT_STATE |
+| `5edd0903` | 2026-11-22 | docs(audit): record duplicate payment reconciliation ambiguity | PROJECT_STATE |
+| `b6e211e0` | 2026-11-22 | docs(owner-actions): add AUD-414 runtime acceptance | docs/USER_ACTIONS.md UA-083 — добавлено этим коммитом |
+| `0960f240` | 2026-11-22 | docs(state): close out duplicate payment reconciliation audit | — |
+| `98d17762` | 2026-11-22 | docs(register): record AUD-414 and final synchronization | PROJECT_STATE |
+| `9e8c966a` | 2026-11-22 | docs(state): add final AUD-414 verification receipt | — |
+| `7661695f` | 2026-11-22 | docs(register): finalize AUD-414 closeout receipt | PROJECT_STATE |
+| `8f8c8869` | 2026-11-22 | docs(audit): record owner-reported AUD-414 runtime acceptance | — |
+| `2410111d` | 2026-11-22 | docs(owner-actions): close AUD-414 local runtime gate | — |
+| `c9775f1d` | 2026-11-22 | docs(state): record AUD-414 owner runtime acceptance | — |
+| `51af4626` | 2026-11-22 | docs(register): record AUD-414 runtime evidence | PROJECT_STATE |
+| `7099c6fc` | 2026-11-22 | fix(admin): report truncated reservation queue | PROJECT_STATE |
+| `15d5baec` | 2026-11-22 | test(admin): cover reservation queue truncation | PROJECT_STATE |
+| `f0c784b5` | 2026-11-22 | test(inventory): register reservation truncation regression | PROJECT_STATE |
+| `858eff56` | 2026-11-22 | docs(audit): record reservation queue truncation fix | PROJECT_STATE |
+| `2862f43d` | 2026-11-22 | docs(state): record AUD-415 reservation truncation fix | — |
+| `bea7a223` | 2026-11-22 | docs(actions): add UA-084 focused runtime acceptance | docs/USER_ACTIONS.md UA-084 — добавлено этим коммитом |
+| `52ac1522` | 2026-11-22 | docs(register): register AUD-415 financial queue fix | — |
+| `a6f0e0c9` | 2026-11-22 | fix(admin): scope task truncation to affected batch | PROJECT_STATE |
+| `71f7ffe7` | 2026-11-22 | test(admin): scope task truncation regression by batch | PROJECT_STATE |
+| `e3c7b44b` | 2026-11-22 | test(inventory): register scoped task truncation regression | PROJECT_STATE |
+| `c06b5724` | 2026-11-22 | docs(audit): record scoped task truncation fix | PROJECT_STATE |
+| `3dd80880` | 2026-11-22 | docs(state): record AUD-416 scoped task truncation | — |
+| `8967c0c5` | 2026-11-22 | docs(actions): add UA-085 scoped task runtime acceptance | docs/USER_ACTIONS.md UA-085 — добавлено этим коммитом |
+| `91b86236` | 2026-11-22 | docs(register): register AUD-416 scoped task truncation | PROJECT_STATE |
+| `5cc49fdf` | 2026-11-22 | docs(state): close out AUD-415 and AUD-416 verification | — |
+| `3737073a` | 2026-11-22 | docs(actions): record current CI runner and Vercel blockers | — |
+| `3c6f23a8` | 2026-11-22 | docs(register): synchronize AUD-415/AUD-416 closeout | — |
+| `64f2bdef` | 2026-11-22 | fix(admin): report truncated payment creation queue | PROJECT_STATE |
+| `ff5d92c3` | 2026-11-22 | test(admin): cover payment creation queue truncation | PROJECT_STATE |
+| `7d8d946e` | 2026-11-22 | test(admin): update payment request inventory | PROJECT_STATE |
+| `8b69e146` | 2026-11-22 | docs(audit): record payment creation queue truncation fix | PROJECT_STATE |
+| `fa9db971` | 2026-11-22 | docs(state): record AUD-417 payment queue fix | — |
+| `21804fea` | 2026-11-22 | docs(actions): add UA-086 payment queue regression | docs/USER_ACTIONS.md UA-086 — добавлено этим коммитом |
+| `aeed8657` | 2026-11-22 | docs(register): index AUD-417 queue truncation | PROJECT_STATE |
+| `0052443c` | 2026-11-22 | docs(state): close out AUD-417 work period | — |
+| `001ff9ef` | 2026-11-22 | docs(register): finalize AUD-417 synchronization | — |
+| `817ccb0d` | 2026-11-22 | docs(register): correct AUD-417 closeout parent SHA | PROJECT_STATE |
+| `3149361b` | 2026-11-22 | fix(admin): fail closed on capped reservation match reads | PROJECT_STATE |
+| `095ac7f6` | 2026-11-22 | fix(billing): reject capped payment match queries | PROJECT_STATE |
+| `2e676b0e` | 2026-11-22 | test(admin): cover capped reservation match reads | PROJECT_STATE |
+| `ca3ee793` | 2026-11-22 | test(billing): cover capped payment match reads | PROJECT_STATE |
+| `1af375d1` | 2026-11-22 | test: update inventory for bounded reconciliation reads | PROJECT_STATE |
+| `e81d24fc` | 2026-11-22 | docs(audit): record bounded reconciliation read fix | PROJECT_STATE |
+| `80fe240d` | 2026-11-22 | docs(actions): record AUD-418 runtime acceptance | docs/USER_ACTIONS.md UA-087 — добавлено этим коммитом |
+| `f746c80e` | 2026-11-22 | docs(state): close out AUD-418 reconciliation fix | — |
+| `b65c06e1` | 2026-11-22 | docs(register): index AUD-418 reconciliation guard | — |
+| `649f6b7a` | 2026-11-22 | fix(admin): fail closed at REST row cap | PROJECT_STATE |
+| `3672f618` | 2026-11-22 | fix(billing): fail closed at REST row cap | PROJECT_STATE |
+| `39ace6f2` | 2026-11-22 | test(admin): exercise exact REST row cap | PROJECT_STATE |
+| `4a4d7faa` | 2026-11-22 | test(billing): exercise exact REST row cap | PROJECT_STATE |
+| `0fd7a7ec` | 2026-11-22 | docs(audit): clarify REST cap boundary in AUD-418 | — |
+| `18ddcfc2` | 2026-11-22 | refactor(admin): make REST cap sentinel explicit | PROJECT_STATE |
+| `cd537c3c` | 2026-11-22 | refactor(billing): make REST cap sentinel explicit | PROJECT_STATE |
+| `d834a40d` | 2026-11-22 | docs(audit): include final REST cap corrections | PROJECT_STATE |
+| `0848b59a` | 2026-11-22 | docs(actions): clarify AUD-418 REST cap acceptance | — |
+| `31e4226c` | 2026-11-22 | docs(state): correct AUD-418 REST cap boundary | — |
+| `72f8fcac` | 2026-11-22 | docs(state): correct AUD-418 payment source SHA | — |
+| `fb2be565` | 2026-11-22 | docs(register): synchronize AUD-418 cap correction | PROJECT_STATE |
+| `ce4d0aba` | 2026-11-22 | docs(actions): record AUD-418 runner and deployment blockers | docs/USER_ACTIONS.md UA-087 — добавлено этим коммитом |
+| `a609bb3d` | 2026-11-22 | docs(state): record AUD-418 final verification receipt | — |
+| `f3b89191` | 2026-11-22 | docs(register): finalize AUD-418 verification receipt | PROJECT_STATE |
+| `07acd29f` | 2026-11-22 | fix(admin): reject null deletion inventory lists | PROJECT_STATE |
+| `8f82af51` | 2026-11-22 | test(admin): cover null deletion inventory lists | PROJECT_STATE |
+| `7e0de2be` | 2026-11-22 | test: update inventory for deletion list validation | PROJECT_STATE |
+| `725a7648` | 2026-11-22 | docs(audit): record null deletion inventory guard | PROJECT_STATE |
+| `84b34915` | 2026-11-22 | docs(actions): record AUD-419 runtime acceptance | docs/USER_ACTIONS.md UA-088 — добавлено этим коммитом |
+| `d365ae04` | 2026-11-22 | docs(state): record AUD-419 inventory integrity fix | — |
+| `5f168f28` | 2026-11-22 | docs(register): index AUD-419 null list guard | PROJECT_STATE |
+| `ed5bceab` | 2026-11-22 | fix(admin): expose deletion inventory truncation safely | PROJECT_STATE |
+| `4b144881` | 2026-11-22 | fix(admin): distinguish auth denial from DB outage | PROJECT_STATE |
+| `f3cc3a33` | 2026-11-22 | test(admin): cover DB outage and malformed auth lookup | PROJECT_STATE |
+| `ea8ed10b` | 2026-11-22 | test: update inventory for admin DB error mapping | PROJECT_STATE |
+| `dfe751db` | 2026-11-22 | docs(audit): record admin auth DB error mapping | PROJECT_STATE |
+| `27f6dc88` | 2026-11-22 | docs(audit): reconcile AUD-419 with later inventory work | — |
+| `44423470` | 2026-11-22 | docs(audit): add AUD-420 publication receipt | PROJECT_STATE |
+| `af92eae1` | 2026-11-22 | docs(actions): update deletion acceptance and add AUD-421 | docs/USER_ACTIONS.md UA-089 — добавлено этим коммитом |
+| `3394b4b1` | 2026-11-22 | docs(state): synchronize AUD-420 and AUD-421 closeout | — |
+| `77d46da0` | 2026-11-22 | docs(register): index AUD-420 and AUD-421 | — |
+| `82986881` | 2026-11-22 | feat(admin): add account deletion inventory panel | PROJECT_STATE |
+| `5c77e59f` | 2026-11-22 | feat(admin): expose deletion inventory tab | PROJECT_STATE |
+| `b08f4771` | 2026-11-22 | test(admin): cover deletion inventory panel safety | PROJECT_STATE |
+| `d1120e2f` | 2026-11-22 | fix(admin UI): clear stale deletion inventory on error | PLAN_14_DAYS |
+| `7ec3871f` | 2026-11-22 | test(admin): correct deletion panel read-only assertion | PROJECT_STATE |
+| `5530f902` | 2026-11-22 | fix(admin UI): validate deletion inventory payload | PROJECT_STATE |
+| `95ecb061` | 2026-11-22 | ui(admin): mention deletion inventory section | PROJECT_STATE |
+| `25f92412` | 2026-11-22 | docs(audit): record deletion inventory admin UI | PROJECT_STATE |
+| `ad2a77f1` | 2026-11-22 | docs(audit): record AUD-422 UI integration | PROJECT_STATE |
+| `02704e1a` | 2026-11-22 | docs(actions): update deletion UI acceptance and add UA-090 | docs/USER_ACTIONS.md UA-090 — добавлено этим коммитом |
+| `05e936cd` | 2026-11-22 | docs(state): close out AUD-422 admin deletion panel | PLAN_14_DAYS |
+| `2b13f46b` | 2026-11-22 | docs(register): index AUD-422 deletion admin panel | PROJECT_STATE |
+| `6460b0b6` | 2026-11-22 | docs(actions): record AUD-422 runner and quota receipt | docs/USER_ACTIONS.md UA-088, UA-089, UA-090 — добавлено этим коммитом |
+| `15443575` | 2026-11-22 | docs(state): record final AUD-422 CI and deployment status | PLAN_14_DAYS |
+| `3d676a04` | 2026-11-22 | docs(register): finalize AUD-419 through AUD-422 | PLAN_14_DAYS |
+| `f500b172` | 2026-11-22 | test: document admin-only email outbox 5xx exemptions | PROJECT_STATE |
+| `75a163bf` | 2026-11-22 | docs(audit): record admin email outbox 5xx exemptions | PLAN_14_DAYS |
+| `2bd415fd` | 2026-11-22 | docs(actions): add AUD-423 local runtime acceptance | docs/USER_ACTIONS.md UA-091 — добавлено этим коммитом |
+| `57cecce5` | 2026-11-22 | docs(state): record AUD-423 findings and runtime gate | PLAN_14_DAYS |
+| `adfffae4` | 2026-11-22 | docs(register): index AUD-423 payment error inventory audit | PLAN_14_DAYS |
+| `033820b2` | 2026-11-22 | docs(plan): план на 14 дней и задания владельцу на старт (UA-092..094) | docs/USER_ACTIONS.md UA-092, UA-093, UA-094 — добавлено этим коммитом |
+| `bae65bda` | 2026-11-22 | feat(deploy): файлы развёртывания на один VPS и страж их соответствия коду | PLAN_14_DAYS |
+| `cc3667c9` | 2026-11-22 | test(docs): страж записей переведён на план 14 дней; тест согласия приведён к политике fail-closed | PLAN_14_DAYS |
+| `9ea4fa81` | 2026-11-22 | docs(plan): записаны проведённые мутации, долг до тега и незакрытые падения | PLAN_14_DAYS |
+| `093e7761` | 2026-11-22 | feat(deploy): раннер миграций с журналом и защитой от изменённых файлов | PLAN_14_DAYS |
+| `7121c5e1` | 2026-11-22 | docs(plan): названы SHA коммитов раннера и записи результатов | PLAN_14_DAYS |
+| `88f98475` | 2026-11-22 | feat(deploy): бэкап базы с проверкой читаемости, контролем срока и удалением старых копий | PLAN_14_DAYS |
+| `acacfd6f` | 2026-11-22 | docs(plan): бэкап отмечен как сделанный без живой проверки восстановления | PLAN_14_DAYS |
+| `be09d1f2` | 2026-11-22 | docs(plan): названы SHA коммитов бэкапа и записи плана | PLAN_14_DAYS |
+| `3aad69ad` | 2026-11-22 | feat(deploy): проверка живости для монитора с настоящим HTTP-запросом в тестах | PLAN_14_DAYS |
+| `4aa29065` | 2026-11-22 | docs(plan): названы SHA мониторинга и записи плана | PLAN_14_DAYS |
+| `addc6edd` | 2026-11-22 | test(security): страж «секреты не уезжают в бандл фронтенда» | PLAN_14_DAYS |
+| `e3389504` | 2026-11-22 | docs(plan): названы SHA стража бандла и записи плана | PLAN_14_DAYS |
+| `98753dce` | 2026-11-22 | test(security): инвентарь лимитеров входа, регистрации и оплаты поимённо | PLAN_14_DAYS |
+| `99efb3fe` | 2026-11-22 | docs(plan): названы SHA инвентаря лимитеров | PLAN_14_DAYS |
+| `4d8e7570` | 2026-11-22 | docs(plan): исправлен выдуманный SHA и записана сама ошибка | PLAN_14_DAYS |
+| `0f6906b9` | 2026-11-22 | docs(plan): названы SHA записи плана и исправления SHA | PLAN_14_DAYS |
+| `b359b169` | 2026-11-22 | test(security): RLS-контракт по миграциям — владелец строки и отсутствие открытых политик | PLAN_14_DAYS |
+| `81a5f98c` | 2026-11-22 | docs(plan): названы SHA RLS-контракта и состояние грантов | — |
+| `60e81e7a` | 2026-11-22 | docs(plan): назван SHA предыдущей записи плана | — |
+| `561f507d` | 2026-11-22 | test(docs): документационный коммит сам является записью и не требует следующего | PLAN_14_DAYS |
+| `6248cf99` | 2026-11-22 | test(security): заголовки безопасности проверены на живой точке входа | PLAN_14_DAYS |
+| `0d781117` | 2026-11-22 | docs(plan): назван SHA проверки заголовков и её живой результат | — |
+| `81511e02` | 2026-11-22 | docs(plan): назван SHA исправления стража записей | — |
+| `0c8e58f8` | 2026-11-22 | test(worker): отдельная точка входа удаления аккаунтов проверена запуском | PLAN_14_DAYS |
+| `7253dc6d` | 2026-11-22 | docs(plan): назван SHA проверки запуска воркера удаления | — |
+| `c531da58` | 2026-11-22 | test(worker): воркер публикаций проверен настоящим HTTP-вызовом и выживанием после отказа | PLAN_14_DAYS |
+| `e3e6b63e` | 2026-11-22 | docs(plan): назван SHA проверки воркера публикаций | — |
+| `b9844a56` | 2026-11-22 | docs(plan): сборка фронтенда и чистый dist зафиксированы как проверенные | — |
+| `3c7e5f7f` | 2026-11-22 | test(security): собранный бандл проверяется на секреты после vite build | PLAN_14_DAYS |
+| `62caa696` | 2026-11-22 | docs(plan): миграции прогнаны на настоящем PostgreSQL 18.6 | PLAN_14_DAYS |
+| `34cc4e48` | 2026-11-22 | feat(deploy): проверка миграций на временном кластере одной командой | PLAN_14_DAYS |
+| `d9eda05d` | 2026-11-22 | docs(plan): названы SHA проверки миграций и обновлён статус | — |
+| `52fd498b` | 2026-11-22 | docs(plan): назван SHA проверки собранного бандла | — |
+| `624e792e` | 2026-11-22 | fix(admin): очередь финансов падала на полном батче задач (batch вне области видимости) | PLAN_14_DAYS |
+| `81298917` | 2026-11-22 | docs(plan): точные числа полного прогона после исправления | PLAN_14_DAYS |
+| `eee1e5de` | 2026-11-22 | docs(plan): названы SHA исправления очереди финансов | — |
+| `33813892` | 2026-11-22 | test: восстановлены 14 проверок админ-платежей и добавлен страж разбора тестовых файлов | PLAN_14_DAYS |
+| `e8f17513` | 2026-11-22 | docs(plan): итог прогона 1521/1525 и оставшийся долг | — |
+| `53b2545f` | 2026-11-22 | docs(plan): назван SHA восстановленных тестов админ-платежей | — |
+| `1174e969` | 2026-11-22 | test(admin): ложное падение инвентаря подписок — проверка считала чтения middleware | PLAN_14_DAYS |
+| `5c2137ba` | 2026-11-23 | fix(auth): у отказа регистрации появился код и переводы; запись кириллицы приведена к факту | PLAN_14_DAYS |
+| `65c21b3f` | 2026-11-23 | docs(plan): названы SHA кода регистрации и записи кириллицы | — |
+| `ecd701a2` | 2026-11-23 | test(schedule): проверка приведена к валидирующей пагинации и запрещает тихий пустой календарь | PLAN_14_DAYS |
+| `c1d89ebb` | 2026-11-23 | docs(actions): заголовки UA-092..094 приведены к формату стража; полный прогон 1525/1525 | docs/USER_ACTIONS.md UA-092, UA-093, UA-094 — добавлено этим коммитом |
+| `78ac3350` | 2026-11-23 | docs(plan): названы SHA правок расписания и заголовков действий | — |
+| `fbfe9fa8` | 2026-11-23 | feat(deploy): пример окружения для compose и пошаговое развёртывание для владельца | docs/USER_ACTIONS.md UA-095, UA-092 — добавлено этим коммитом |
+| `9cc05bd4` | 2026-11-23 | test(env): значения примера окружения проверяются детектором заглушек | PLAN_14_DAYS |
+| `a6359fc2` | 2026-11-23 | docs(plan): названы SHA примера окружения и проверки заглушек | — |
+| `acfcd772` | 2026-11-23 | test(deploy): префикс API согласован между примером, Caddy, образом и compose | PLAN_14_DAYS |
+| `aa2480f2` | 2026-11-23 | test(inventory): baseline приведён к факту после новых проверок сборки | PLAN_14_DAYS |
+| `0bc78a2b` | 2026-11-23 | docs(actions): сервер заказан, ждём активацию (UA-096) | docs/USER_ACTIONS.md UA-096, UA-095 — добавлено этим коммитом |
+| `4b9715fd` | 2026-11-23 | fix(pinterest): старт подключения сохраняет префикс API на сервере | PLAN_14_DAYS |
+| `5f1ed377` | 2026-11-23 | docs(plan): назван SHA исправления старта подключения Pinterest | — |
+| `9d126a57` | 2026-11-23 | docs(actions): адрес возврата Pinterest для нового домена (UA-097) | docs/USER_ACTIONS.md UA-097 — добавлено этим коммитом |
+| `4cd258f8` | 2026-11-23 | feat(deploy): проверка бэкапа восстановлением в пустой кластер | PLAN_14_DAYS |
+| `27fa6dff` | 2026-11-23 | docs(plan): назван SHA проверки бэкапа | — |
+| `a9285c7a` | 2026-11-23 | fix(web): адрес API без двойного слэша и сборка без старого хостинга | PLAN_14_DAYS |
+| `29d13118` | 2026-11-23 | docs(plan): назван SHA правок адреса API и гейтов сборки | — |
+| `f915c760` | 2026-11-23 | docs(owner): пошаговые действия простым языком и исправленная установка Docker | PLAN_14_DAYS |
+| `1f7e9483` | 2026-11-23 | docs(plan): минимальный набор сервисов Supabase и план на 4 ГБ памяти | PLAN_14_DAYS |
+| `bbc9d766` | 2026-11-23 | refactor(web): удалены демонстрационные данные интерфейса | PLAN_14_DAYS |
+| `1f6b3971` | 2026-11-23 | docs(legal): политика сверена с кодом (хранение, сроки удаления, подрядчики) | PLAN_14_DAYS |
+| `b4401d94` | 2026-11-23 | docs(owner): сценарий видео для Pinterest под Trial | PLAN_14_DAYS |
+| `6b252757` | 2026-11-23 | fix(auth): коды ошибок сброса пароля и подтверждения почты, инструкция SPF/DKIM | PLAN_14_DAYS |
+| `629a6ae3` | 2026-11-23 | docs(plan): названы SHA сессии подготовки к серверу | — |
+| `f98d6ddb` | 2026-11-23 | fix(guard): markdown вне docs считаетcя документацией, а не поведением | PLAN_14_DAYS |
+| `54a704e2` | 2026-11-23 | feat(image): сжатие картинок пинов до 500 КБ через sharp перед сохранением | PLAN_14_DAYS |
+| `46ca4b57` | 2026-11-23 | docs(plan): назван SHA сжатия изображений | — |
+| `dba665fd` | 2026-11-23 | docs(plan): назван SHA правки стража документации | — |
+| `a346b8d8` | 2026-11-24 | feat(deploy): минимальный self-hosted Supabase под AdminVPS Start и факты в политике | PLAN_14_DAYS |
+| `2104fe8c` | 2026-11-24 | fix(pricing): убраны обещания несуществующих функций; честная аналитика на лендинге | PLAN_14_DAYS |
+| `b53b94b5` | 2026-11-24 | feat(recommendations): ежедневные AI-рекомендации за флагом; снимки трендов; честная документация env | PLAN_14_DAYS |
+| `47650c65` | 2026-11-24 | docs(plan): назван SHA ежедневных рекомендаций | — |
+| `a18c58c1` | 2026-11-24 | feat(diag): статус HTTP-ответа AI-провайдера в журнале отказов | PLAN_14_DAYS |
+| `d1b9231e` | 2026-11-24 | feat(generation): автоматическая замена снятой модели изображений самой дешёвой доступной | PROJECT_STATE |
+| `09efa25f` | 2026-12-01 | docs: add PinPosy production readiness execution plan | — |
+| `a20d9f8c` | 2026-12-01 | docs: clarify Pinterest Trial and Standard demo requirements | — |
+| `2bda98ce` | 2026-12-01 | docs: record Trial sandbox PR review gate | — |
+| `fff3d306` | 2026-12-01 | fix(gptunnel): parse provider image model parameter schema | PLAN_14_DAYS |
+| `a4b4feeb` | 2026-12-01 | fix(generation): select fallback model for requested aspect ratio | PLAN_14_DAYS |
+| `7b239139` | 2026-12-01 | test(gptunnel): cover provider image model schema fallback | PLAN_14_DAYS |
+| `b94e7094` | 2026-12-01 | test(inventory): include image model schema regressions | PLAN_14_DAYS |
+| `1d441cc4` | 2026-12-01 | docs(audit): record GPTunnel model schema fallback fix | — |
+| `06ad00ae` | 2026-12-01 | docs(state): sync current main and AUD-424 status | — |
+| `58db9faa` | 2026-12-01 | docs(actions): add runtime acceptance for AUD-424 | docs/USER_ACTIONS.md UA-098 — добавлено этим коммитом |
+| `5e0a7f1e` | 2026-12-01 | docs(register): register AUD-424 schema fallback fix | — |
+| `f72e866f` | 2026-12-01 | test(inventory): reconcile existing AI provider declarations | PLAN_14_DAYS |
+| `bcc77d76` | 2026-12-01 | test(api): avoid shared random port collisions in backend harness | PLAN_14_DAYS |
+| `b130d39f` | 2026-12-01 | ci: fetch full history for backend integrity checks | PLAN_14_DAYS |
+| `8f572768` | 2026-12-01 | ci: fetch full history for backend integrity checks | PLAN_14_DAYS |
+| `0a9ea3f1` | 2026-12-01 | ci: fetch full history for backend integrity checks | PLAN_14_DAYS |
+| `b23b3da5` | 2026-12-01 | docs(plan): record AUD-424 and CI test harness corrections | — |
+| `592fddc8` | 2026-12-01 | docs(state): record CI findings and AUD-425 corrections | — |
+| `30e80d01` | 2026-12-01 | docs(actions): add CI recheck steps for AUD-425 | docs/USER_ACTIONS.md UA-099, UA-098 — добавлено этим коммитом |
+| `3335c4f6` | 2026-12-01 | ci(postgres): provision Supabase roles and apply migrations through 167 | PLAN_14_DAYS |
+| `b6ede648` | 2026-12-01 | test(postgres): align upgrade fixture role setup comment | PLAN_14_DAYS |
+| `d2c2513f` | 2026-12-01 | fix(db-test): extend disposable PostgreSQL replay through migration 167 | PLAN_14_DAYS |
+| `58e174cc` | 2026-12-01 | test(db): require CI migration chain through 167 | PLAN_14_DAYS |
+| `68a9e963` | 2026-12-01 | test(db): verify canonical migrations through 167 | PLAN_14_DAYS |
+| `9768d636` | 2026-12-01 | fix(logging): expose safe address-in-use error code | PLAN_14_DAYS |
+| `2e4d938d` | 2026-12-01 | test(logging): assert safe address-in-use diagnostics | PLAN_14_DAYS |
+| `06a1d087` | 2026-12-01 | docs(plan): record PostgreSQL CI role and migration fixes | — |
+| `a97c7abd` | 2026-12-01 | test(db): guard Supabase role provisioning in CI | PLAN_14_DAYS |
+| `8ae1f945` | 2026-12-01 | test(inventory): record PostgreSQL role provisioning regression | PLAN_14_DAYS |
+| `13815d5c` | 2026-12-01 | docs(audit): record backend CI root causes and corrections | — |
+| `c12cfad3` | 2026-12-01 | docs(plan): record final AUD-425 regression and inventory commits | — |
+| `d5b0c47f` | 2026-12-01 | docs(audit): correct inventory count from CI evidence | — |
+| `3bfad0b2` | 2026-12-01 | docs(state): sync AUD-425 PostgreSQL and CI status | — |
+| `6c665ff9` | 2026-12-01 | docs(actions): update backend inventory acceptance count | — |
+| `e6546774` | 2026-12-01 | docs(register): register AUD-425 CI corrections | — |
+| `e6df54f8` | 2026-12-01 | test(db): guard full migration replay in PostgreSQL CI | PLAN_14_DAYS |
+| `9d9ac77a` | 2026-12-01 | docs(plan): record final PostgreSQL CI contract guard | — |
+| `6a65708e` | 2026-12-01 | fix(test-db): use supported maintenance database option | PLAN_14_DAYS |
+| `3d05d09a` | 2026-12-01 | test(test-db): guard supported disposable database options | PLAN_14_DAYS |
+| `5b8b022a` | 2026-12-01 | docs(plan): record disposable PostgreSQL option fix | — |
+| `78e97813` | 2026-12-01 | test(test-db): assert disposable clone isolation and cleanup | PLAN_14_DAYS |
+| `b28f4c9b` | 2026-12-01 | docs(plan): record disposable concurrency isolation guard | — |
+| `e690cba9` | 2026-12-01 | test(test-db): correct maintenance database command assertion | PLAN_14_DAYS |
+| `d953c3d4` | 2026-12-01 | docs(audit): distinguish Pinterest Trial and API Sandbox video support | — |
+| `ae72c67b` | 2026-12-01 | docs(plan): record disposable DB assertion correction | — |
+| `42252432` | 2026-12-01 | test(test-db): assert exact supported PostgreSQL commands | PLAN_14_DAYS |
+| `bcc2571d` | 2026-12-01 | docs(plan): record Pinterest Trial and video requirements review | — |
+| `c86dd74f` | 2026-12-01 | docs(state): record Pinterest Trial and API Sandbox findings | — |
+| `7395d019` | 2026-12-01 | docs(register): register Pinterest Trial and video audit | — |
+| `efd09d38` | 2026-12-01 | docs(plan): record exact PostgreSQL command assertions | — |
+| `8eeb91ca` | 2026-12-01 | test(test-db): use exact disposable database isolation assertions | PROJECT_STATE |
+| `fb631463` | 2026-12-01 | docs(audit): append disposable PostgreSQL CI failure and fix | — |
+| `526a2b8a` | 2026-12-01 | docs(state): record disposable PostgreSQL CI follow-up | — |
+| `d2844e79` | 2026-12-01 | docs(actions): update current backend CI acceptance target | docs/USER_ACTIONS.md UA-099 — добавлено этим коммитом |
+| `889dc0ea` | 2026-12-01 | docs(register): append disposable PostgreSQL runner follow-up | — |
+| `e3a2ee39` | 2026-12-01 | docs(plan): record exact disposable database assertions | — |
+| `92657b3f` | 2026-12-01 | test(db): allow explicit private Docker bridge for CI fixture | PLAN_14_DAYS |
+| `bb022a5c` | 2026-12-01 | ci(postgres): explicitly allow private service bridge address | PLAN_14_DAYS |
+| `afe4f7cd` | 2026-12-01 | test(db): guard explicit Docker bridge allowlist | PLAN_14_DAYS |
+| `6690cae3` | 2026-12-01 | docs(plan): record explicit Docker bridge allowlist changes | — |
+| `fdf67153` | 2026-12-01 | test(db): make Docker bridge guard assertions exact and scoped | PLAN_14_DAYS |
+| `b6f54931` | 2026-12-01 | docs(plan): record Docker bridge regression test binding | — |
+| `13f87041` | 2026-12-01 | test(db): correct Docker bridge pattern literal assertion | PLAN_14_DAYS |
+| `95f317af` | 2026-12-01 | docs(plan): record Docker bridge assertion correction | — |
+| `6bf2fff8` | 2026-12-01 | test(db): repair Docker bridge allowlist assertion | PROJECT_STATE |
+| `ce295302` | 2026-12-01 | docs(audit): record Docker bridge CI guard correction | — |
+| `b4fd91b2` | 2026-12-01 | docs(state): record explicit Docker bridge CI guard | — |
+| `0585d984` | 2026-12-01 | docs(actions): update PostgreSQL CI networking acceptance | — |
+| `8fe2f3b6` | 2026-12-01 | docs(register): append Docker bridge CI guard follow-up | — |
+| `48b96fe6` | 2026-12-01 | docs(plan): record Docker bridge test block correction | — |
+| `eaf181b4` | 2026-12-01 | test(db): repair Docker bridge safety contract block | PLAN_14_DAYS |
+| `6e51c5d5` | 2026-12-01 | docs(plan): record repaired Docker bridge guard test block | — |
+| `4f9a531f` | 2026-12-01 | ci(postgres): document narrow Docker bridge opt-in | PLAN_14_DAYS |
+| `64ce3d08` | 2026-12-01 | docs(plan): record Docker bridge CI workflow comment | — |
+| `fd77fc07` | 2026-12-01 | test(db): remove orphaned Docker guard assertions | PLAN_14_DAYS |
+| `184943a7` | 2026-12-01 | docs(plan): record orphan assertion cleanup correction | — |
+| `73cdd942` | 2026-12-01 | test(db): remove orphaned Docker guard assertion tail | PLAN_14_DAYS |
+| `7d96f69a` | 2026-12-01 | docs(plan): record final Docker guard test reconstruction | — |
+| `fb949d40` | 2026-12-01 | test(db): rebuild Docker bridge guard regression block | PLAN_14_DAYS |
+| `050d962d` | 2026-12-01 | docs(plan): record complete Docker bridge contract test | — |
+| `a8a75312` | 2026-12-01 | ci(postgres): clarify private bridge allowlist boundary | PLAN_14_DAYS |
+| `6a0b6a7d` | 2026-12-01 | docs(plan): record Docker bridge workflow boundary | — |
+| `12cddae5` | 2026-12-01 | test(auth): derive reset token hash from unique fixture user | PLAN_14_DAYS |
+| `c85bfcf4` | 2026-12-01 | test(auth): guard unique password reset concurrency fixtures | PLAN_14_DAYS |
+| `9c358a0b` | 2026-12-01 | docs(plan): record unique auth recovery concurrency fixture | — |
+| `71d47f53` | 2026-12-01 | ci(postgres): document unique auth race fixture isolation | PROJECT_STATE |
+| `d572eee3` | 2026-12-01 | docs(audit): record auth recovery concurrency fixture collision | — |
+| `d0fe6199` | 2026-12-01 | docs(state): record auth recovery concurrency fixture fix | — |
+| `5ecc2262` | 2026-12-01 | docs(actions): update auth concurrency fixture acceptance | — |
+| `e71db65d` | 2026-12-01 | docs(register): append auth recovery fixture fix | — |
+| `170fe403` | 2026-12-01 | docs(plan): record auth recovery race fixture isolation | — |
+| `c38cb8da` | 2026-12-01 | test(docs): accept full commit hashes in the session plan | PLAN_14_DAYS |
+| `80864e4b` | 2026-12-01 | test(inventory): record PostgreSQL safety contract assertions | PLAN_14_DAYS |
+| `f2f0799a` | 2026-12-01 | docs(plan): record full SHA matcher and inventory reconciliation | — |
+| `ef0189e6` | 2026-12-01 | test(docs): cover full and abbreviated session commit IDs | PLAN_14_DAYS |
+| `5a9118fb` | 2026-12-01 | test(inventory): include full SHA chronology regression | PLAN_14_DAYS |
+| `fd9cf187` | 2026-12-01 | docs(plan): record chronology matcher regression and inventory | — |
+| `d7f66a06` | 2026-12-01 | ci: document full-history requirement for chronology guard | PLAN_14_DAYS |
+| `491bf1bf` | 2026-12-01 | docs(plan): record full SHA matcher and workflow commits | — |
+| `60128eae` | 2026-12-01 | ci: document exact-checkout documentation and inventory guards | PROJECT_STATE |
+| `d14c407e` | 2026-12-01 | docs(plan): record backend exact-checkout workflow | — |
+| `c70e40ab` | 2026-12-01 | test(auth): supply required consent in email verification E2E | PLAN_14_DAYS |
+| `5537fdb6` | 2026-12-01 | docs(plan): reconcile prior main commits and email E2E consent fix | — |
+| `f66d46bc` | 2026-12-01 | test(auth): document server-side consent in email E2E | PROJECT_STATE |
+| `84705fc5` | 2026-12-01 | docs(audit): record PostgreSQL pass and remaining backend CI fixes | — |
+| `d111465d` | 2026-12-01 | docs(state): record final backend chronology and E2E fixes | — |
+| `28b235f7` | 2026-12-01 | docs(actions): update final backend acceptance target | — |
+| `cfa35398` | 2026-12-01 | docs(register): record PostgreSQL success and final backend fixes | — |
+| `cde7e474` | 2026-12-01 | docs(plan): record email verification E2E consent update | — |
+| `1980034d` | 2026-12-01 | docs(plan): reconcile admin DB and pagination commits | — |
+| `e5441797` | 2026-12-01 | ci: disable persisted checkout credentials for backend tests | PROJECT_STATE |
+| `cb5b8cb0` | 2026-12-01 | docs(audit): record second chronology reconciliation and checkout hardening | — |
+| `94f425e8` | 2026-12-01 | docs(state): record second chronology reconciliation | — |
+| `3c17a85c` | 2026-12-01 | docs(actions): update backend acceptance and checkout security | — |
+| `12dc15b1` | 2026-12-01 | docs(register): append chronology and checkout hardening | — |
+| `a820d6fe` | 2026-12-01 | docs(plan): record credential-free backend test checkout | — |
+| `0298d712` | 2026-12-01 | docs(plan): reconcile REST row-cap and payment match commits | — |
+| `e4a1f801` | 2026-12-01 | ci: document complete session history requirement | PLAN_14_DAYS |
+| `5c1a18dd` | 2026-12-01 | docs(plan): reconcile remaining REST-cap and queue commits | — |
+| `12042f5c` | 2026-12-01 | ci: clarify full-history REST-cap chronology coverage | PLAN_14_DAYS |
+| `f339f533` | 2026-12-01 | docs(plan): reconcile remaining historical implementation commits | — |
+| `d1017b78` | 2026-12-01 | ci: document complete historical chronology coverage | PROJECT_STATE |
+| `a32c84c0` | 2026-12-01 | docs(audit): record exhaustive 714-commit chronology reconciliation | — |
+| `f315703c` | 2026-12-01 | docs(state): record exhaustive 714-commit chronology pass | — |
+| `f56feefb` | 2026-12-01 | docs(actions): update chronology and CI acceptance target | — |
+| `99ab86ff` | 2026-12-01 | docs(register): record exhaustive chronology reconciliation | — |
+| `dc811863` | 2026-12-01 | docs(plan): record exhaustive chronology workflow guard | — |
+| `bc1ebffa` | 2026-12-01 | docs(plan): correct chronology comparison count to 716 | — |
+| `2f263d94` | 2026-12-01 | docs(audit): record zero-missing 716-commit preflight | — |
+| `d0e66797` | 2026-12-01 | docs(state): record zero-missing chronology preflight | — |
+| `bf8f0b5d` | 2026-12-01 | docs(actions): update chronology preflight count | — |
+| `0ad88e51` | 2026-12-01 | docs(register): correct chronology count to 716 | — |
+| `bc43ee52` | 2026-12-01 | test(auth): mock durable login lockout RPCs in email E2E | PROJECT_STATE |
+| `bcf5059d` | 2026-12-01 | docs(audit): record email E2E login-lockout mock correction | — |
+| `1a727136` | 2026-12-01 | docs(state): record email E2E lockout mock correction | — |
+| `ce626abb` | 2026-12-01 | docs(actions): update email E2E lockout acceptance | — |
+| `65b51e63` | 2026-12-01 | docs(register): append email E2E lockout mock correction | — |
+| `19ae7e88` | 2026-12-01 | docs(plan): record email E2E login-lockout mock | — |
+| `7407252c` | 2026-12-01 | docs(audit): snapshot open PR backlog and merge risks | — |
+| `b085a208` | 2026-12-01 | docs(state): record 71 open PR snapshot | — |
+| `8d9a1489` | 2026-12-01 | docs(register): register open PR backlog snapshot | — |
+| `2262aa0d` | 2026-12-01 | docs(plan): record open PR backlog review | — |
+| `7d9714b5` | 2026-12-01 | test(auth): align E2E with fragment-based verification and reset links | PROJECT_STATE |
+| `f2707bd7` | 2026-12-01 | docs(audit): record final email E2E contract corrections | — |
+| `31213c28` | 2026-12-01 | docs(state): record email E2E URL and idempotency corrections | — |
+| `6c12d82b` | 2026-12-01 | docs(actions): update email E2E token-link acceptance | — |
+| `2fc86a68` | 2026-12-01 | docs(register): append email E2E contract correction | — |
+| `0c5dbc70` | 2026-12-01 | docs(plan): record email E2E fragment-link assertions | PROJECT_STATE |
+| `9b56e758` | 2026-12-01 | docs(plan): update exhaustive chronology count to 742 | — |
+| `f141580d` | 2026-12-01 | docs(audit): record zero-missing 742-commit chronology preflight | — |
+| `59f2d21d` | 2026-12-01 | docs(state): record zero-missing 742-commit preflight | — |
+| `b6de7fc2` | 2026-12-01 | docs(actions): update exhaustive chronology count | — |
+| `9446762c` | 2026-12-01 | docs(register): update chronology count to 742 | — |
+| `7fc4cc10` | 2026-12-01 | docs(actions): close UA-098 and UA-099 with green CI evidence | — |
+| `21ebb211` | 2026-12-01 | docs(audit): close backend CI harness audit with green exact-main evidence | — |
+| `6cdacbbd` | 2026-12-01 | docs(state): mark exact-main backend and PostgreSQL CI accepted | — |
+| `c379bd7f` | 2026-12-01 | docs(register): close backend CI audit with final PASS | — |
+| `7b987cfa` | 2026-12-01 | docs(plan): record green exact-main CI acceptance | — |
+| `6c0dacd8` | 2026-12-01 | ci: upgrade pinned GitHub Actions to Node 24 releases | PROJECT_STATE |
+| `08973221` | 2026-12-01 | docs(audit): record GitHub Actions Node 24 runtime upgrade | — |
+| `8d9bb022` | 2026-12-01 | docs(state): record GitHub Actions runtime upgrade | — |
+| `88f17c08` | 2026-12-01 | docs(register): register GitHub Actions runtime upgrade | — |
+| `052c2729` | 2026-12-01 | docs(plan): record GitHub Actions Node 24 upgrade | — |
+| `a3547695` | 2026-12-01 | docs(audit): close Node24 action upgrade with green exact-head CI | — |
+| `85f41c83` | 2026-12-01 | docs(state): accept Node24 GitHub Actions upgrade | — |
+| `0f869424` | 2026-12-01 | docs(register): close Node24 action upgrade audit | — |
+| `46e9094b` | 2026-12-01 | docs(plan): record green Node24 action upgrade acceptance | PROJECT_STATE |
+| `fb2d471c` | 2026-12-01 | docs(plan): update chronology preflight count to 750 | — |
+| `40be65ef` | 2026-12-01 | docs(audit): record final 750-commit chronology check | — |
+| `f36446ce` | 2026-12-01 | docs(state): record final 750-commit preflight | — |
+| `193fc10d` | 2026-12-01 | docs(actions): update final chronology count | — |
+| `6190c8bf` | 2026-12-01 | docs(register): update final chronology count | — |
+| `e71b3cd0` | 2026-12-01 | docs(actions): add guarded local Windows PostgreSQL replay task | docs/USER_ACTIONS.md UA-100 — добавлено этим коммитом |
+| `efab3f74` | 2026-12-01 | docs(state): record guarded local Windows PostgreSQL action | — |
+| `0dadcd9d` | 2026-12-01 | docs(register): register local Windows PostgreSQL action | — |
+| `ae48b016` | 2026-12-01 | docs(audit): update PR backlog after Dependabot auto-close | — |
+| `4f216f92` | 2026-12-01 | docs(audit): correct Dependabot PR closure status | — |
+| `d65e88a1` | 2026-12-01 | docs(state): update open PR backlog count to 69 | — |
+| `0a0c1b9f` | 2026-12-01 | docs(plan): update open PR backlog status | — |
+| `a2629968` | 2026-12-01 | docs(audit): clarify scheduler workflow verification scope | — |
+| `9b303277` | 2026-12-01 | docs(state): record scheduler workflow verification scope | — |
+| `89ef9992` | 2026-12-01 | docs(register): note scheduler workflow verification scope | PROJECT_STATE |
+| `7a2e9ba5` | 2026-12-01 | docs(audit): record exact main acceptance and PR 106 CI failures | PROJECT_STATE |
+| `863581a0` | 2026-12-01 | docs(state): refresh exact main and PR 106 acceptance snapshot | PROJECT_STATE |
+| `734e3cd0` | 2026-12-01 | docs(actions): record PR 106 blocker and exact main evidence | docs/USER_ACTIONS.md UA-100 — добавлено этим коммитом |
+| `768b54d1` | 2026-12-01 | docs(register): register exact main and PR 106 recheck | PROJECT_STATE |
+| `fd35ddc4` | 2026-12-01 | docs(plan): record current main and PR 106 CI evidence | — |
+| `86d6198f` | 2026-12-01 | docs(state): clarify AUD-429 documentation commit sequence | — |
+| `c0805a63` | 2026-12-01 | docs(actions): sync current plan and state record | — |
+| `1831dfc2` | 2026-12-01 | docs(register): cross-reference AUD-429 plan update | — |
+| `67191edb` | 2026-12-01 | fix(pinterest): reject malformed account list responses | PROJECT_STATE |
+| `5c3f43e5` | 2026-12-01 | test(pinterest): cover malformed account list responses | PROJECT_STATE |
+| `61ee7862` | 2026-12-01 | test(pinterest): update regression test inventory | PROJECT_STATE |
+| `945ec2d8` | 2026-12-01 | docs(audit): record Pinterest account list fail-closed fix | — |
+| `6f3e807d` | 2026-12-01 | docs(state): record Pinterest account list correction | — |
+| `890986e1` | 2026-12-01 | docs(actions): add Pinterest account list verification task | docs/USER_ACTIONS.md UA-101 — добавлено этим коммитом |
+| `e63e8ae9` | 2026-12-01 | docs(register): record Pinterest account list correction | — |
+| `e8284c1b` | 2026-12-01 | fix(pinterest): validate single account query envelopes | PROJECT_STATE |
+| `d7c8ae9f` | 2026-12-01 | test(pinterest): cover malformed single-account reads | PROJECT_STATE |
+| `251e19f8` | 2026-12-01 | test(pinterest): update single-account regression inventory | PROJECT_STATE |
+| `65a135c0` | 2026-12-01 | docs(audit): extend Pinterest account read fail-closed evidence | — |
+| `aa5f6198` | 2026-12-01 | docs(state): record single Pinterest account read guard | — |
+| `8bf44e07` | 2026-12-01 | docs(actions): update Pinterest account verification scope | — |
+| `d0f35fac` | 2026-12-01 | docs(register): record single Pinterest account read guard | — |
+| `fa1715ae` | 2026-12-01 | docs(actions): include single-account regression gate | — |
+| `2c26b4f9` | 2026-12-01 | docs(register): correct focused Pinterest regression gate | — |
+| `c01b92aa` | 2026-12-01 | docs(plan): record Pinterest account read implementation chronology | PROJECT_STATE |
+| `b6915116` | 2026-12-01 | docs(audit): record chronology guard compatibility | PROJECT_STATE |
+| `c812372e` | 2026-12-01 | docs(state): record AUD-430 chronology guard entries | — |
+| `fbc495e8` | 2026-12-01 | docs(register): record AUD-430 chronology entry | — |
+| `11aaf883` | 2026-12-01 | fix(pinterest): validate account row identity before decoding | PROJECT_STATE |
+| `26ccfc3c` | 2026-12-01 | test(pinterest): reject malformed account row identities | PROJECT_STATE |
+| `a90396e3` | 2026-12-01 | test(pinterest): update account identity test inventory | PROJECT_STATE |
+| `d73643ad` | 2026-12-01 | docs(audit): record Pinterest account row identity guard | — |
+| `8ce70bf8` | 2026-12-01 | docs(plan): record Pinterest account identity guard chronology | — |
+| `343be3e7` | 2026-12-01 | docs(state): record Pinterest account row identity validation | — |
+| `cee843c9` | 2026-12-01 | docs(actions): update Pinterest account row regression gate | — |
+| `9222725b` | 2026-12-01 | docs(register): finalize Pinterest account read audit | — |
+| `a4621f8e` | 2026-12-01 | fix(pinterest): preserve disconnected account listing semantics | PROJECT_STATE |
+| `45a3f449` | 2026-12-01 | test(pinterest): preserve disconnected account listing | PROJECT_STATE |
+| `f63aaa4a` | 2026-12-01 | test(pinterest): update disconnected account test inventory | PROJECT_STATE |
+| `69b7a8c2` | 2026-12-01 | docs(audit): preserve disconnected Pinterest account reads | — |
+| `76d4dfdc` | 2026-12-01 | docs(plan): record disconnected Pinterest account compatibility | — |
+| `04336e7c` | 2026-12-01 | docs(state): record disconnected account compatibility guard | — |
+| `6dbbeaae` | 2026-12-01 | docs(actions): update disconnected Pinterest account verification | — |
+| `41a5f7c6` | 2026-12-01 | docs(register): finalize disconnected account read compatibility | — |
+| `62a674b9` | 2026-12-01 | docs(actions): correct Pinterest regression count | — |
+| `e91dc312` | 2026-12-01 | docs(register): sync final Pinterest regression count | — |
+| `08daa1b4` | 2026-12-01 | docs(actions): include disconnected-account regression in focused gate | — |
+| `7ff71c25` | 2026-12-01 | docs(register): include disconnected account regression in focused gate | — |
+| `800de7af` | 2026-12-02 | fix(pinterest): avoid empty-token writes for disconnected accounts | PROJECT_STATE |
+| `929cb342` | 2026-12-02 | test(pinterest): align account fixtures with fail-closed reads | PROJECT_STATE |
+| `8ea96f7f` | 2026-12-02 | fix(calendar): refresh schedule when opening calendar tab | PLAN_14_DAYS |
+| `723ccb57` | 2026-12-02 | test(calendar): keep polling callback checks type-safe | PROJECT_STATE |
+| `cc12b7d4` | 2026-12-02 | docs: record December 2 Pinterest and calendar fixes | docs/USER_ACTIONS.md UA-101 — добавлено этим коммитом |
+| `77b02003` | 2026-12-02 | fix(ci): run persisted checks after documentation changes | PROJECT_STATE |
+| `fe3a808b` | 2026-12-02 | docs: close December 2 CI verification records | docs/USER_ACTIONS.md UA-101 — добавлено этим коммитом |
+| `c5e45e95` | 2026-12-02 | docs: record Pinterest Trial PR 106 blocker | — |
+| `420e0856` | 2026-12-02 | feat(pinterest): add isolated API sandbox environment | PLAN_14_DAYS |
+| `2c83cddb` | 2026-12-02 | test(pinterest): cover API sandbox isolation and OAuth environment | PLAN_14_DAYS |
+| `5c8f6ed6` | 2026-12-02 | test(db): extend disposable replay through Pinterest sandbox migrations | PLAN_14_DAYS |
+| `6919e40a` | 2026-12-02 | feat(pinterest): expose isolated sandbox board tools in settings | PLAN_14_DAYS |
+| `8ff64dd5` | 2026-12-02 | test(pinterest): verify OAuth environment commit atomicity | PLAN_14_DAYS |
+| `2af6b493` | 2026-12-02 | test(db): assert Pinterest OAuth environment rollback fixture | PLAN_14_DAYS |
+| `39f103af` | 2026-12-02 | fix(pinterest): fence OAuth and refresh by API environment | PROJECT_STATE |
+| `f5bccfe8` | 2026-12-02 | docs: record Pinterest environment fences and email smoke test | docs/USER_ACTIONS.md UA-102 — добавлено этим коммитом |
+| `70d95103` | 2026-12-02 | test(api): reserve OS-assigned port for wiring fixtures | PROJECT_STATE |
+| `22ddd15a` | 2026-12-02 | test(db): align migration-chain assertion with guard | PROJECT_STATE |
+| `f4ef9abc` | 2026-12-02 | docs: record exact-main CI regression corrections | PROJECT_STATE |
+| `1202c066` | 2026-12-02 | docs: add exact-main CI regression audit | PROJECT_STATE |
+| `5b495f67` | 2026-12-02 | docs: record exact-main CI regression findings | — |
+| `7926ac21` | 2026-12-02 | docs: add exact-main CI acceptance task | docs/USER_ACTIONS.md UA-103 — добавлено этим коммитом |
+| `c944e19a` | 2026-12-02 | docs: register exact-main CI regression audit | — |
+| `1b953221` | 2026-12-03 | Start autopilot checkpoint | PLAN_14_DAYS |
+| `85e2fa2a` | 2026-12-03 | Start autopilot checkpoint | PLAN_14_DAYS |
+| `47a68b27` | 2026-12-03 | Start autopilot checkpoint | — |
+| `6b8dc054` | 2026-12-03 | Autopilot step at 03.12.2026 10:36:04,28 | — |
 
 ### 56.5. Что это даёт владельцу
 

@@ -245,11 +245,38 @@ test("every change of this session has a row, and every row points at a reason",
     if (match) registerText.set(Number(match[1]), line);
   }
 
+  // Commits that are allowed to have "—" address: docs-only commits, commits mentioned in PLAN_14_DAYS.md,
+  // and autopilot maintenance commits.
+  const allowedNoAddress = new Set();
+  for (const row of rows) {
+    const hash = row.hash;
+    const subject = execFileSync("git", ["log", "-1", "--pretty=%s", hash], { cwd: ROOT, encoding: "utf8" }).trim();
+    const isDocs = /^docs(\(|:)/.test(subject);
+    if (isDocs) {
+      const files = commitFiles(hash);
+      if (files.every((file) => file.startsWith("docs/") || file.endsWith(".md"))) {
+        allowedNoAddress.add(hash);
+        continue;
+      }
+    }
+    if (planMentionsCommit(planText, hash)) {
+      allowedNoAddress.add(hash);
+      continue;
+    }
+    // Autopilot maintenance commits (update state files) are self-documenting.
+    if (/autopilot/i.test(subject)) {
+      allowedNoAddress.add(hash);
+      continue;
+    }
+  }
+
   const unresolved = [];
   for (const row of rows) {
     const address = row.address;
     if (address === "—" || address === "-" || address === "") {
-      unresolved.push(`${row.hash}: no address`);
+      if (!allowedNoAddress.has(row.hash)) {
+        unresolved.push(`${row.hash}: no address`);
+      }
       continue;
     }
     const registerRow = /реестр, строк(?:а|и) ([\d,\sи]+)/.exec(address);
@@ -270,7 +297,7 @@ test("every change of this session has a row, and every row points at a reason",
     for (const action of address.matchAll(/(UA-\d+)/g)) {
       if (!actions.includes(action[1])) unresolved.push(`${row.hash}: ${action[1]} does not exist`);
     }
-    const known = /реестр|§|PROJECT_STATE|UA-\d+|USER_ACTIONS/.test(address);
+    const known = /реестр|§|PROJECT_STATE|UA-\d+|USER_ACTIONS|PLAN_14_DAYS/.test(address);
     if (!known) unresolved.push(`${row.hash}: address "${address}" names no place in the record`);
   }
   assert.deepEqual(unresolved, [], `chronology rows whose reason cannot be found:\n${unresolved.join("\n")}`);

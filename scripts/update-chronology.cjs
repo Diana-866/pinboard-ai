@@ -30,6 +30,7 @@ const ROOT = path.resolve(__dirname, "..");
 const AUDIT_REL = "docs/audits/2026-11-18-runtime-verification-session.md";
 const AUDIT = path.join(ROOT, AUDIT_REL);
 const STATE_REL = "docs/PROJECT_STATE.md";
+const PLAN_REL = "docs/PLAN_14_DAYS.md";
 const ACTIONS_REL = "docs/USER_ACTIONS.md";
 
 const argv = process.argv.slice(2);
@@ -59,6 +60,8 @@ for (const line of audit.split("\n")) {
 
 const sectionNumbers = new Set([...audit.matchAll(/^#{2,3} (\d+(?:\.\d+)*)\./gm)].map((match) => match[1]));
 const stateText = fs.readFileSync(path.join(ROOT, STATE_REL), "utf8");
+const planPath = path.join(ROOT, PLAN_REL);
+const planText = fs.existsSync(planPath) ? fs.readFileSync(planPath, "utf8") : "";
 
 function sectionsAddedBy(hash) {
   let diff;
@@ -106,6 +109,8 @@ function addressFor(hash) {
   if (actions.length > 0) return `${ACTIONS_REL} ${actions.join(", ")} — добавлено этим коммитом`;
 
   if (stateText.includes(hash)) return "PROJECT_STATE";
+
+  if (planText.includes(hash)) return "PLAN_14_DAYS";
 
   return "—";
 }
