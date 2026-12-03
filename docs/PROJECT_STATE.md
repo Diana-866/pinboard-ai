@@ -269,8 +269,8 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 
 ## 7. Текущая следующая задача
 
-**NEXT (обновлено 2026-12-03, см. запись журнала ниже): полный автономный верификационный набор `scripts/verify.ps1 -Migrations` ПРОЙДЁН (9/9 проверок зелёные).**
-- Backend syntax checks: 4/4 PASS
+**NEXT (обновлено 2026-12-04, см. запись журнала ниже): полный автономный верификационный набор `scripts/verify.ps1 -Migrations` ПРОЙДЁН (10/10 проверок зелёные).**
+- Backend syntax checks: 84/84 PASS (все backend .js файлы, исключая тесты)
 - Backend tests: 1599 тестов, 1581 pass, 0 fail, 18 skipped — PASS
 - Frontend typecheck: PASS
 - Frontend tests: 436 тестов, 436 pass — PASS
@@ -281,6 +281,7 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 **Следующий шаг:** владелец вводит пароль `pinposy_verify_admin` и запускает `scripts/verify-integration.ps1` на локальном Windows; либо предоставляет пароль для выполнения integration runner. До этого SQL/RLS/триггеры/функции, concurrency suite, staging и deployment остаются NOT VERIFIED.
 
 ## 8. Журнал изменений паспорта
+- 2026-12-04 — расширен `scripts/verify.ps1`: проверка синтаксиса теперь охватывает все 84 backend .js файла (исключая тестовые файлы), а не только 4 точки входа. Полный верификационный прогон `scripts/verify.ps1 -Migrations` пройден: 10/10 проверок PASS. Backend syntax checks 84/84 PASS; backend tests 1599 (1581 pass, 0 fail, 18 skipped) PASS; frontend typecheck PASS; frontend tests 436/436 PASS; frontend production build PASS; PostgreSQL migration replay baseline 001 + 160 миграций 010–169 PASS на disposable БД. Коммит `2cd1e357` (console.log → logInfo) и этот коммит внесены в main. Блокер UA-004 (SQL integration suite) и UA-100 (GitHub Actions runner) сохраняются. Production/PIN_TRIAL не затронуты.
 - 2026-11-17 — повторно сверены актуальные SHA файлов SQL runner `scripts/verify-integration.ps1` (`ff733351`), SQL runner contract test (`7000303d`), disposable concurrency runner (`bc773d7b`), concurrency safety contract (`38a3401d`), workflow (`a7960da8`) и backend manifest (`47af7df3`). Проведена дополнительная source-level проверка guard/cleanup/target identity: runner требует чистый синхронный main, точный loopback listener и data directory, проверяет server identity, создаёт уникальную disposable DB, удаляет только её и роли, созданные самим runner; workflow запускает concurrency tests через отдельный clone runner, а не общую fixture. В проверенном коде не обнаружено достаточного основания для безопасного изменения без runtime evidence. В текущем Linux runtime доступны Node 22.16.0, npm 10.9.2, Bash и git; отсутствуют PowerShell (`pwsh`) и PostgreSQL client (`psql`), а пользовательский Windows cluster недоступен. Поэтому PowerShell parser, SQL integration, Bash concurrency и backend runtime tests НЕ запускались; чекбоксы не закрыты. NEXT и UA-004 остаются без изменений. Production/PIN_TRIAL/локальные кластеры не затрагивались.
 
 - 2026-11-16 — создан первоначальный паспорт на основе дерева репозитория и выборочного чтения файлов на commit `1914c5c5`. Полный аудит не завершён.
