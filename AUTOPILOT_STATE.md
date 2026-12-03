@@ -1,7 +1,21 @@
 # Autopilot State — PinPosy (pinboard-ai)
 
 ## Last Updated
-2026-12-03 (autonomous development continuation — **services verified & restarted: 8/8 checks PASS**, backend on 8080, frontend on 3005, ready for owner UI tweaks; **latest re-verified ~22:00** — services running and confirmed operational)
+2026-12-03 (autonomous development continuation — **services verified & restarted: 8/8 checks PASS**, backend on 8080, frontend on 3008, ready for owner UI tweaks; **latest re-verified ~22:15** — services running and confirmed operational)
+
+### Full Verification Re-run & Services Confirmed Running — This Session (2026-12-03 ~22:15)
+- **Action**: Re-ran full `scripts/verify.ps1` to confirm zero regressions; verified both services operational for owner UI tweaks
+- **Verification result**: All 8 checks PASS (4 backend syntax, backend tests, frontend typecheck, frontend tests, frontend build)
+- **Backend tests**: 1599 tests executed, 1581 pass, 0 fail, 18 skipped
+- **Frontend tests**: 436 tests executed, 436 pass, 0 fail
+- **Frontend typecheck**: PASS
+- **Frontend production build**: PASS (bundle size warning for code-splitting, non-blocking)
+- **Backend**: Running on port 8080 — health endpoint `/health` returns 200 OK
+- **Frontend**: Running on port 3008 — returns 200 OK, serves React app (Russian locale), connects to local backend via `VITE_API_URL=http://localhost:8080`
+- **Result**: Service fully verified and runnable locally for owner's UI tweaks (color changes, button repositioning, etc.)
+- **Commands to restart**:
+  - Backend: `cd backend && npm start` (runs on port 8080)
+  - Frontend: `cd frontend && $env:VITE_API_URL="http://localhost:8080"; npm run dev` (runs on port 3008)
 
 ### Services Restarted & Verified — This Session (2026-12-03 ~22:00)
 - **Action**: Re-ran full `scripts/verify.ps1` (all 8 checks PASS); restarted and verified both services operational for owner UI tweaks
