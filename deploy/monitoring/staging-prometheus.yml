@@ -1,0 +1,104 @@
+# Prometheus configuration for PinPosy Staging
+# Place this file on the monitoring server or run Prometheus in Docker
+# 
+# Usage: docker run -d --name prometheus-staging \
+#   -v $(pwd)/staging-prometheus.yml:/etc/prometheus/prometheus.yml \
+#   -v prometheus_staging_data:/prometheus \
+#   -p 9090:9090 \
+#   prom/prometheus:v2.54.0
+
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+  external_labels:
+    environment: 'staging'
+    service: 'pinposy'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+rule_files:
+  - 'staging-alerts.yml'
+
+scrape_configs:
+  # PinPosy Backend API
+  - job_name: 'pinposy-backend'
+    metrics_path: '/metrics'
+    scheme: 'https'
+    static_configs:
+      - targets: ['staging.pinposy.com']
+        labels:
+          service: 'backend'
+          component: 'api'
+    tls_config:
+      # In staging with Let's Encrypt, we can verify
+      # For self-signed certs, use: insecure_skip_verify: true
+      server_name: 'staging.pinposy.com'
+
+  # PinPosy Backend Health
+  - job_name: 'pinposy-backend-health'
+    metrics_path: '/health'
+    scheme: 'https'
+    static_configs:
+      - targets: ['staging.pinposy.com']
+        labels:
+          service: 'backend'
+          component: 'health'
+    tls_config:
+      server_name: 'staging.pinposy.com'
+
+  # Node Exporter (system metrics) - run on staging server
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['staging-server:9100']
+        labels:
+          service: 'infrastructure'
+          component: 'node'
+
+  # cAdvisor (container metrics) - run on staging server
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['staging-server:8080']
+        labels:
+          service: 'infrastructure'
+          component: 'containers'
+
+  # PostgreSQL Exporter - run on DB server or staging server
+  - job_name: 'postgres-exporter'
+    static_configs:
+      - targets: ['staging-db:9187']
+        labels:
+          service: 'database'
+          component: 'postgres'
+
+  # Blackbox Exporter (endpoint probing)
+  - job_name: 'blackbox-https'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://staging.pinposy.com/
+          - https://staging.pinposy.com/health
+          - https://staging.pinposy.com/api/projects
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: staging-server:9115
+    labels:
+      service: 'monitoring'
+      component: 'blackbox'
+
+  # Pushgateway for batch jobs (worker metrics)
+  - job_name: 'pushgateway'
+    honor_labels: true
+    static_configs:
+      - targets: ['staging-server:9091']
+        labels:
+          service: 'monitoring'
+          component: 'pushgateway'

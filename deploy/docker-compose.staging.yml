@@ -1,0 +1,106 @@
+# Staging environment for PinPosy
+# Usage: docker compose -f deploy/docker-compose.staging.yml --env-file deploy/.env.staging up -d
+#
+# This file is for STAGING ONLY - do not use for production.
+# Staging uses separate database, storage, and secrets from production.
+# All services run on a single VPS with isolated resources.
+
+name: pinposy-staging
+
+x-backend-common: &backend-common
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile.backend
+  image: pinposy-backend:staging
+  restart: unless-stopped
+  env_file:
+    - .env.staging
+  environment:
+    NODE_ENV: staging
+    ACCOUNT_DELETION_WORKER_ENABLED: "true"
+  depends_on:
+    backend:
+      condition: service_healthy
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.backend
+    image: pinposy-backend:staging
+    restart: unless-stopped
+    env_file:
+      - .env.staging
+    environment:
+      NODE_ENV: staging
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:3001:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Публикации по расписанию: отдельный процесс
+  worker-publish:
+    <<: *backend-common
+    command: ["node", "scheduleWorker.js"]
+
+  # Удаление аккаунтов: отдельный процесс
+  worker-account-deletion:
+    <<: *backend-common
+    command: ["node", "accountDeletionWorker.js"]
+
+  # Cron для расписания (отдельный контейнер для изоляции)
+  schedule-cron:
+    <<: *backend-common
+    command: ["node", "scheduleCron.js"]
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    image: pinposy-web:staging
+    restart: unless-stopped
+    environment:
+      CADDY_DOMAIN: ${CADDY_DOMAIN:?set CADDY_DOMAIN in deploy/.env.staging}
+      CADDY_EMAIL: ${CADDY_EMAIL:?set CADDY_EMAIL in deploy/.env.staging}
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - caddy_data_staging:/data
+      - caddy_config_staging:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # PostgreSQL для staging (если не используем managed PG)
+  # Раскомментируйте и настройте, если нужен локальный PG вместо managed
+  # postgres:
+  #   image: postgres:18-bookworm
+  #   restart: unless-stopped
+  #   env_file:
+  #     - .env.staging
+  #   environment:
+  #     POSTGRES_DB: pinposy_staging
+  #     POSTGRES_USER: ${POSTGRES_USER}
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  #   ports:
+  #     - "127.0.0.1:5433:5432"
+  #   volumes:
+  #     - postgres_data_staging:/var/lib/postgresql/data
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d pinposy_staging"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+
+volumes:
+  caddy_data_staging:
+  caddy_config_staging:
+  # postgres_data_staging:

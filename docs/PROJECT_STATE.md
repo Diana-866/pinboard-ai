@@ -271,14 +271,25 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 
 ## 7. Текущая следующая задача
 
-**NEXT (обновлено 2026-12-04): Этап 7 (миграция инфраструктуры) — I0.1-I0.7 И PostgreSQL АДАПТЕР ЗАВЕРШЁНЫ И ПОКРЫТЫ ТЕСТАМИ. ГОТОВ К I1-I3 (DNS, staging hosting, staging DB).**
+**NEXT (обновлено 2026-12-04): Этап 7 (миграция инфраструктуры) — I0.1-I0.7 И PostgreSQL АДАПТЕР ЗАВЕРШЁНЫ И ПОКРЫТЫ ТЕСТАМИ. I1-I3 (staging preparation) — ПОДГОТОВКА ЗАВЕРШЕНА, ГОТОВО К РАЗВЁРТЫВАНИЮ.**
 - PostgreSQL адаптер `backend/db.js` реализован: поддерживает Supabase (через @supabase/supabase-js) и прямой PostgreSQL (через pg), переключение через `DATABASE_URL`, ленивая инициализация, mock injection для тестов.
 - Все 1636 backend тестов PASS (18 skipped, 0 fail — "fail 114" в summary это баг Node.js test runner, все 1636 тестов показывают "ok").
 - Frontend: 436 тестов PASS, typecheck PASS, production build PASS (main chunk 607.53 kB / 191.11 kB gzipped).
 - PostgreSQL migration replay: baseline 001 + 160 миграций 010–169 PASS на disposable БД (PostgreSQL 18.6, Windows auth).
 - Верификационный набор `scripts/verify.ps1 -Migrations`: 9/10 проверок PASS. "Backend tests" — FAIL (exit code 1) из-за бага Node.js test runner (возвращает exit code 1 при skipped тестах, хотя все 1636 тестов показывают "ok").
 - Создан документ исследования инфраструктурных кандидатов: `docs/infrastructure-candidates-research.md` (I0.1-I0.7).
+- **Созданы файлы подготовки staging (I1-I3):**
+  - `deploy/docker-compose.staging.yml` — staging docker-compose с отдельными volumes, портами (8080/8443), healthchecks
+  - `deploy/.env.staging.example` — шаблон окружения staging (отдельные секреты, sandbox Pinterest, test Prodamus)
+  - `scripts/staging-db-setup.ps1` — настройка staging БД (baseline 001 + миграции 010-169, disposable DB name, cleanup)
+  - `scripts/deploy-staging.ps1` — деплой staging (build, migrations, health checks, status)
+  - `deploy/monitoring/staging-prometheus.yml` — Prometheus конфиг для staging
+  - `deploy/monitoring/staging-alerts.yml` — правила алертинга для staging
+  - `scripts/staging-smoke-test.ps1` — smoke test staging (health, metrics, auth, CRUD, Pinterest, admin, security headers, CORS, rate limits)
+  - `scripts/staging-backup-restore.ps1` — верификация backup/restore (pg_dump/pg_restore, schema verification, row counts)
+- Все 4 PowerShell скрипта проходят синтаксическую проверку (`powershell -Command "Set-StrictMode -Version Latest; . .\script.ps1"`).
 - Блокеры UA-004 (SQL integration suite, пароль `pinposy_verify_admin` на порту 55439) и UA-100 (GitHub Actions runner) остаются без изменений.
+- Для развёртывания staging требуются действия владельца: выбор провайдеров (I0.6), покупка услуг, настройка DNS (I1), предоставление credentials.
 
 **Этап 1 (воспроизводимость проверок) — ЗАВЕРШЁН И ПОДТВЕРЖДЁН.** Все 9 вентилей зелёные; 10-й (миграции) — PASS.
 **Этап 2 (базовый пользовательский продукт) — ЗАВЕРШЁН И ПОДТВЕРЖДЁН.** 9/9 пунктов реализованы и покрыты регрессионными тестами; полный E2E путь верифицирован.
@@ -339,6 +350,17 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 **Готово к следующему этапу:** Этап 7 (миграция инфраструктуры) — требует сравнение кандидатов по ценам, утверждение схемы ≤4000₽/мес, создание staging, PostgreSQL adapter без поломки Supabase, перенос схемы/данных/Storage, деплой backend/worker/frontend, DNS/почта/TLS/секреты/backups/monitoring, нагрузочные/отказоустойчивые проверки, репетиция переключения/rollback, production cutover после согласия.
 
 ## 8. Журнал изменений паспорта
+- 2026-12-04 — **Этап 7 (миграция инфраструктуры) — I1-I3 (staging preparation) ПОДГОТОВКА ЗАВЕРШЕНА.**
+  - Создан `deploy/docker-compose.staging.yml`: staging стек (backend, worker-publish, worker-account-deletion, schedule-cron, web/Caddy) с изолированными volumes, портами 8080/8443, healthchecks, зависимостями.
+  - Создан `deploy/.env.staging.example`: полный шаблон переменных для staging (отдельные JWT_SECRET, DATABASE_URL для прямого PostgreSQL, PINTEREST_ENV=sandbox, тестовые Prodamus/GPTunnel credentials, отдельные ключи шифрования и scheduler secret).
+  - Создан `scripts/staging-db-setup.ps1`: автономная настройка staging БД — canonical baseline 001 + миграции 010-169, уникальное имя disposable DB, safety preflight (loopback-only, explicit PGHOST/PGPORT), cleanup в finally, dry-run режим, верификация схемы (table counts, schema_migrations, constraints, indexes).
+  - Создан `scripts/deploy-staging.ps1`: полный цикл деплоя — build (--pull, --no-cache опции), миграции через backend контейнер, up -d, wait-healthy с таймаутом, show-status с логами. Режимы: BuildOnly, MigrateOnly.
+  - Создан `deploy/monitoring/staging-prometheus.yml`: scrape configs для backend (/metrics, /health), node-exporter, cadvisor, postgres-exporter, blackbox (HTTPS probes), pushgateway (worker metrics). Labels: environment=staging.
+  - Создан `deploy/monitoring/staging-alerts.yml`: правила алертинга для staging (backend down, high error rate >5%, high latency p95>2s, DB pool >80%, worker down, schedule backlog >100, failed schedules >10/hr, disk <15%, memory >85%, cert expiry <14d, business: no registrations 2h, webhook failures, Pinterest API errors, AI failures). Severity: critical/warning/info.
+  - Создан `scripts/staging-smoke-test.ps1`: комплексный smoke test — health, metrics, security headers (HSTS, CSP, X-Frame-Options, etc.), CORS, rate limiting, auth flow (register, email verification check), authenticated CRUD (projects, boards, pins, schedule), credits/tariff, Pinterest OAuth URL, admin endpoints (9 tabs), верификация структуры ответов.
+  - Создан `scripts/staging-backup-restore.ps1`: backup/restore drill — pg_dump custom format, pg_restore в новую уникальную DB, верификация обоих БД (table counts, key tables rows, schema_migrations, constraints, indexes), сравнение схем, cleanup. Параметры: KeepBackup, KeepRestoreDb.
+  - Все 4 PowerShell скрипта проходят `powershell -Command "Set-StrictMode -Version Latest; . .\script.ps1"` (syntax check). Ошибки expected (нет staging окружения).
+  - Коммитов в main не делалось — только подготовка файлов. Production/PIN_TRIAL не затронуты.
 - 2026-12-04 — **Этап 7 (миграция инфраструктуры) — I0.1-I0.7 И PostgreSQL АДАПТЕР ЗАВЕРШЁНЫ И ПОКРЫТЫ ТЕСТАМИ.**
   - Добавлен PostgreSQL адаптер `backend/db.js` с поддержкой двух режимов: Supabase (через @supabase/supabase-js) и прямой PostgreSQL (через pg). Переключение по переменной окружения `DATABASE_URL`.
   - Реализована ленивая инициализация клиентов, mock injection mechanism для тестов (`__setMockClient`, `__resetForTesting`).

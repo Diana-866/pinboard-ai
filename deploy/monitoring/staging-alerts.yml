@@ -1,0 +1,201 @@
+# Prometheus Alerting Rules for PinPosy Staging
+# 
+# These alerts are tuned for staging environment - less sensitive than production
+# but still catch critical issues before they reach production.
+
+groups:
+  - name: pinposy-staging-backend
+    interval: 30s
+    rules:
+      # Backend down
+      - alert: StagingBackendDown
+        expr: up{job="pinposy-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          environment: staging
+        annotations:
+          summary: "Staging backend is down"
+          description: "Backend has been down for more than 2 minutes"
+          runbook: "https://github.com/Diana-866/pinboard-ai/blob/main/docs/runbooks/backend-down.md"
+
+      # High error rate
+      - alert: StagingBackendHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="pinposy-backend",status=~"5.."}[5m])) 
+          / 
+          sum(rate(http_requests_total{job="pinposy-backend"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging backend error rate > 5%"
+          description: "Error rate is {{ $value | humanizePercentage }} over the last 5 minutes"
+          runbook: "https://github.com/Diana-866/pinboard-ai/blob/main/docs/runbooks/high-error-rate.md"
+
+      # High latency
+      - alert: StagingBackendHighLatency
+        expr: |
+          histogram_quantile(0.95, 
+            sum(rate(http_request_duration_seconds_bucket{job="pinposy-backend"}[5m])) by (le)
+          ) > 2
+        for: 5m
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging backend p95 latency > 2s"
+          description: "P95 latency is {{ $value }}s over the last 5 minutes"
+
+      # Database connection pool exhaustion
+      - alert: StagingDatabasePoolExhausted
+        expr: |
+          pg_stat_database_connections / pg_settings_max_connections > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging database connection pool > 80% used"
+          description: "Connection pool usage is {{ $value | humanizePercentage }}"
+
+  - name: pinposy-staging-workers
+    interval: 60s
+    rules:
+      # Worker not running
+      - alert: StagingWorkerDown
+        expr: up{job=~"pinposy-worker-.*"} == 0
+        for: 5m
+        labels:
+          severity: critical
+          environment: staging
+        annotations:
+          summary: "Staging worker {{ $labels.job }} is down"
+          description: "Worker has been down for more than 5 minutes"
+
+      # Schedule backlog growing
+      - alert: StagingScheduleBacklogGrowing
+        expr: |
+          pinposy_schedules_due_total > 100
+        for: 10m
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging schedule backlog > 100"
+          description: "{{ $value }} schedules are due but not processed"
+
+      # Failed schedules accumulating
+      - alert: StagingFailedSchedulesAccumulating
+        expr: |
+          increase(pinposy_schedules_failed_total[1h]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging failed schedules > 10 in last hour"
+          description: "{{ $value }} schedules failed in the last hour"
+
+  - name: pinposy-staging-infrastructure
+    interval: 60s
+    rules:
+      # Disk space
+      - alert: StagingDiskSpaceLow
+        expr: |
+          (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.15
+        for: 5m
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging disk space < 15%"
+          description: "Available disk space is {{ $value | humanizePercentage }}"
+
+      # Memory usage
+      - alert: StagingMemoryHigh
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging memory usage > 85%"
+          description: "Memory usage is {{ $value | humanizePercentage }}"
+
+      # CPU usage
+      - alert: StagingCPUHigh
+        expr: |
+          1 - avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.8
+        for: 15m
+        labels:
+          severity: info
+          environment: staging
+        annotations:
+          summary: "Staging CPU usage > 80% sustained"
+          description: "CPU usage has been > 80% for 15 minutes"
+
+      # Certificate expiry
+      - alert: StagingCertExpiringSoon
+        expr: |
+          ssl_cert_not_after_timestamp_seconds - time() < 86400 * 14
+        for: 1h
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging TLS certificate expires in < 14 days"
+          description: "Certificate for {{ $labels.instance }} expires in {{ $value | humanizeDuration }}"
+
+  - name: pinposy-staging-business
+    interval: 300s
+    rules:
+      # No new registrations (could indicate signup broken)
+      - alert: StagingNoNewRegistrations
+        expr: |
+          increase(pinposy_users_created_total[1h]) == 0
+        for: 2h
+        labels:
+          severity: info
+          environment: staging
+        annotations:
+          summary: "No new user registrations in staging for 2 hours"
+          description: "This may indicate a signup flow issue or just low test traffic"
+
+      # Payment webhook failures
+      - alert: StagingPaymentWebhookFailures
+        expr: |
+          increase(pinposy_webhook_failures_total{provider="prodamus"}[15m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging Prodamus webhook failures > 5 in 15min"
+          description: "{{ $value }} webhook failures in the last 15 minutes"
+
+      # Pinterest API errors
+      - alert: StagingPinterestAPIErrors
+        expr: |
+          increase(pinposy_pinterest_api_errors_total[15m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging Pinterest API errors > 10 in 15min"
+          description: "{{ $value }} Pinterest API errors in the last 15 minutes"
+
+      # AI generation failures
+      - alert: StagingAIGenerationFailures
+        expr: |
+          increase(pinposy_ai_generation_failures_total[15m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          environment: staging
+        annotations:
+          summary: "Staging AI generation failures > 10 in 15min"
+          description: "{{ $value }} AI generation failures in the last 15 minutes"
