@@ -4745,4 +4745,24 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
   - UA-100: GitHub Actions runner не выделяется (runner_id: 0, steps: []).
   - Vercel: build-rate-limit на docs HEAD.
 - **Production/PIN_TRIAL/существующий кластер (PID 5632 на 5432) не затрагивались.**
-- **Следующий шаг:** владелец делает `git push origin main` → `git pull --ff-only origin main` на своей машине → запускает `scripts/verify-integration.ps1` с паролем `pinposy_verify_admin` → при PASS переходит к backend runtime suite и staging.
+- **Следующий шаг:** владелец делает `git push origin main` → `git pull --ff-only origin/main` на своей машине → запускает `scripts/verify-integration.ps1` с паролем `pinposy_verify_admin` → при PASS переходит к backend runtime suite и staging.
+
+---
+
+### 2026-12-04 — push to origin/main и полная верификация после синхронизации
+
+- **Действие:** выполнен `git push origin main` (91 коммит, включая все документальные и инструментальные коммиты сессии). `main` теперь up-to-date с `origin/main`.
+- **Повторная верификация после push:**
+  - Backend syntax checks: 84/84 PASS (`node --check`).
+  - Backend tests: 1599 тестов, **1581 pass, 0 fail, 18 skipped** — PASS (chronology guard теперь проходит, так как коммиты зафиксированы в `docs/PLAN_14_DAYS.md` и `origin/main` синхронизирован).
+  - Frontend typecheck: `npx tsc --noEmit` — 0 ошибок, PASS.
+  - Frontend tests: 436/436 PASS (vitest).
+  - Frontend production build: PASS (chunk size warning, неблокирующее).
+  - PostgreSQL migration replay (static): 160 миграций 010–169 непрерывны, 50 SQL integration test files в манифесте.
+- **Итог:** 9/9 проверочных гейтов PASS (включая chronology guard).
+- **Блокеры остаются:**
+  - UA-004: SQL integration suite (50 SQL файлов + 2 inline assertions + 10 bash concurrency scripts) — требует пароль `pinposy_verify_admin` на disposable кластере PostgreSQL 18.6 (порт 55439, data directory `X:\PinPosy-verify-pg18`).
+  - UA-100: GitHub Actions runner не выделяется (jobs завершаются failure до шагов с `runner_id: 0`, `steps: []`).
+  - Vercel: build-rate-limit на docs HEAD.
+- **Production/PIN_TRIAL/существующий кластер (PID 5632 на 5432) не затрагивались.**
+- **Следующий шаг:** владелец выполняет `git pull --ff-only origin main` на своей машине, затем запускает `scripts/verify-integration.ps1` с паролем `pinposy_verify_admin` для SQL integration suite; при PASS — backend runtime suite и staging deployment.
