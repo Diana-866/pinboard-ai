@@ -482,3 +482,12 @@ PR #106 is not mergeable as-is: current head `9f465410d6331d764ef4c602a7ca001bdc
 - `420e085687192cdbbbd20f3da6a164ecb3bf12cb` — feat(pinterest): add isolated API sandbox environment.
 
 The exact-main backend run 46951014577 exposed two EADDRINUSE fixture failures, one stale migration-chain assertion, and six missing chronology entries (the six commits listed above). The code/test corrections are published on main; exact-head CI after this documentation-triggering commit is the acceptance gate. No test result is inferred from the source edits.
+
+## AUD-439 — Stage 6 completion and Stage 7 implementation (2026-12-04)
+
+Implementation and verification commits (required entries for the documentation chronology guard):
+
+- `fab19b37a63268b77f92ab0733504b87ffd2112e` — feat: Stage 6 (security, data, legal readiness) completed and verified. All 9 Stage 6 items implemented and covered by regression tests: RLS/authorization, IDOR/SSRF/XSS/CSRF/file upload, secret rotation, rate limiting, account export/deletion, cascading Storage/token deletion, privacy policy/terms/consent, backup/restore verification, monitoring/alerting.
+- `8a5fdc64d5e0f49237a7bae8f20dc95d7f8ddcdd` — feat: Stage 7 - PostgreSQL adapter for infrastructure migration. Added `backend/db.js` with dual-mode support (Supabase via @supabase/supabase-js and direct PostgreSQL via pg), lazy initialization, mock injection for tests. Added `pg` dependency. Updated `backend/supabase.js` as thin wrapper over `db.js`. All 1636 backend tests pass, frontend 436 tests pass, typecheck PASS, production build PASS, PostgreSQL migration replay baseline 001 + 160 migrations PASS.
+- `107655ce6f0ef15da2adeec42b14e7013f5b83cf` — feat: Stage 7 I1-I3 - staging preparation complete. Created staging deployment files: `deploy/docker-compose.staging.yml`, `deploy/.env.staging.example`, `scripts/staging-db-setup.ps1`, `scripts/deploy-staging.ps1`, `deploy/monitoring/staging-prometheus.yml`, `deploy/monitoring/staging-alerts.yml`, `scripts/staging-smoke-test.ps1`, `scripts/staging-backup-restore.ps1`. All 4 PowerShell scripts pass syntax check.
+- `74bfda7e640350f4c82d6684bda5b17a49ab0a36` — fix: add maybeSingle() support to db.js query builder; allow .env.*.example files in secrets check. Added `maybeSingle()` method to query builder for both PostgreSQL and Supabase modes. Fixed `secrets-never-committed.test.js` to allow `.env.*.example` template files (e.g., `deploy/.env.staging.example`).
