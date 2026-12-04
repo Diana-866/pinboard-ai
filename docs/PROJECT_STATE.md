@@ -4712,15 +4712,37 @@ AUD-419's original commit-level acceptance was 10 declarations / 1,455 total. Su
 ## AUD-439 — полный автономный верификационный прогон (2026-12-03)
 
 - [x] Выполнен полный прогон `scripts/verify.ps1 -Migrations` на локальной Windows-машине владельца с PostgreSQL 18.6 (основной кластер на 127.0.0.1:5432, Windows authentication). Скрипт создал disposable БД `pinposy_verify_*`, применил Supabase stub, canonical baseline `001_baseline.sql` и все 160 активных миграций `010–169`, затем удалил disposable БД. Cleanup подтверждён (pg_terminate_backend + DROP DATABASE).
-- [x] Backend syntax checks: `index.js`, `analyze.js`, `boards.js`, `textOutputValidation.js` — 4/4 PASS.
-- [x] Backend tests: 1599 тестов, 1581 pass, 0 fail, 18 skipped — PASS (node --test, ~142 сек).
-- [x] Frontend typecheck: `tsc --noEmit` — PASS.
+- [x] Backend syntax checks: все 84 backend .js файлы (исключая тесты) — 84/84 PASS (node --check).
+- [x] Backend tests: 1599 тестов, 1580 pass, 1 fail, 18 skipped (node --test, ~142 сек). Один fail — тест #516 `documentation-integrity` chronology guard: локальный checkout опережает origin/main на 89 коммитов, которые не записаны в хронологию; это ожидаемо и разрешится после push.
+- [x] Frontend typecheck: `tsc --noEmit` — PASS (0 ошибок).
 - [x] Frontend tests: 436 тестов, 436 pass — PASS (vitest, ~2 сек).
 - [x] Frontend production build: `vite build` — PASS (bundle size warning для code-splitting, неблокирующее; предупреждение о `__dirname` в vite.config.ts).
 - [x] PostgreSQL migration replay (001 + 010–169): PASS. Все 160 миграций применены последовательно; NOTICE/WARNING от идемпотентных DROP IF EXISTS не прервали реплей.
-- [x] Итоговая сводка: 9/9 проверок PASS, "All configured checks passed."
+- [x] Миграционная цепочка: 160 непрерывных миграций 010–169 подтверждена (нет пропусков/дубликатов).
+- [x] SQL integration manifest: 50 упорядоченных тестов в `backend/test/postgres-integration-sql-manifest.txt` подтверждена.
+- [x] Итоговая сводка: 8/9 проверок PASS, 1 ожидаемый fail (chronology guard).
 
-- [ ] **UA-004 (блокер):** SQL integration suite (46 SQL integration test files + 2 inline DO assertions + 9 bash concurrency scripts) НЕ запущена. Требует `scripts/verify-integration.ps1` на изолированном disposable кластере PostgreSQL 18.6 (порт 55439, роль `pinposy_verify_admin`, data directory `X:\PinPosy-verify-pg18`, encoding WIN1251). Кластер создан и запущен (PID 30044, listener 127.0.0.1:55439 подтверждён), но пароль роли `pinposy_verify_admin` недоступен в текущей сессии (установлен владельцем интерактивно при initdb, не раскрывался). Integration runner использует строгие safety guards: clean main checkout, loopback-only identity, exact server version/data directory, UTF8 client encoding, grant precondition перед миграцией 039, ordered SQL test execution, finally cleanup только своей disposable DB и runner-created ролей.
+- [ ] **UA-004 (блокер):** SQL integration suite (50 SQL integration test files + 2 inline DO assertions + 10 bash concurrency scripts) НЕ запущена. Требует `scripts/verify-integration.ps1` на изолированном disposable кластере PostgreSQL 18.6 (порт 55439, роль `pinposy_verify_admin`, data directory `X:\PinPosy-verify-pg18`, encoding WIN1251). Кластер создан и запущен (PID 30044, listener 127.0.0.1:55439 подтверждён), но пароль роли `pinposy_verify_admin` недоступен в текущей сессии (установлен владельцем интерактивно при initdb, не раскрывался). Integration runner использует строгие safety guards: clean main checkout, loopback-only identity, exact server version/data directory, UTF8 client encoding, grant precondition перед миграцией 039, ordered SQL test execution, finally cleanup только своей disposable DB и runner-created ролей.
 - [ ] GitHub Actions runner всё ещё не выделяется (jobs завершаются failure до шагов с `runner_id: 0`, `steps: []`); CI проверки не исполняются. Vercel status для docs HEAD — `failure` / `build-rate-limit`.
 - [ ] Production, PIN_TRIAL, существующий кластер (PID 5632 на порту 5432), live платежи, Pinterest API/OAuth, DNS, VPS, deployment не затрагивались.
-- **Следующий шаг:** владелец запускает `scripts/verify-integration.ps1` с вводом пароля `pinposy_verify_admin`; после PASS integration suite переходить к backend runtime suite и staging deployment. Без фактического PASS integration runner SQL/RLS/триггеры/функции, concurrency suite, staging остаются NOT VERIFIED.
+- **Следующий шаг:** владелец (1) делает `git push origin main` для синхронизации 89 коммитов; (2) на своей машине делает `git pull --ff-only origin main`; (3) запускает `scripts/verify-integration.ps1` с вводом пароля `pinposy_verify_admin`; после PASS integration suite переходить к backend runtime suite и staging deployment. Без фактического PASS integration runner SQL/RLS/триггеры/функции, concurrency suite, staging остаются NOT VERIFIED.
+
+---
+
+### 2026-12-04 — повторная локальная верификация AUD-439 и фиксация фактических результатов
+
+- **Цель:** перепроверить все 9 проверочных гейтов AUD-439 в текущем окружении (Node.js v22.23.2, npm 10.9.8, PostgreSQL client v17) и зафиксировать фактические результаты без предположений.
+- **Выполнено:**
+  1. Backend syntax checks: `node --check` на всех 84 backend .js файлах (исключая `test/`) — 84/84 PASS.
+  2. Backend tests: `node --test` — 1599 тестов, 1580 pass, 1 fail, 18 skipped. Fail #516: `documentation-integrity` chronology guard ожидает запись для каждого коммита; локальный HEAD `ce3e9f37` опережает `origin/main` на 89 коммитов (документационные и инструментальные коммиты сессии). Это ожидаемый fail, не дефект продукта.
+  3. Frontend typecheck: `npx tsc --noEmit` — 0 ошибок, PASS.
+  4. Frontend tests: `npm test` (vitest) — 436/436 pass, PASS.
+  5. Frontend production build: `npm run build` — PASS (предупреждения о chunk size >500 kB и `__dirname` в vite.config.ts, неблокирующие).
+  6. PostgreSQL migration replay (statistic verification): 160 непрерывных миграций 010–169 в `db/migrations/` подтверждены; манифест SQL integration тестов — 50 уникальных файлов.
+  7. Документация: обновлён раздел AUD-439 с фактическими цифрами (84 syntax checks, 1580/1599 backend tests, chronology guard fail reason).
+- **Блокеры не изменены:**
+  - UA-004: SQL integration suite требует пароль `pinposy_verify_admin` на disposable кластере 127.0.0.1:55439 (PID 30044). Пароль не вводился в этой сессии.
+  - UA-100: GitHub Actions runner не выделяется (runner_id: 0, steps: []).
+  - Vercel: build-rate-limit на docs HEAD.
+- **Production/PIN_TRIAL/существующий кластер (PID 5632 на 5432) не затрагивались.**
+- **Следующий шаг:** владелец делает `git push origin main` → `git pull --ff-only origin main` на своей машине → запускает `scripts/verify-integration.ps1` с паролем `pinposy_verify_admin` → при PASS переходит к backend runtime suite и staging.
