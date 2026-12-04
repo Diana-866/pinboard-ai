@@ -41,6 +41,8 @@ const PUBLIC_ROUTES = new Map([
   ["get /billing/health", "payments readiness probe"],
   ["get /billing/plans", "public price catalogue"],
   ["get /billing/credit-packs", "public price catalogue"],
+  ["get /metrics", "Prometheus metrics, no customer data"],
+  ["get /metrics/health", "health check for monitoring, no customer data"],
   ["post /register", "creates the session it returns"],
   ["post /login", "creates the session it returns"],
   ["post /verify-email", "consumes a one-time token"],
