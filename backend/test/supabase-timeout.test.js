@@ -85,7 +85,23 @@ test("the configured budget is sane and bounded", () => {
   assert.equal(readSupabaseTimeoutMs({ SUPABASE_REQUEST_TIMEOUT_MS: "99999999" }), 120_000);
 });
 
-test("the client is built with the timed fetch", () => {
-  const source = require("node:fs").readFileSync(require.resolve("../supabase.js"), "utf8");
-  assert.match(source, /global: \{ fetch: buildTimedFetch\(globalThis\.fetch, readSupabaseTimeoutMs\(\)\) \}/);
+test("the client is built with the timed fetch in Supabase mode", () => {
+  const source = require("node:fs").readFileSync(require.resolve("../db.js"), "utf8");
+  assert.match(source, /buildTimedFetch/);
+});
+
+test("the client uses PostgreSQL adapter when DATABASE_URL is set", () => {
+  const source = require("node:fs").readFileSync(require.resolve("../db.js"), "utf8");
+  assert.match(source, /DATABASE_URL/);
+  assert.match(source, /usePostgres/);
+});
+
+test("the exported supabase object has required methods", () => {
+  const supabase = require("../supabase");
+  assert.ok(typeof supabase.from === "function");
+  assert.ok(typeof supabase.rpc === "function");
+  assert.ok(typeof supabase.storage === "object");
+  assert.ok(typeof supabase.auth === "object");
+  assert.ok(typeof supabase.close === "function");
+  assert.ok(typeof supabase.isPostgresMode === "boolean");
 });

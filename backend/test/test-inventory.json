@@ -1,6 +1,6 @@
 {
   "files": 194,
-  "total": 1629,
+  "total": 1631,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -180,7 +180,7 @@
     "subscription-purchase.test.js": 11,
     "supabase-builder-catch.test.js": 2,
     "supabase-config.test.js": 4,
-    "supabase-timeout.test.js": 7,
+    "supabase-timeout.test.js": 9,
     "tariff-guard.test.js": 8,
     "tariff-self-select.test.js": 2,
     "tariff.test.js": 8,
