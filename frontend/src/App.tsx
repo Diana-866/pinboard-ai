@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { getDefaultTimezone, localDateTimeToDate, formatInstantInTimezone } from './utils/timezone';
 import { apiRequest } from './lib/api';
 import { hasStoredAuthToken } from './lib/authStorage';
@@ -17,28 +17,8 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
 import { FloatingStrategistBot } from './components/bot/FloatingStrategistBot';
-import { AdminPanel } from './components/admin/AdminPanel';
 import { PrivacyPolicyModal } from './components/auth/PrivacyPolicyModal';
-import { DashboardView } from './components/dashboard/DashboardView';
-import { PinGenerator } from './components/pins/PinGenerator';
-import { KeywordExplorer } from './components/keywords/KeywordExplorer';
-import { PublishingCalendar } from './components/calendar/PublishingCalendar';
 import { parsePersistedScheduleStatus } from './utils/scheduleStatus';
-import { BoardsManager } from './components/boards/BoardsManager';
-import { AnalyticsView } from './components/analytics/AnalyticsView';
-import { PricingView } from './components/pricing/PricingView';
-import { SettingsView } from './components/settings/SettingsView';
-import { OnboardingWizard } from './components/onboarding/OnboardingWizard';
-import { LockedSection } from './components/common/LockedSection';
-import {
-  ManualApprovalDesk,
-  PendingReviewPin,
-} from './components/review/ManualApprovalDesk';
-import type {
-  BoardItem,
-  ScheduledPinItem,
-  PinterestAccount,
-} from './data/types';
 import { mapPersistedBoards } from './utils/persistedBoards';
 import { getOrCreateProject } from './utils/projectProvisioning';
 import { validatePersistedScheduleRows } from './utils/persistedSchedule';
@@ -60,6 +40,22 @@ import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { TermsOfService } from './pages/TermsOfService';
 import { Contacts } from './pages/Contacts';
 import { EmailVerifyBanner } from './components/auth/EmailVerifyBanner';
+
+const DashboardView = lazy(() => import('./components/dashboard/DashboardView').then(m => ({ default: m.DashboardView })));
+const PinGenerator = lazy(() => import('./components/pins/PinGenerator').then(m => ({ default: m.PinGenerator })));
+const KeywordExplorer = lazy(() => import('./components/keywords/KeywordExplorer').then(m => ({ default: m.KeywordExplorer })));
+const PublishingCalendar = lazy(() => import('./components/calendar/PublishingCalendar').then(m => ({ default: m.PublishingCalendar })));
+const BoardsManager = lazy(() => import('./components/boards/BoardsManager').then(m => ({ default: m.BoardsManager })));
+const AnalyticsView = lazy(() => import('./components/analytics/AnalyticsView').then(m => ({ default: m.AnalyticsView })));
+const PricingView = lazy(() => import('./components/pricing/PricingView').then(m => ({ default: m.PricingView })));
+const SettingsView = lazy(() => import('./components/settings/SettingsView').then(m => ({ default: m.SettingsView })));
+const OnboardingWizard = lazy(() => import('./components/onboarding/OnboardingWizard').then(m => ({ default: m.OnboardingWizard })));
+const AdminPanel = lazy(() => import('./components/admin/AdminPanel').then(m => ({ default: m.AdminPanel })));
+const ManualApprovalDesk = lazy(() => import('./components/review/ManualApprovalDesk').then(m => ({ default: m.ManualApprovalDesk })));
+const LockedSection = lazy(() => import('./components/common/LockedSection').then(m => ({ default: m.LockedSection })));
+
+import type { BoardItem, ScheduledPinItem, PinterestAccount } from './data/types';
+import type { PendingReviewPin } from './components/review/ManualApprovalDesk';
 
 /**
  * /pricing is offered to customers by the API (paywall upgrade_url) and is a natural public URL.
@@ -923,20 +919,20 @@ const MainApp: React.FC = () => {
     );
   }
   return (
-    <>
+    <Suspense fallback={<div className="flex items-center justify-center h-64" role="status" aria-live="polite"><div className="animate-spin rounded-full h-8 w-8 border-2 border-accent border-t-transparent" /><span className="sr-only">Loading…</span></div>}>
       <AdminPanel onBackToApp={handleBackToPublicSite} />
       <PrivacyPolicyModal isOpen={isPrivacyModalOpen} onClose={closePrivacyModal} />
-    </>
+    </Suspense>
   );
 }
 
   // Полноэкранный онбординг-визард для новых пользователей
   if (needsOnboarding) {
     return (
-      <>
+      <Suspense fallback={<div className="flex items-center justify-center h-64" role="status" aria-live="polite"><div className="animate-spin rounded-full h-8 w-8 border-2 border-accent border-t-transparent" /><span className="sr-only">Loading…</span></div>}>
         <OnboardingWizard />
         <PrivacyPolicyModal isOpen={isPrivacyModalOpen} onClose={closePrivacyModal} />
-      </>
+      </Suspense>
     );
   }
 
@@ -978,6 +974,7 @@ const MainApp: React.FC = () => {
         <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-28 sm:pb-32">
           {/* Баннер «Подтвердите email» — виден, пока users.email_verified=false (миграция 005) */}
           <EmailVerifyBanner />
+          <Suspense fallback={<div className="flex items-center justify-center h-64" role="status" aria-live="polite"><div className="animate-spin rounded-full h-8 w-8 border-2 border-accent border-t-transparent" /><span className="sr-only">Loading…</span></div>}>
           <LockedSection locked={isSectionLocked} onGoToPricing={() => setActiveTab('pricing')}>
           {activeTab === 'dashboard' && (
             <DashboardView
@@ -1094,6 +1091,7 @@ const MainApp: React.FC = () => {
             />
           )}
           </LockedSection>
+          </Suspense>
         </main>
       </div>
 

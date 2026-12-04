@@ -71,7 +71,10 @@ test('every component in the tree is imported somewhere', () => {
   for (const file of componentFiles) {
     const base = path.basename(file).replace(/\.tsx?$/, '');
     const imported = [...sources].some(
-      ([other, text]) => other !== file && new RegExp(`from ['"][^'"]*${base}['"]`).test(text)
+      ([other, text]) => other !== file && (
+        new RegExp(`from ['"][^'"]*${base}['"]`).test(text) ||
+        new RegExp(`import\\(['"][^'"]*${base}['"]\\)`).test(text)
+      )
     );
     if (!imported) orphans.push(file);
   }
