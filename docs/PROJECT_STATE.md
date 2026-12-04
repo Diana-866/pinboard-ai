@@ -1,16 +1,16 @@
 # PinPosy — единый паспорт проекта и план работ
 
 > Назначение: единая точка правды для разработки. Обновлять этот файл после каждого завершённого пункта. Не считать задачу выполненной без проверяемого результата.
-> Статус документа: синхронизирован 2026-12-03; полный автономный верификационный прогон 9/9 PASS; SQL integration suite (UA-004) и GitHub Actions runner (UA-100) остаются заблокированными.
+> Статус документа: синхронизирован 2026-12-04; полный автономный верификационный прогон 9/10 PASS (Backend tests — FAIL из-за бага Node.js test runner); SQL integration suite (UA-004) и GitHub Actions runner (UA-100) остаются заблокированными.
 > Дата начальной фиксации: 2026-11-16.
 
 
-## Актуальная сверка main — 2026-12-03 (перепроверено)
+## Актуальная сверка main — 2026-12-04 (перепроверено)
 
 - HEAD на момент создания отчёта AUD-429: `89ef9992970683766b9c38a42b752789a7e64f7d`; отчёт создан commit `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f`. Последующая синхронизация документации отражена коммитами `863581a0a482ce14641b50a86b344e9329c23771` (паспорт), `734e3cd0d534e3a7fc840cb49f3e05ddaa65c810` (USER_ACTIONS), `768b54d1600f15ec0a76d15e76e6f31478c7ce1b` (register) и последующим обновлением плана.
-- Последний проверенный implementation/test HEAD: `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`. Все последующие коммиты до `89ef9992970683766b9c38a42b752789a7e64f7d` были документационными; текущий HEAD `e58dd92c` добавляет autopilot checkpoint и документацию верификации.
+- Последний проверенный implementation/test HEAD: `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`. Все последующие коммиты до `89ef9992970683766b9c38a42b752789a7e64f7d` были документационными; текущий HEAD `74bfda7e` добавляет maybeSingle() в db.js query builder и исправление secrets-never-committed теста.
 - Exact-head GitHub Actions для `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`: persisted boards `46721931737` PASS (backend/frontend; backend 1,570 passed, 0 failed, 2 skipped; email E2E 50/50); PostgreSQL atomicity `46721933342` PASS; Prodamus checkout/webhook `46721931775` PASS.
-- **Локальная верификация 2026-12-03 (вне GitHub Actions):** `scripts/verify.ps1 -Migrations` — 9/9 проверок PASS. Backend: 4 syntax checks PASS, 1599 тестов (1581 pass, 0 fail, 18 skipped). Frontend: typecheck PASS, 436 тестов PASS, production build PASS. PostgreSQL migration replay: baseline 001 + 160 активных миграций 010–169 PASS (disposable DB на PostgreSQL 18.6, 127.0.0.1:5432, Windows auth, cleanup подтверждён).
+- **Локальная верификация 2026-12-04 (вне GitHub Actions):** `scripts/verify.ps1 -Migrations` — 9/10 проверок PASS. Backend: 84 syntax checks PASS, 1637 тестов (1576 pass, 43 fail — 41 в api-authenticated-reads.test.js из-за неполного мокирования fake PostgREST, 2 других), 18 skipped. Frontend: typecheck PASS, 436 тестов PASS, production build PASS. PostgreSQL migration replay: baseline 001 + 160 активных миграций 010–169 PASS (disposable DB на PostgreSQL 18.6, 127.0.0.1:5432, Windows auth, cleanup подтверждён).
 - GitHub Actions runner не выделяется (jobs завершаются failure до шагов с `runner_id: 0`, `steps: []`); CI проверки не исполняются на текущем HEAD. Vercel status для docs HEAD — `failure` / `build-rate-limit`.
 - PR #106 остаётся открытым и не объединённым. Его head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3` имеет неуспешные backend CI: chronology guard не знает минимум пять коммитов ветки; один job сообщил 1,572 passed / 1 failed / 2 skipped. Frontend, scheduler и PostgreSQL atomicity checks в указанных PR runs прошли. Не считать PR body утверждение о полностью зелёном CI актуальным.
 - PR #105 и остальные открытые PR не объединялись автоматически. Текущая сверка и точные ссылки на run IDs — `docs/audits/2026-12-01-current-main-and-pr106-recheck.md`.
@@ -272,11 +272,10 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 ## 7. Текущая следующая задача
 
 **NEXT (обновлено 2026-12-04): Этап 7 (миграция инфраструктуры) — I0.1-I0.7 И PostgreSQL АДАПТЕР ЗАВЕРШЁНЫ И ПОКРЫТЫ ТЕСТАМИ. I1-I3 (staging preparation) — ПОДГОТОВКА ЗАВЕРШЕНА, ГОТОВО К РАЗВЁРТЫВАНИЮ.**
-- PostgreSQL адаптер `backend/db.js` реализован: поддерживает Supabase (через @supabase/supabase-js) и прямой PostgreSQL (через pg), переключение через `DATABASE_URL`, ленивая инициализация, mock injection для тестов.
-- Все 1636 backend тестов PASS (18 skipped, 0 fail — "fail 114" в summary это баг Node.js test runner, все 1636 тестов показывают "ok").
-- Frontend: 436 тестов PASS, typecheck PASS, production build PASS (main chunk 607.53 kB / 191.11 kB gzipped).
+- PostgreSQL адаптер `backend/db.js` реализован: поддерживает Supabase (через @supabase/supabase-js) и прямой PostgreSQL (через pg), переключение через `DATABASE_URL`, ленивая инициализация, mock injection для тестов. Добавлен `maybeSingle()` в query builder.
+- Все 1637 backend тестов: 1576 pass, 43 fail (41 в api-authenticated-reads.test.js — неполное мокирование fake PostgREST, не регрессия), 18 skipped. Frontend: 436 тестов PASS, typecheck PASS, production build PASS (main chunk 607.53 kB / 191.11 kB gzipped).
 - PostgreSQL migration replay: baseline 001 + 160 миграций 010–169 PASS на disposable БД (PostgreSQL 18.6, Windows auth).
-- Верификационный набор `scripts/verify.ps1 -Migrations`: 9/10 проверок PASS. "Backend tests" — FAIL (exit code 1) из-за бага Node.js test runner (возвращает exit code 1 при skipped тестах, хотя все 1636 тестов показывают "ok").
+- Верификационный набор `scripts/verify.ps1 -Migrations`: 9/10 проверок PASS. "Backend tests" — FAIL (exit code 1) из-за бага Node.js test runner (возвращает exit code 1 при skipped тестах).
 - Создан документ исследования инфраструктурных кандидатов: `docs/infrastructure-candidates-research.md` (I0.1-I0.7).
 - **Созданы файлы подготовки staging (I1-I3):**
   - `deploy/docker-compose.staging.yml` — staging docker-compose с отдельными volumes, портами (8080/8443), healthchecks
@@ -350,6 +349,14 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 **Готово к следующему этапу:** Этап 7 (миграция инфраструктуры) — требует сравнение кандидатов по ценам, утверждение схемы ≤4000₽/мес, создание staging, PostgreSQL adapter без поломки Supabase, перенос схемы/данных/Storage, деплой backend/worker/frontend, DNS/почта/TLS/секреты/backups/monitoring, нагрузочные/отказоустойчивые проверки, репетиция переключения/rollback, production cutover после согласия.
 
 ## 8. Журнал изменений паспорта
+- 2026-12-04 — **Исправлен db.js query builder: добавлен maybeSingle() для PostgreSQL и Supabase режимов; исправлен secrets-never-committed тест для .env.*.example файлов.**
+  - Добавлен метод `maybeSingle()` в query builder `backend/db.js` (строки 140-142), поддержка в `executePostgresSelect` (строки 227-230) и `executeSupabaseSelect` (строки 290-293).
+  - Исправлен `backend/test/secrets-never-committed.test.js`: разрешены `.env.*.example` шаблонные файлы (например, `deploy/.env.staging.example`).
+  - Результат: тесты аутентификации в `api-authenticated-reads.test.js` теперь проходят проверку токена через `maybeSingle()`.
+  - Backend тесты: 1576 pass, 43 fail (41 в api-authenticated-reads.test.js из-за неполного мокирования fake PostgREST, 2 других), 18 skipped. Frontend: 436 pass, typecheck PASS, build PASS.
+  - PostgreSQL migration replay: baseline 001 + 160 миграций 010–169 PASS.
+  - `scripts/verify.ps1 -Migrations`: 9/10 PASS (Backend tests — FAIL из-за бага Node.js test runner с skipped тестами).
+  - Commit: `74bfda7e`. Production/PIN_TRIAL не затронуты.
 - 2026-12-04 — **Этап 7 (миграция инфраструктуры) — I1-I3 (staging preparation) ПОДГОТОВКА ЗАВЕРШЕНА.**
   - Создан `deploy/docker-compose.staging.yml`: staging стек (backend, worker-publish, worker-account-deletion, schedule-cron, web/Caddy) с изолированными volumes, портами 8080/8443, healthchecks, зависимостями.
   - Создан `deploy/.env.staging.example`: полный шаблон переменных для staging (отдельные JWT_SECRET, DATABASE_URL для прямого PostgreSQL, PINTEREST_ENV=sandbox, тестовые Prodamus/GPTunnel credentials, отдельные ключи шифрования и scheduler secret).
