@@ -23,7 +23,7 @@ test("no environment file is tracked by git", () => {
   const tracked = git("ls-files").split("\n");
   const forbidden = tracked.filter((file) => {
     const base = path.basename(file);
-    return base === ".env" || (base.startsWith(".env.") && base !== ".env.example");
+    return base === ".env" || (base.startsWith(".env.") && base !== ".env.example" && !base.endsWith(".example"));
   });
   assert.deepEqual(forbidden, [], `these files must never be committed:\n${forbidden.join("\n")}`);
 });

@@ -137,6 +137,10 @@ function createQueryBuilder(table) {
       singleRow = true;
       return this;
     },
+    maybeSingle() {
+      singleRow = 'maybe';
+      return this;
+    },
     async then(resolve, reject) {
       try {
         const result = await this.execute();
@@ -210,7 +214,7 @@ async function executePostgresSelect(table, conditions, columns, singleRow, limi
 
     const result = await client.query(sql, params);
 
-    if (singleRow) {
+    if (singleRow === true) {
       if (result.rows.length === 0) {
         return { data: null, error: { message: "Row not found", code: "PGRST116" } };
       }
@@ -218,6 +222,10 @@ async function executePostgresSelect(table, conditions, columns, singleRow, limi
         return { data: null, error: { message: "Multiple rows returned", code: "PGRST117" } };
       }
       return { data: result.rows[0], error: null };
+    }
+
+    if (singleRow === 'maybe') {
+      return { data: result.rows[0] || null, error: null };
     }
 
     return { data: result.rows, error: null };
@@ -279,8 +287,10 @@ async function executeSupabaseSelect(table, conditions, columns, singleRow, limi
     query = query.limit(limitCount);
   }
 
-  if (singleRow) {
+  if (singleRow === true) {
     query = query.single();
+  } else if (singleRow === 'maybe') {
+    query = query.maybeSingle();
   }
 
   return query;
