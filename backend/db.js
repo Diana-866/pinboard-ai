@@ -81,6 +81,8 @@ function createQueryBuilder(table) {
   let singleRow = false;
   let limitCount = null;
   let orderByClause = null;
+  let rangeStart = null;
+  let rangeEnd = null;
 
   function addCondition(column, operator, value) {
     conditions.push({ column, operator, value });
@@ -133,6 +135,11 @@ function createQueryBuilder(table) {
       limitCount = count;
       return this;
     },
+    range(from, to) {
+      rangeStart = from;
+      rangeEnd = to;
+      return this;
+    },
     single() {
       singleRow = true;
       return this;
@@ -151,9 +158,9 @@ function createQueryBuilder(table) {
     },
     async execute() {
       if (usePostgres) {
-        return executePostgresSelect(table, conditions, this._selectColumns || "*", singleRow, limitCount, orderByClause);
+        return executePostgresSelect(table, conditions, this._selectColumns || "*", singleRow, limitCount, orderByClause, rangeStart, rangeEnd);
       } else {
-        return executeSupabaseSelect(table, conditions, this._selectColumns || "*", singleRow, limitCount, orderByClause);
+        return executeSupabaseSelect(table, conditions, this._selectColumns || "*", singleRow, limitCount, orderByClause, rangeStart, rangeEnd);
       }
     },
     insert(rows, options = {}) {
@@ -181,7 +188,7 @@ function createQueryBuilder(table) {
   return builder;
 }
 
-async function executePostgresSelect(table, conditions, columns, singleRow, limitCount, orderByClause) {
+async function executePostgresSelect(table, conditions, columns, singleRow, limitCount, orderByClause, rangeStart, rangeEnd) {
   const client = await getPool().connect();
   try {
     let sql = `SELECT ${columns} FROM ${table}`;
@@ -208,7 +215,11 @@ async function executePostgresSelect(table, conditions, columns, singleRow, limi
       sql += ` ORDER BY ${orderByClause}`;
     }
 
-    if (limitCount) {
+    if (rangeStart !== null && rangeEnd !== null) {
+      const offset = rangeStart;
+      const limit = rangeEnd - rangeStart + 1;
+      sql += ` LIMIT ${limit} OFFSET ${offset}`;
+    } else if (limitCount) {
       sql += ` LIMIT ${limitCount}`;
     }
 
@@ -236,7 +247,7 @@ async function executePostgresSelect(table, conditions, columns, singleRow, limi
   }
 }
 
-async function executeSupabaseSelect(table, conditions, columns, singleRow, limitCount, orderByClause) {
+async function executeSupabaseSelect(table, conditions, columns, singleRow, limitCount, orderByClause, rangeStart, rangeEnd) {
   const client = getSupabaseClient();
   let query = client.from(table).select(columns);
 
@@ -285,6 +296,10 @@ async function executeSupabaseSelect(table, conditions, columns, singleRow, limi
 
   if (limitCount) {
     query = query.limit(limitCount);
+  }
+
+  if (rangeStart !== null && rangeEnd !== null) {
+    query = query.range(rangeStart, rangeEnd);
   }
 
   if (singleRow === true) {
