@@ -49,6 +49,7 @@ const ASPECT_RATIOS = ["2:3", "9:16", "4:5", "3:4", "1:1"];
 
 const { fetchAllPages, readArrayQueryResult } = require("./fetchAllPages");
 const { assertJwtSecret } = require("./startupConfig");
+const { formatPrometheusMetrics, startMetricsCollection, collectSystemMetrics } = require("./monitoring");
 // Authentication cannot work without a strong signing key. Fail startup rather
 // than reporting a healthy API that cannot issue or verify user sessions.
 assertJwtSecret(process.env);
@@ -450,6 +451,43 @@ app.get("/ready", async (req, res) => {
     if (timer) clearTimeout(timer);
   }
 });
+// --- Monitoring & Alerting ---
+
+const metricsLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: rateLimitedHandler("Слишком много запросов метрик. Попробуйте позже."),
+});
+
+app.get("/metrics", metricsLimiter, async (req, res) => {
+  try {
+    await collectSystemMetrics();
+    res.set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+    res.send(formatPrometheusMetrics());
+  } catch (e) {
+    logError("index.metrics_failed", e);
+    res.status(500).send("# Failed to collect metrics\n");
+  }
+});
+
+app.get("/metrics/health", async (req, res) => {
+  try {
+    await collectSystemMetrics();
+    const alerts = checkThresholds();
+    res.json({
+      ok: alerts.length === 0,
+      alerts,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (e) {
+    logError("index.metrics_health_failed", e);
+    res.status(500).json({ ok: false, error: "metrics_unavailable" });
+  }
+});
+
+startMetricsCollection();
 
 // --- Аутентификация ---
 
