@@ -3240,6 +3240,7 @@ backend **958/958**, frontend **308/308**, `tsc` чисто, `vite build` усп
 | `6b8dc054` | 2026-12-03 | Autopilot step at 03.12.2026 10:36:04,28 | — |
 | `2cd1e357` | 2026-12-04 | chore: replace console.log with logInfo in generation fallback logging; update PROJECT_STATE.md with verification results | PROJECT_STATE |
 | `d6d236a8` | 2026-12-04 | chore(verify): expand backend syntax check to all 84 source files; update PROJECT_STATE.md | PROJECT_STATE |
+| `6f5dc689` | 2026-12-04 | chore(frontend): code-split main tab components with React.lazy; fix __dirname warning; update dead code guard for lazy imports | PROJECT_STATE |
 
 ### 56.5. Что это даёт владельцу
 
