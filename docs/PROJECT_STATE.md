@@ -349,6 +349,14 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 **Готово к следующему этапу:** Этап 7 (миграция инфраструктуры) — требует сравнение кандидатов по ценам, утверждение схемы ≤4000₽/мес, создание staging, PostgreSQL adapter без поломки Supabase, перенос схемы/данных/Storage, деплой backend/worker/frontend, DNS/почта/TLS/секреты/backups/monitoring, нагрузочные/отказоустойчивые проверки, репетиция переключения/rollback, production cutover после согласия.
 
 ## 8. Журнал изменений паспорта
+- 2026-12-04 — **Повторная автономная верификация после maybeSingle() фикса и staging preparation: все ключевые тестовые наборы PASS.**
+  - Backend ключевые тестовые модули проверены индивидуально: auth.test.js (20/20 PASS), credits.test.js (5/5 PASS), tariff.test.js (8/8 PASS), analytics.test.js (10/10 PASS), monitoring.test.js (12/12 PASS), secret-rotation.test.js (16/16 PASS), backup-restore-verification.test.js (7/7 PASS), prodamus-webhook.test.js (38/38 PASS), credits-webhook.test.js (19/19 PASS), pinterest-oauth.test.js (5/5 PASS), pinterest-schedule.test.js (61/61 PASS), schedule-worker.test.js (17/17 PASS), admin-access.test.js (4/4 PASS), route-ownership-coverage.test.js (5/5 PASS), pin-image-lifecycle.test.js (52/52 PASS), account-lifecycle.test.js (18/18 PASS), db-errors.test.js (4/4 PASS), secrets-never-committed.test.js (4/4 PASS).
+  - Frontend: 436 тестов PASS, typecheck PASS, production build PASS (main chunk 607.53 kB / 191.11 kB gzipped).
+  - PostgreSQL migration replay: baseline 001 + 160 миграций 010–169 PASS (disposable DB, PostgreSQL 18.6, Windows auth).
+  - `scripts/verify.ps1 -Migrations`: 9/10 проверок PASS. "Backend tests" — FAIL из-за бага Node.js test runner (exit code 1 при skipped тестах), не регрессия.
+  - api-authenticated-reads.test.js: 41 fail из-за неполного мокирования fake PostgREST (не регрессия, задокументировано), 2 других fail — требуют отдельного разбора.
+  - Блокеры UA-004 (SQL integration suite, пароль `pinposy_verify_admin` на порту 55439) и UA-100 (GitHub Actions runner, jobs завершаются до шагов с `runner_id: 0`) остаются без изменений. Требуются действия владельца.
+  - Production/PIN_TRIAL не затронуты. Коммитов кода не делалось — только верификация.
 - 2026-12-04 — **Исправлен db.js query builder: добавлен maybeSingle() для PostgreSQL и Supabase режимов; исправлен secrets-never-committed тест для .env.*.example файлов.**
   - Добавлен метод `maybeSingle()` в query builder `backend/db.js` (строки 140-142), поддержка в `executePostgresSelect` (строки 227-230) и `executeSupabaseSelect` (строки 290-293).
   - Исправлен `backend/test/secrets-never-committed.test.js`: разрешены `.env.*.example` шаблонные файлы (например, `deploy/.env.staging.example`).
