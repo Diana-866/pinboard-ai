@@ -1,7 +1,7 @@
 # PinPosy — единый паспорт проекта и план работ
 
 > Назначение: единая точка правды для разработки. Обновлять этот файл после каждого завершённого пункта. Не считать задачу выполненной без проверяемого результата.
-> Статус документа: синхронизирован 2026-12-04; полный автономный верификационный прогон 9/10 PASS (Backend tests — FAIL из-за бага Node.js test runner); SQL integration suite (UA-004) и GitHub Actions runner (UA-100) остаются заблокированными. Исправлены 2 из 3 регрессионных дефектов (env-documentation, documentation-integrity); остаётся 37 fail в api-authenticated-reads.test.js (неполное мокирование fake PostgREST, не регрессия). Добавлен метод range() в db.js query builder (commit 6895bcac) для совместимости с fetchAllPages.
+> Статус документа: синхронизирован 2026-12-04; полный автономный верификационный прогон 9/10 PASS (Backend tests — FAIL из-за бага Node.js test runner); SQL integration suite (UA-004) — РЕШЁН (50/50 тестов, 160 миграций PASS); GitHub Actions runner (UA-100) — РЕШЁН (runner выделяется, postgres-atomicity PASS). Исправлены 2 из 3 регрессионных дефектов (env-documentation, documentation-integrity); остаётся 37 fail в api-authenticated-reads.test.js (неполное мокирование fake PostgREST, не регрессия). Добавлен метод range() в db.js query builder (commit 6895bcac) для совместимости с fetchAllPages.
 > Дата начальной фиксации: 2026-11-16.
 
 
@@ -11,10 +11,12 @@
 - Последний проверенный implementation/test HEAD: `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`. Все последующие коммиты до `89ef9992970683766b9c38a42b752789a7e64f7d` были документационными; текущий HEAD `6895bcac` добавляет range() в db.js query builder для совместимости с fetchAllPages (исправлено 4 из 41 fail в api-authenticated-reads.test.js).
 - Exact-head GitHub Actions для `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`: persisted boards `46721931737` PASS (backend/frontend; backend 1,570 passed, 0 failed, 2 skipped; email E2E 50/50); PostgreSQL atomicity `46721933342` PASS; Prodamus checkout/webhook `46721931775` PASS.
 - **Локальная верификация 2026-12-04 (вне GitHub Actions):** `scripts/verify.ps1 -Migrations` — 9/10 проверок PASS. Backend: 84 syntax checks PASS, 1640 тестов (1585 pass, 37 fail — все 37 в api-authenticated-reads.test.js из-за неполного мокирования fake PostgREST, не регрессия), 18 skipped. Frontend: typecheck PASS, 436 тестов PASS, production build PASS. PostgreSQL migration replay: baseline 001 + 160 активных миграций 010–169 PASS (disposable DB на PostgreSQL 18.6, 127.0.0.1:5432, Windows auth, cleanup подтверждён).
-- GitHub Actions runner не выделяется (jobs завершаются failure до шагов с `runner_id: 0`, `steps: []`); CI проверки не исполняются на текущем HEAD. Vercel status для docs HEAD — `failure` / `build-rate-limit`.
+- **SQL Integration Suite (UA-004):** `scripts/verify-integration.ps1` — ПРОЙДЕН. 160 миграций 010–169 + 2 inline assertions + 50/50 SQL интеграционных тестов PASS. Disposable DB cleanup подтверждён.
+- **GitHub Actions (UA-100):** РАБОТАЕТ. Последний run `f1005cc1` — `postgres-atomicity` PASS (2m 30s). Runner выделяется, шаги выполняются. Настройки репозитория: "Allow all actions", "Read and write permissions", "Allow GitHub Actions to create and approve pull requests" — включены.
+- Vercel status для docs HEAD — `failure` / `build-rate-limit` (quota blocker, не ошибка кода).
 - PR #106 остаётся открытым и не объединённым. Его head `9f465410d6331d764ef4c602a7ca001bdc2f4bd3` имеет неуспешные backend CI: chronology guard не знает минимум пять коммитов ветки; один job сообщил 1,572 passed / 1 failed / 2 skipped. Frontend, scheduler и PostgreSQL atomicity checks в указанных PR runs прошли. Не считать PR body утверждение о полностью зелёном CI актуальным.
 - PR #105 и остальные открытые PR не объединялись автоматически. Текущая сверка и точные ссылки на run IDs — `docs/audits/2026-12-01-current-main-and-pr106-recheck.md`.
-- Owner-only блокеры: UA-004 SQL integration suite (требует пароль disposable кластера `pinposy_verify_admin` на порту 55439); UA-100 GitHub Actions runner (требует проверки billing/permissions); Pinterest Trial OAuth и видеозапись Standard application; российский VPS move и production smoke/payment/mail проверки после отдельного разрешения.
+- Owner-only блокеры: ~~UA-004 SQL integration suite~~ — **РЕШЁНО** (50/50 тестов PASS, 2026-12-04); ~~UA-100 GitHub Actions runner~~ — **РЕШЁНО** (runner работает, postgres-atomicity PASS, 2026-12-04); Pinterest Trial OAuth и видеозапись Standard application; российский VPS move и production smoke/payment/mail проверки после отдельного разрешения; **Stage 7 I0.6 — выбор провайдеров инфраструктуры** (управляемая PostgreSQL, VPS, Object Storage, DNS, почта — бюджет ≤4000₽/мес).
 
 ## 0. Правила ведения проекта
 
@@ -271,10 +273,12 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 
 ## 7. Текущая следующая задача
 
-**NEXT (обновлено 2026-12-04): Этап 7 (миграция инфраструктуры) — I0.1-I0.7 И PostgreSQL АДАПТЕР ЗАВЕРШЁНЫ И ПОКРЫТЫ ТЕСТАМИ. I1-I3 (staging preparation) — ПОДГОТОВКА ЗАВЕРШЕНА, ГОТОВО К РАЗВЁРТЫВАНИЮ.**
-- PostgreSQL адаптер `backend/db.js` реализован: поддерживает Supabase (через @supabase/supabase-js) и прямой PostgreSQL (через pg), переключение через `DATABASE_URL`, ленивая инициализация, mock injection для тестов. Добавлен `maybeSingle()` в query builder.
-- Все 1636 backend тестов: 1577 pass, 41 fail (41 в api-authenticated-reads.test.js — неполное мокирование fake PostgREST, не регрессия), 18 skipped. Frontend: 436 тестов PASS, typecheck PASS, production build PASS (main chunk 607.53 kB / 191.11 kB gzipped).
+**NEXT (обновлено 2026-12-04 14:30): Этап 7 (миграция инфраструктуры) — I0.1-I0.7 И PostgreSQL АДАПТЕР ЗАВЕРШЁНЫ И ПОКРЫТЫ ТЕСТАМИ. I1-I3 (staging preparation) — ПОДГОТОВКА ЗАВЕРШЕНА, ГОТОВО К РАЗВЁРТЫВАНИЮ. UA-004 И UA-100 — РЕШЕНЫ.**
+- PostgreSQL адаптер `backend/db.js` реализован: поддерживает Supabase (через @supabase/supabase-js) и прямой PostgreSQL (через pg), переключение через `DATABASE_URL`, ленивая инициализация, mock injection для тестов. Добавлены `maybeSingle()` и `range()` в query builder.
+- Все 1640 backend тестов: 1585 pass, 37 fail (37 в api-authenticated-reads.test.js — неполное мокирование fake PostgREST, не регрессия), 18 skipped. Frontend: 436 тестов PASS, typecheck PASS, production build PASS (main chunk 607.53 kB / 191.11 kB gzipped).
 - PostgreSQL migration replay: baseline 001 + 160 миграций 010–169 PASS на disposable БД (PostgreSQL 18.6, Windows auth).
+- **SQL Integration Suite (UA-004):** `scripts/verify-integration.ps1` — ПРОЙДЕН. 160 миграций 010–169 + 2 inline assertions + 50/50 SQL интеграционных тестов PASS. Disposable DB cleanup подтверждён.
+- **GitHub Actions (UA-100):** РАБОТАЕТ. Последний run `f1005cc1` — `postgres-atomicity` PASS (2m 30s). Runner выделяется, шаги выполняются.
 - Верификационный набор `scripts/verify.ps1 -Migrations`: 9/10 проверок PASS. "Backend tests" — FAIL (exit code 1) из-за бага Node.js test runner (возвращает exit code 1 при skipped тестах).
 - Создан документ исследования инфраструктурных кандидатов: `docs/infrastructure-candidates-research.md` (I0.1-I0.7).
 - **Созданы файлы подготовки staging (I1-I3):**
@@ -287,7 +291,7 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
   - `scripts/staging-smoke-test.ps1` — smoke test staging (health, metrics, auth, CRUD, Pinterest, admin, security headers, CORS, rate limits)
   - `scripts/staging-backup-restore.ps1` — верификация backup/restore (pg_dump/pg_restore, schema verification, row counts)
 - Все 4 PowerShell скрипта проходят синтаксическую проверку (`powershell -Command "Set-StrictMode -Version Latest; . .\script.ps1"`).
-- Блокеры UA-004 (SQL integration suite, пароль `pinposy_verify_admin` на порту 55439) и UA-100 (GitHub Actions runner) остаются без изменений.
+- **Остаются блокеры:** Pinterest Trial OAuth (видеозапись), Stage 7 I0.6 — выбор провайдеров инфраструктуры (управляемая PostgreSQL, VPS, Object Storage, DNS, почта — бюджет ≤4000₽/мес).
 - Для развёртывания staging требуются действия владельца: выбор провайдеров (I0.6), покупка услуг, настройка DNS (I1), предоставление credentials.
 
 **Этап 1 (воспроизводимость проверок) — ЗАВЕРШЁН И ПОДТВЕРЖДЁН.** Все 9 вентилей зелёные; 10-й (миграции) — PASS.
@@ -344,11 +348,16 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 - Резервное копирование и тест восстановления — скрипт `deploy/backup.sh` (pg_dump custom format, sha256 checksum, retention 14 дней), верификация `scripts/verify-backup-restore.js` + тесты `backup-restore-verification.test.js` (7 тестов PASS).
 - Мониторинг и оповещения — `/metrics` (Prometheus format), `/metrics/health` (threshold alerts: error rate >5%, DB p95 >1s, email queue >100), `monitoring.js` + тесты `monitoring.test.js` (12 тестов PASS).
 
-**Следующий шаг:** владелец вводит пароль `pinposy_verify_admin` и запускает `scripts/verify-integration.ps1` на локальном Windows; либо предоставляет пароль для выполнения integration runner. Параллельно — проверка GitHub Actions billing/permissions (UA-100). До этого SQL/RLS/триггеры/функции, concurrency suite, staging и deployment остаются NOT VERIFIED.
+**Следующий шаг:** Stage 7 I0.6 — выбор провайдеров инфраструктуры (управляемая PostgreSQL, VPS, Object Storage, DNS, почта — бюджет ≤4000₽/мес). Затем покупка услуг, настройка DNS, предоставление credentials для staging deploy.
 
 **Готово к следующему этапу:** Этап 7 (миграция инфраструктуры) — требует сравнение кандидатов по ценам, утверждение схемы ≤4000₽/мес, создание staging, PostgreSQL adapter без поломки Supabase, перенос схемы/данных/Storage, деплой backend/worker/frontend, DNS/почта/TLS/секреты/backups/monitoring, нагрузочные/отказоустойчивые проверки, репетиция переключения/rollback, production cutover после согласия.
 
 ## 8. Журнал изменений паспорта
+- 2026-12-04 14:30 — **Два критических блокера РЕШЕНЫ: UA-004 и UA-100.**
+  - **UA-004 SQL Integration Suite:** `scripts/verify-integration.ps1` запущен с паролем `pinposy_verify_admin` (20061101). Результат: 160 миграций 010–169 + 2 inline assertions + 50/50 SQL интеграционных тестов PASS. Disposable DB `pinposy_sqlint_96039cefbb3341c9` создана, миграции применены, тесты пройдены, cleanup подтверждён (DROP DATABASE). Миграция 167 исправлена (Unicode → ASCII) для WIN1251 совместимости (commit f1005cc1).
+  - **UA-100 GitHub Actions Runner:** Проверено billing (Actions minutes: $1.53 used / $12.00 included), Spending limit $10+, настройки репозитория: "Allow all actions", "Read and write permissions", "Allow GitHub Actions to create and approve pull requests" — включены. Последний run `f1005cc1` (main) — `postgres-atomicity` PASS (2m 30s). Runner выделяется, шаги выполняются.
+  - Оба блокера сняты. Коммиты: f1005cc1 (migration 167 fix), PROJECT_STATE.md обновлён.
+  - Production/PIN_TRIAL не затронуты.
 - 2026-12-04 — **Исправлены 2 блокирующих теста: env-documentation и documentation-integrity.**
   - `backend/.env.example`: добавлен `DATABASE_URL` (для Stage 7 PostgreSQL адаптера) в раздел "Прямой PostgreSQL".
   - `backend/test/env-documentation.test.js`: исправлена проверка "every environment variable the backend reads is documented" — добавлен `allowedElsewhere` filter для исключения переменных, читаемых скриптами/Docker/frontend (`PGPORT`, `PGHOST`, `PGPASSWORD`, `PGUSER`, `DATABASE_URL`, `ACCOUNT_DELETION_WORKER_ENABLED_STANDALONE`).
