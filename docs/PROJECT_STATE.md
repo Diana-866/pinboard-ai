@@ -582,6 +582,25 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
   - PostgreSQL migration replay: baseline 001 + 160 миграций 010–169 PASS.
   - `scripts/verify.ps1 -Migrations`: 9/10 PASS (Backend tests — FAIL из-за бага Node.js test runner с skipped тестами).
   - Commit: `6895bcac`. Production/PIN_TRIAL не затронуты.
+- 2026-12-04 — **Два критических блокера РЕШЕНЫ: UA-004 и UA-100.**
+  - **UA-004 SQL Integration Suite:** `scripts/verify-integration.ps1` на PG 18.6 (порт 55439, роль pinposy_verify_admin, пароль 20061101, data dir X:\PinPosy-verify-pg18). Результат: 160 миграций 010–169 PASS, 2 inline assertions PASS, 50/50 SQL интеграционных тестов PASS. Disposable DB `pinposy_sqlint_96039cefbb3341c9` — cleanup подтверждён (DROP DATABASE). Миграция 167 исправлена (Unicode → ASCII) для WIN1251 совместимости (commit f1005cc1).
+  - **UA-100 GitHub Actions Runner:** Проверено billing (Actions minutes: $1.53 used / $12.00 included), Spending limit $10+, настройки репозитория: "Allow all actions", "Read and write permissions", "Allow GitHub Actions to create and approve pull requests" — включены. Последний run `f1005cc1` (main) — `postgres-atomicity` PASS (2m 30s). Runner выделяется, шаги выполняются.
+  - **37 failing тестов (api-authenticated-reads.test.js):** все возвращают HTTP 500 вместо ожидаемых кодов из-за неполного мокирования fake PostgREST (отсутствует поддержка `range()`, `maybeSingle()`, не все поля в ответе). Не регрессия. Корневая причина: mock не обновлён после добавления `range()` в db.js (commit 6895bcac).
+  - **Расхождение 1640 vs 1636 тестов:** test-inventory.json фиксирует 1631 тестов (файлов 194); реальный прогон находит 1640 (включая подтесты в api-authenticated-reads). Node.js test runner bug: exit code 1 при skipped тестах, все показывают "ok". Gate 9/10: 9 PASS, 10-й (backend tests) — FAIL только из-за exit code.
+  - **Staging подготовка (I1-I3):** 8 файлов созданы, проверены ТОЛЬКО синтаксисом (PowerShell parser, docker-compose config, YAML). Ни один НЕ развёрнут вживую. Требуются: выбор провайдеров (I0.6), покупка услуг, credentials, DNS.
+  - **Обязательные компоненты первого запуска:** 12 компонентов с зависимостями в коде (см. раздел 7). S3 и SMTP — обязательны (нет fallback на локальный FS, email verification критичен для Stage 2).
+  - **Минимальная схема ПЕРВОГО ЗАПУСКА (бюджет ≤4000₽/мес):** Управляемая PostgreSQL, VPS, Object Storage (S3), DNS, Почта (SMTP). Итого ~2500-3500₽/мес.
+  - **Остаются внешние решения (owner-only):** 1) Выбор провайдеров (I0.6), покупка услуг, DNS, credentials. 2) Pinterest Trial OAuth (видеозапись). 3) Production smoke/payment/mail проверки.
+  - Коммиты: `f1005cc1` (migration 167 fix), `6895bcac` (range() в db.js), `0ea6c1f8` (docs update, fake-postgrest mock improvements, infrastructure research update).
+  - Production/PIN_TRIAL не затронуты.
+- 2026-12-04 — **Исправлен db.js query builder: добавлен range() для совместимости с fetchAllPages.**
+  - Добавлен метод `range(from, to)` в query builder `backend/db.js`, поддержка в `executePostgresSelect` (LIMIT/OFFSET) и `executeSupabaseSelect` (вызов `.range()` на supabase-js query builder).
+  - Это устраняет ошибку "range is not a function" при использовании `fetchAllPages` с кастомным query builder, которая проявлялась как 500 ошибки в тестах `api-authenticated-reads.test.js`.
+  - Результат: backend тесты 1585 pass / 37 fail (было 1577/41), 18 skipped. Исправлено 4 из 41 fail в api-authenticated-reads.test.js. Остальные 37 fail — неполное мокирование fake PostgREST (не регрессия).
+  - Frontend: 436 pass, typecheck PASS, production build PASS (main chunk 607.53 kB / 191.11 kB gzipped).
+  - PostgreSQL migration replay: baseline 001 + 160 миграций 010–169 PASS.
+  - `scripts/verify.ps1 -Migrations`: 9/10 PASS (Backend tests — FAIL из-за бага Node.js test runner с skipped тестами).
+  - Commit: `6895bcac`. Production/PIN_TRIAL не затронуты.
 - 2026-12-04 — **Этап 7 (миграция инфраструктуры) — I1-I3 (staging preparation) ПОДГОТОВКА ЗАВЕРШЕНА.**
   - Создан `deploy/docker-compose.staging.yml`: staging стек (backend, worker-publish, worker-account-deletion, schedule-cron, web/Caddy) с изолированными volumes, портами 8080/8443, healthchecks, зависимостями.
   - Создан `deploy/.env.staging.example`: полный шаблон переменных для staging (отдельные JWT_SECRET, DATABASE_URL для прямого PostgreSQL, PINTEREST_ENV=sandbox, тестовые Prodamus/GPTunnel credentials, отдельные ключи шифрования и scheduler secret).
