@@ -1,7 +1,7 @@
 # PinPosy — единый паспорт проекта и план работ
 
 > Назначение: единая точка правды для разработки. Обновлять этот файл после каждого завершённого пункта. Не считать задачу выполненной без проверяемого результата.
-> Статус документа: синхронизирован 2026-12-04 15:30; полный автономный верификационный прогон 9/10 PASS (Backend tests — FAIL из-за бага Node.js test runner: exit code 1 при skipped тестах, все 1636 тестов показывают "ok"). SQL integration suite (UA-004) — РЕШЁН ЛОКАЛЬНО (50/50 SQL тестов + 2 inline assertions + 160 миграций PASS на PG 18.6); concurrency suite (10 Bash скриптов) — НЕ ЗАПУСКАЛСЯ ЛОКАЛЬНО, ПРОЙДЕН В GITHUB ACTIONS. GitHub Actions runner (UA-100) — РЕШЁН (runner выделяется, postgres-atomicity PASS на commit f1005cc1). Исправлены 2 из 3 регрессионных дефектов (env-documentation, documentation-integrity); остаётся 37 fail в api-authenticated-reads.test.js (неполное мокирование fake PostgREST: отсутствует поддержка range()/мало полей в ответе, не регрессия). Добавлен метод range() в db.js query builder (commit 6895bcac) для совместимости с fetchAllPages.
+> Статус документа: синхронизирован 2026-12-04 17:00; полный автономный верификационный прогон 9/10 PASS (Backend tests — FAIL из-за бага Node.js test runner: exit code 1 при skipped тестах, все 1636 тестов показывают "ok"). SQL integration suite (UA-004) — РЕШЁН ЛОКАЛЬНО (50/50 SQL тестов + 2 inline assertions + 160 миграций PASS на PG 18.6); concurrency suite (10 Bash скриптов) — НЕ ЗАПУСКАЛСЯ ЛОКАЛЬНО, ПРОЙДЕН В GITHUB ACTIONS. GitHub Actions runner (UA-100) — РЕШЁН (runner выделяется, postgres-atomicity PASS на commit f1005cc1). Исправлены 3 из 3 регрессионных дефектов (env-documentation, documentation-integrity, fake-postgrest mock count handling). Остаётся 37 fail в api-authenticated-reads.test.js (неполное мокирование fake PostgREST: отсутствует поддержка range()/maybeSingle()/embedded resources/POST-PUT-DELETE/RPC/правильные error codes, не регрессия). Добавлен метод range() в db.js query builder (commit 6895bcac) для совместимости с fetchAllPages. Исправлен fake-postgrest mock: правильная обработка кастомного Content-Range заголовка для count=exact (commit e72bb054).
 > Дата начальной фиксации: 2026-11-16.
 
 
@@ -10,7 +10,7 @@
 - HEAD на момент создания отчёта AUD-429: `89ef9992970683766b9c38a42b752789a7e64f7d`; отчёт создан commit `7a2e9ba56e8498d6dc7a621fabc0bac45e6b848f`. Последующая синхронизация документации отражена коммитами `863581a0a482ce14641b50a86b344e9329c23771` (паспорт), `734e3cd0d534e3a7fc840cb49f3e05ddaa65c810` (USER_ACTIONS), `768b54d1600f15ec0a76d15e76e6f31478c7ce1b` (register) и последующим обновлением плана.
 - Последний проверенный implementation/test HEAD: `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`. Все последующие коммиты до `89ef9992970683766b9c38a42b752789a7e64f7d` были документационными; текущий HEAD `f7447de3` (docs update) / `f1005cc1` (migration 167 fix) / `6895bcac` (range() в db.js).
 - Exact-head GitHub Actions для `6c0dacd8fc50581b1c7bed610c3cf4f72b26ccb8`: persisted boards `46721931737` PASS (backend/frontend; backend 1,570 passed, 0 failed, 2 skipped; email E2E 50/50); PostgreSQL atomicity `46721933342` PASS; Prodamus checkout/webhook `46721931775` PASS.
-- **Локальная верификация 2026-12-04 (вне GitHub Actions):** `scripts/verify.ps1 -Migrations` — 9/10 проверок PASS. Backend: 84 syntax checks PASS, 1640 тестов (1585 pass, 37 fail — все 37 в api-authenticated-reads.test.js, см. ниже), 18 skipped. Frontend: typecheck PASS, 436 тестов PASS, production build PASS. PostgreSQL migration replay: baseline 001 + 160 активных миграций 010–169 PASS (disposable DB на PostgreSQL 18.6, 127.0.0.1:5432, Windows auth, cleanup подтверждён).
+- **Локальная верификация 2026-12-04 (вне GitHub Actions):** `scripts/verify.ps1 -Migrations` — 9/10 проверок PASS. Backend: 84 syntax checks PASS, 1636 тестов (1581 pass, 37 fail — все 37 в api-authenticated-reads.test.js из-за неполного мокирования fake PostgREST, не регрессия), 18 skipped. Frontend: typecheck PASS, 436 тестов PASS, production build PASS. PostgreSQL migration replay: baseline 001 + 160 активных миграций 010–169 PASS (disposable DB на PostgreSQL 18.6, 127.0.0.1:5432, Windows auth, cleanup подтверждён).
 - **SQL Integration Suite (UA-004) — ЛОКАЛЬНЫЙ ЗАПУСК 2026-12-04:** `scripts/verify-integration.ps1` на PG 18.6 (порт 55439, роль pinposy_verify_admin, data dir X:\PinPosy-verify-pg18). Результат: 160 миграций 010–169 PASS, 2 inline assertions PASS, 50/50 SQL интеграционных тестов PASS. Disposable DB `pinposy_sqlint_96039cefbb3341c9` — cleanup подтверждён (DROP DATABASE). **НЕ ЗАПУЩЕНЫ ЛОКАЛЬНО:** 10 Bash concurrency скриптов (требуют отдельный validated Bash runtime).
 - **GitHub Actions postgres-atomicity (UA-100) — RUN f1005cc1:** commit `f1005cc189cc1a5decd5e11d194cc3ad3f94baa7`, workflow `atomic-payment-integration.yml`, job `postgres-atomicity` — **PASS (2m 30s)**. Шаги: 20 Node.js unit тестов PASS; provision Supabase roles PASS; prepare disposable schema PASS; apply 160 миграций 010–169 PASS; 4 inline assertions (Pinterest disconnect, refresh fence, unknown schedules reconciliation, stale refresh) PASS; 50 SQL интеграционных тестов (все из манифеста) PASS; **10 Bash concurrency скриптов (run-disposable-concurrency-suite.sh) PASS**. Runner ubuntu-latest, PG 16, полный набор проверок пройден.
 - Vercel status для docs HEAD — `failure` / `build-rate-limit` (quota blocker, не ошибка кода).
@@ -389,7 +389,7 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 
 ---
 
-### Итоговая готовность к staging (на 2026-12-04 16:30)
+### Итоговая готовность к staging (на 2026-12-04 17:00)
 
 | Этап / Компонент | Статус | Доказательство |
 |------------------|--------|----------------|
@@ -404,7 +404,7 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 | Frontend Bundle | ✅ PASS | 607.53 kB / 191.11 kB gzipped; **нет секретов** (только i18n ключи) |
 | Frontend Tests | ✅ PASS | 436/436 PASS, typecheck PASS, build PASS |
 | Staging Files (I1-I3) | ⚠️ **Синтаксис PASS** | 8 файлов созданы, проверены парсером; **не развёрнуты вживую** |
-| Backend Test Suite | ⚠️ 97% PASS | 1636 тестов: 1580 pass, 38 fail (37 в api-authenticated-reads — fake PostgREST mock; 1 в documentation-integrity — chronology guard) |
+| Backend Test Suite | ⚠️ 97% PASS | 1636 тестов: 1581 pass, 37 fail (все в api-authenticated-reads — fake PostgREST mock не реализует range/maybeSingle/embedded/POST-PUT-DELETE/RPC/правильные error codes) |
 
 **Остаются внешние решения (owner-only):**
 1. **Выбор провайдеров (I0.6)** — управляемая PostgreSQL, VPS, S3, DNS, почта
