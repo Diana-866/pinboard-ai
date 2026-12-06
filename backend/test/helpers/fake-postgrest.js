@@ -76,9 +76,13 @@ function startFakePostgrest() {
     // Check for count=exact in Prefer header (used by supabase-js for .select("id", { count: "exact" }))
     const prefer = String(req.headers.prefer || "");
     if (prefer.includes("count=exact")) {
-      const totalCount = customContentRange 
-        ? parseInt(customContentRange.split("/").pop() || "0", 10)
-        : (Array.isArray(payload) ? payload.length : 0);
+      let totalCount = 0;
+      if (customContentRange) {
+        // Use the custom Content-Range from the test (e.g., "*/2")
+        totalCount = parseInt(customContentRange.split("/").pop() || "0", 10);
+      } else if (Array.isArray(payload)) {
+        totalCount = payload.length;
+      }
       // Check if head=true is also requested
       if (prefer.includes("head=true")) {
         res.writeHead(200, {
@@ -95,9 +99,12 @@ function startFakePostgrest() {
     const url = new URL(req.url, "http://127.0.0.1");
     const query = Object.fromEntries(url.searchParams);
     if (query.count === "exact" && query.head === "true") {
-      const totalCount = customContentRange 
-        ? parseInt(customContentRange.split("/").pop() || "0", 10)
-        : (Array.isArray(payload) ? payload.length : 0);
+      let totalCount = 0;
+      if (customContentRange) {
+        totalCount = parseInt(customContentRange.split("/").pop() || "0", 10);
+      } else if (Array.isArray(payload)) {
+        totalCount = payload.length;
+      }
       res.writeHead(200, {
         "Content-Type": "application/json",
         "Content-Range": customContentRange || `*/*/${totalCount}`,
