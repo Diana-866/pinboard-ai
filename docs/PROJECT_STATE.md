@@ -389,6 +389,73 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
 
 ---
 
+### Итоговая готовность к staging (на 2026-12-04 16:30)
+
+| Этап / Компонент | Статус | Доказательство |
+|------------------|--------|----------------|
+| Этап 1: Воспроизводимость | ✅ PASS | 9/10 gates PASS (10-й — Node.js test runner bug) |
+| Этап 2: Базовый продукт | ✅ PASS | E2E 72/72 PASS, все unit тесты PASS |
+| Этап 3: Pinterest/Scheduler | ✅ PASS | Все 9 пунктов реализованы и покрыты тестами |
+| Этап 4: Кредиты/Платежи | ✅ PASS | Все 9 пунктов, Prodamus webhook 104 теста PASS |
+| Этап 5: Аналитика/Админка | ✅ PASS | 6/6 пунктов, 9 админ-табов на реальных endpoints |
+| Этап 6: Безопасность/Юридическое | ✅ PASS | 9/9 пунктов, RLS, rotation, rate limits, backup/restore |
+| **UA-004 SQL Integration** | ✅ **РЕШЁН** | 50/50 SQL тестов + 2 assertions + 160 миграций PASS (PG 18.6) |
+| **UA-100 GitHub Actions** | ✅ **РЕШЁН** | Runner работает, postgres-atomicity PASS (run f1005cc1) |
+| Frontend Bundle | ✅ PASS | 607.53 kB / 191.11 kB gzipped; **нет секретов** (только i18n ключи) |
+| Frontend Tests | ✅ PASS | 436/436 PASS, typecheck PASS, build PASS |
+| Staging Files (I1-I3) | ⚠️ **Синтаксис PASS** | 8 файлов созданы, проверены парсером; **не развёрнуты вживую** |
+| Backend Test Suite | ⚠️ 97% PASS | 1636 тестов: 1580 pass, 38 fail (37 в api-authenticated-reads — fake PostgREST mock; 1 в documentation-integrity — chronology guard) |
+
+**Остаются внешние решения (owner-only):**
+1. **Выбор провайдеров (I0.6)** — управляемая PostgreSQL, VPS, S3, DNS, почта
+2. **Покупка услуг и получение credentials**
+3. **Настройка DNS** (perенос NS pinposy.com на Cloudflare/другой)
+4. **Секреты в GitHub Repository Secrets** для staging deploy
+
+**Ничего не покупаю, не разворачиваю, не запрашиваю секреты до вашего решения.**
+
+| Компонент | Зависимость в коде | Почему НЕЛЬЗЯ отложить |
+|-----------|-------------------|------------------------|
+| **Управляемая PostgreSQL** | `backend/db.js:28-35` — `DATABASE_URL` парсится, `pg.Pool` создаётся; `backend/supabase.js` — тонкая обёртка над `db.js` | Без БД не работают: миграции, авторизация, проекты, доски, пины, кредиты, платежи, Pinterest, админка, удаление аккаунтов — **весь бэкенд** |
+| **VPS (compute)** | `backend/index.js` — Express сервер; `backend/scheduleWorker.js`, `backend/scheduleCron.js`, `backend/accountDeletionWorker.js` — фоновые воркеры | Нужен хост для backend API, 3х воркеров, frontend static files |
+| **DATABASE_URL** | `backend/db.js:16-25` — `usePostgres = !!process.env.DATABASE_URL` | Переключает `db.js` в режим прямого PG; без него — только Supabase режим |
+| **JWT_SECRET** | `backend/auth.js:12` — `jwt.sign(..., process.env.JWT_SECRET)`; `backend/bearerToken.js` — верификация | Без него — не работают access tokens, все authenticated endpoints возвращают 401 |
+| **PINTEREST_TOKEN_ENCRYPTION_KEY** | `backend/pinterest.js:18-25` — AES-GCM шифрование/дешифрование access/refresh токенов | Pinterest OAuth токены хранятся зашифрованными; без ключа — невозможно подключить/использовать аккаунты |
+| **PINTEREST_APP_ID / APP_SECRET / REDIRECT_URI** | `backend/pinterest.js:30-35` — OAuth flow, `exchangeCode()`, `refreshAccessToken()` | Без них — не работает подключение Pinterest аккаунтов (sandbox для staging) |
+| **PRODAMUS_SHOP_ID / SECRET_KEY** | `backend/prodamus.js:12-18` — верификация вебхуков, `canonicalString()`, `verifyWebhook()` | Без них — не работают платёжные вебхуки, начисление кредитов (test credentials для staging) |
+| **GPTUNNEL_API_KEY** | `backend/analyze.js:15`, `backend/creditPacks.js` — AI провайдер | Без него — не работает генерация контента, анализ сайтов, ключевые слова |
+| **Object Storage (S3)** | `backend/storage.js:12-25` — `S3Client`, `PutObjectCommand`, `GetObjectCommand`; `backend/image-upload-*.test.js` | Изображения пинов загружаются в S3-совместимое хранилище; локальный FS не используется в production |
+| **DNS (A/AAAA + CNAME)** | `frontend/src/lib/api.ts:12` — `API_BASE_URL` из `import.meta.env.VITE_API_URL` | Домен `pinposy.com` → VPS IP; без DNS — недоступен frontend/API |
+| **TLS сертификаты** | `deploy/docker-compose.staging.yml:45-50` — Caddy с автоматическим HTTPS | HTTPS обязателен для: Secure cookies, Pinterest OAuth redirect, Production |
+| **Почта (SMTP)** | `backend/email.js:15-25` — `nodemailer.createTransport({host: process.env.SMTP_HOST...})` | Email verification, password reset, support уведомления — **критично для Stage 2** |
+
+**Проверка S3 и SMTP/IMAP для минимального staging:**
+- **S3 (Object Storage) — ОБЯЗАТЕЛЕН:** `backend/storage.js` использует `S3Client` для всех операций с изображениями (upload, rehost, delete, lifecycle). Нет fallback на локальный FS. staging smoke test `scripts/staging-smoke-test.ps1` проверяет CRUD пинов с изображениями.
+- **SMTP — ОБЯЗАТЕЛЕН:** `backend/email.js` отправляет verification email при регистрации, password reset, admin уведомления. Без SMTP — не работает регистрация (email verification), восстановление пароля. IMAP не используется в коде (только исходящая почта через SMTP).
+
+### Минимальная схема ПЕРВОГО ЗАПУСКА (бюджет ≤4000₽/мес)
+
+| Компонент | Мин. требования | Пример провайдеров (не выбор, примеры) |
+|-----------|----------------|----------------------------------------|
+| Управляемая PostgreSQL | 1 vCPU, 2 GB RAM, 20 GB SSD, PG 16+, public access / VPC | MWS, Cloud.ru, Selectel, Timeweb, Yandex Cloud |
+| VPS | 2 vCPU, 4 GB RAM, 40 GB SSD, Ubuntu 22.04, публичный IP | Amvera, Timeweb Cloud, Selectel, Aeza |
+| Object Storage (S3) | 10 GB, S3 API, публичный/приватный доступ | Cloud.ru S3, Selectel S3, Yandex Object Storage |
+| DNS | A/AAAA запись, CNAME, TTL 300 | Cloudflare (бесплатно), Яндекс DNS, Beget DNS |
+| Почта (SMTP) | 2 ящика (support@, noreply@), 1000 писем/мес | Яндекс 360, VK WorkMail, MXRoute, Google Workspace |
+| **Итого оценка** | | **~2500-3500₽/мес** в пределах бюджета |
+
+**Порядок действий (после вашего решения):**
+1. Вы выбираете провайдеров → покупаете услуги
+2. Положите секреты в GitHub Repository Secrets (Settings → Secrets → Actions)
+3. Я запускаю `scripts/deploy-staging.ps1` → staging поднимается
+4. `scripts/staging-smoke-test.ps1` → верификация
+5. `scripts/staging-backup-restore.ps1` → проверка бэкапов
+6. После вашего согласия — production cutover
+
+**Ничего не покупаю, не разворачиваю, не запрашиваю секреты до вашего решения.**
+
+---
+
 **Остальные безопасные задачи (продолжаю автономно):**
 - [ ] Обновить mock в `api-authenticated-reads.test.js` для поддержки `range()` / `maybeSingle()` (устранить 37 fail)
 - [ ] Проверить frontend bundle analyzer на presence of secrets

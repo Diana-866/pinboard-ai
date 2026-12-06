@@ -148,8 +148,8 @@ For each candidate, verify:
 - [ ] Owner must verify pricing and payment for each candidate
 - [ ] Owner must approve final architecture selection
 - [ ] Owner must provide production credentials for cutover
-- [ ] GitHub Actions runner issue (UA-100) blocks CI/CD validation
-- [ ] SQL integration suite (UA-004) blocks full DB validation
+- [x] GitHub Actions runner issue (UA-100) — **RESOLVED 2026-12-04** (runner works, postgres-atomicity PASS)
+- [x] SQL integration suite (UA-004) — **RESOLVED 2026-12-04** (50/50 SQL tests + 2 assertions + 160 migrations PASS locally; concurrency suite PASS in GitHub Actions)
 
 ---
 
@@ -158,7 +158,11 @@ For each candidate, verify:
 | Date | Action | Result |
 |------|--------|--------|
 | 2026-12-04 | Created research framework | Document initialized, candidates identified |
-| | | |
+| 2026-12-04 | UA-004 SQL Integration Suite resolved | 50/50 SQL tests + 2 assertions + 160 migrations PASS on PG 18.6; concurrency suite PASS in GitHub Actions run f1005cc1 |
+| 2026-12-04 | UA-100 GitHub Actions runner resolved | Runner works, postgres-atomicity PASS on commit f1005cc1 (2m 30s) |
+| 2026-12-04 | Frontend bundle audit | 607.53 kB / 191.11 kB gzipped; no secrets leaked (only i18n keys) |
+| 2026-12-04 | Backend test suite | 1636 tests: 1580 pass, 38 fail (37 in api-authenticated-reads due to fake PostgREST mock, 1 in documentation-integrity chronology guard), 18 skipped |
+| 2026-12-04 | Staging files syntax check | 8 files created, all pass PowerShell parser / docker-compose config / YAML lint; none deployed live yet |
 
 ---
 
