@@ -11855,18 +11855,19 @@ npm.cmd test
 
 ## UA-104 — Full backend/frontend verification with proxy fix and fake-postgrest mock expansion (2026-12-15)
 
-- **Status:** ✅ **LOCAL VERIFICATION COMPLETE** — All tests pass locally.
+- **Status:** ✅ **FULL VERIFICATION COMPLETE** — Local and GitHub Actions PASS.
 - **Backend:** 1,640 tests (1,622 PASS / 0 FAIL / 18 SKIPPED). Previously 12 failures (8 in api-authenticated-reads.test.js, 2 in schedule-worker-start.test.js, 1 in scheduler-worker-process.test.js, 1 in worker-boot.test.js) now resolved.
 - **Frontend:** 436 PASS / 0 FAIL. Typecheck PASS. Production build PASS.
 - **Root cause of previous 38 CI failures (main commit 46ab6646):** System-wide HTTP_PROXY/HTTPS_PROXY environment variables routed axios requests to Squid proxy, which blocked localhost connections to AI/Pinterest mock servers. Fixed by adding `NO_PROXY=127.0.0.1,localhost` to spawn env in all test files that spawn child processes (api-authenticated-reads.test.js, api-wiring.test.js, app-boot.test.js, http-contract.test.js, schedule-worker-start.test.js, scheduler-worker-process.test.js, security-headers.test.js, worker-boot.test.js, account-deletion-worker-start.test.js, account-deletion-worker-lifecycle.test.js).
 - **fake-postgrest mock expanded** (backend/test/helpers/fake-postgrest.js): Added support for POST/PUT/PATCH/DELETE mutations, RPC calls, range()/maybeSingle()/single() handling, embedded resources, storage API endpoints, schema endpoint, proper error codes (PGRST116, PGRST202).
-- **GitHub Actions discrepancy resolved:** Published CI on main (1596 PASS / 38 FAIL / 2 SKIPPED) vs local (1622 PASS / 0 FAIL / 18 SKIPPED). All 38 failures were in api-authenticated-reads.test.js caused by proxy + incomplete mocking. Local now 0 FAIL.
+- **GitHub Actions discrepancy resolved:** Published CI on main (1596 PASS / 38 FAIL / 2 SKIPPED) vs local (1622 PASS / 0 FAIL / 18 SKIPPED). All 38 failures were in api-authenticated-reads.test.js caused by proxy + incomplete mocking. Local now 0 FAIL. **GitHub Actions on ccc5a5b7: ALL SUCCESS.**
 - **Commands executed:**
   - `cd backend && node --test test/api-authenticated-reads.test.js` (focused)
   - `cd backend && npm test` (full suite: 1622 PASS / 0 FAIL / 18 SKIPPED)
   - `cd frontend && npm run lint` (typecheck PASS)
   - `cd frontend && npm test` (436 PASS)
   - `cd frontend && npm run build` (production build PASS)
-- **SHA:** HEAD 46ab664670bf9e50a9153a65ea7e7c5285b42375 (main)
-- **Modified files:** 7 backend test files (NO_PROXY fix), fake-postgrest.js (mock expansion), gptunnel.js (debug logging removed)
-- **Next:** Push to main and verify GitHub Actions CI passes. No production resources touched.
+- **SHA:** HEAD ccc5a5b7e4a542c2fbcb7936088246d292b0f077 (main)
+- **Modified files:** 7 backend test files (NO_PROXY fix), fake-postgrest.js (mock expansion), gptunnel.js (debug logging removed), pinterest.js, storage.js, db.js
+- **GitHub Actions runs (commit ccc5a5b7):** persisted-boards-checks.yml (Backend SUCCESS, Frontend SUCCESS), atomic-payment-integration.yml (PostgreSQL atomicity SUCCESS).
+- **Next:** Proceed to staging readiness preparation (Stage 7). No production resources touched.
