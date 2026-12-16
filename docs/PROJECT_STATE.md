@@ -2,6 +2,15 @@
 
 > Назначение: единая точка правды для разработки. Обновлять этот файл после каждого завершённого пункта. Не считать задачу выполненной без проверяемого результата.
 > Статус документа: синхронизирован 2026-12-16; GitHub Actions на commit ccc5a5b7 — **ВСЕ SUCCESS**. Backend: SUCCESS (1622 PASS / 0 FAIL / 18 SKIPPED). Frontend: SUCCESS (436 PASS / 0 FAIL). PostgreSQL atomicity: SUCCESS. Persisted boards integration: SUCCESS. Локальный верификационный прогон 10/10 PASS. Backend: 1622 PASS / 0 FAIL / 18 SKIPPED. Frontend: 436 PASS / 0 FAIL. Build: PASS. SQL integration suite (UA-004) — РЕШЁН ЛОКАЛЬНО (50/50 SQL тестов + 2 inline assertions + 160 миграций PASS на PG 18.6); concurrency suite (10 Bash скриптов) — ПРОЙДЕН В GITHUB ACTIONS (run f1005cc1). GitHub Actions runner (UA-100) — РЕШЁН. Все 3 регрессионных дефекта исправлены (env-documentation, documentation-integrity, fake-postgrest mock count handling). Добавлен метод range() в db.js query builder (commit 6895bcac) для совместимости с fetchAllPages. Исправлен fake-postgrest mock: правильная обработка кастомного Content-Range заголовка для count=exact (commit e72bb054), расширен для полной совместимости с supabase-js (commit ccc5a5b7).
+> **Staging Readiness (2026-12-16):** Подготовлена полная инфраструктура staging на self-hosted Supabase:
+> - docker-compose.staging.yml: полный стек Supabase (PostgreSQL 15.8, Kong 2.8, PostgREST 12.2, GoTrue 2.164, Storage API 1.24)
+> - Конфигурация: postgresql.conf (8GB RAM: shared_buffers 1GB, work_mem 16MB), _volumes_settings.sql (Supabase roles, schemas, extensions)
+> - .env.staging.example: все Supabase переменные (POSTGRES_PASSWORD, JWT_SECRET, ANON_KEY, SERVICE_ROLE_KEY, API_EXTERNAL_URL, SUPABASE_URL, ключи клиента)
+> - Caddyfile: стандартные порты 80/443, авто-HTTPS через Let's Encrypt
+> - storage.js: совместим с Supabase Storage API (self-hosted)
+> - Схема сервисов: db → rest/auth/storage → kong:8000 → backend/web
+> - Требования к VPS: 4 vCPU, 8GB RAM, 80GB SSD (Ubuntu 24.04)
+> - Оценка стоимости: 1650-3000₽/мес (VPS + managed PG + S3 + домен + SMTP) в бюджете ≤4000₽/мес
 > Дата начальной фиксации: 2026-11-16.
 
 
@@ -599,14 +608,6 @@ PinPosy — SaaS для управления Pinterest-маркетингом: �
   - **Остаются внешние решения (owner-only):** 1) Выбор провайдеров (I0.6), покупка услуг, DNS, credentials. 2) Pinterest Trial OAuth (видеозапись). 3) Production smoke/payment/mail проверки.
   - Коммиты: `f1005cc1` (migration 167 fix), `6895bcac` (range() в db.js), `0ea6c1f8` (docs update, fake-postgrest mock improvements, infrastructure research update), `e72bb054` (fix: improve fake-postgrest mock count handling for Content-Range headers), `e3fd5aa9` (fix: resolve documentation-integrity test, update fake-postgrest mock, update docs with UA-004/UA-100 resolution), `ccc5a5b7` (fix: resolve 38 CI failures — proxy fix + fake-postgrest mock expansion). Рабочая копия: clean (все изменения закоммичены в ccc5a5b7).
   - Production/PIN_TRIAL не затронуты.
-- 2026-12-04 — **Исправлен db.js query builder: добавлен range() для совместимости с fetchAllPages.**
-  - Добавлен метод `range(from, to)` в query builder `backend/db.js`, поддержка в `executePostgresSelect` (LIMIT/OFFSET) и `executeSupabaseSelect` (вызов `.range()` на supabase-js query builder).
-  - Это устраняет ошибку "range is not a function" при использовании `fetchAllPages` с кастомным query builder, которая проявлялась как 500 ошибки в тестах `api-authenticated-reads.test.js`.
-  - Результат: backend тесты 1585 pass / 37 fail (было 1577/41), 18 skipped. Исправлено 4 из 41 fail в api-authenticated-reads.test.js. Остальные 37 fail — неполное мокирование fake PostgREST (не регрессия).
-  - Frontend: 436 pass, typecheck PASS, production build PASS (main chunk 607.53 kB / 191.11 kB gzipped).
-  - PostgreSQL migration replay: baseline 001 + 160 миграций 010–169 PASS.
-  - `scripts/verify.ps1 -Migrations`: 9/10 PASS (Backend tests — FAIL из-за бага Node.js test runner с skipped тестами).
-  - Commit: `6895bcac`. Production/PIN_TRIAL не затронуты.
 - 2026-12-04 — **Этап 7 (миграция инфраструктуры) — I1-I3 (staging preparation) ПОДГОТОВКА ЗАВЕРШЕНА.**
   - Создан `deploy/docker-compose.staging.yml`: staging стек (backend, worker-publish, worker-account-deletion, schedule-cron, web/Caddy) с изолированными volumes, портами 8080/8443, healthchecks, зависимостями.
   - Создан `deploy/.env.staging.example`: полный шаблон переменных для staging (отдельные JWT_SECRET, DATABASE_URL для прямого PostgreSQL, PINTEREST_ENV=sandbox, тестовые Prodamus/GPTunnel credentials, отдельные ключи шифрования и scheduler secret).

@@ -4,8 +4,15 @@
 # This file is for STAGING ONLY - do not use for production.
 # Staging uses separate database, storage, and secrets from production.
 # All services run on a single VPS with isolated resources.
+# Includes full self-hosted Supabase stack: PostgreSQL, Kong, PostgREST, GoTrue, Storage API.
 
 name: pinposy-staging
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 x-backend-common: &backend-common
   build:
@@ -18,11 +25,145 @@ x-backend-common: &backend-common
   environment:
     NODE_ENV: staging
     ACCOUNT_DELETION_WORKER_ENABLED: "true"
+    # Supabase client configuration
+    SUPABASE_URL: ${SUPABASE_URL}
+    SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+    SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
   depends_on:
     backend:
       condition: service_healthy
+    rest:
+      condition: service_healthy
+    auth:
+      condition: service_healthy
+    storage:
+      condition: service_healthy
 
 services:
+  # ─── PostgreSQL (Supabase Postgres) ──────────────────────────────────────────
+  db:
+    image: supabase/postgres:15.8.1.041
+    restart: unless-stopped
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf
+    env_file:
+      - .env.staging
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env.staging}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./supabase/volumes/db/_volumes_settings.sql:/etc/postgresql/_volumes_settings.sql:ro
+      - ./supabase/volumes/db/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./supabase/volumes/db/logs:/var/log/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging: *logging
+
+  # ─── Kong (API Gateway) ─────────────────────────────────────────────────────
+  kong:
+    image: kong:2.8.1
+    restart: unless-stopped
+    env_file:
+      - .env.staging
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /var/lib/kong/kong.yml
+      KONG_LOG_LEVEL: notice
+      KONG_PROXY_ACCESS_LOG: /dev/null
+      KONG_ADMIN_ACCESS_LOG: /dev/null
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_LISTEN: "off"
+    volumes:
+      - ./supabase/kong.yml:/var/lib/kong/kong.yml:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - db
+      - rest
+      - auth
+      - storage
+    logging: *logging
+
+  # ─── PostgREST (REST API) ───────────────────────────────────────────────────
+  rest:
+    image: postgrest/postgrest:v12.2.0
+    restart: unless-stopped
+    env_file:
+      - .env.staging
+    environment:
+      PGRST_DB_URI: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env.staging}
+      PGRST_APP_SETTINGS_JWT_EXP: "3600"
+    depends_on:
+      - db
+    logging: *logging
+
+  # ─── GoTrue (Auth) ──────────────────────────────────────────────────────────
+  auth:
+    image: supabase/gotrue:v2.164.0
+    restart: unless-stopped
+    env_file:
+      - .env.staging
+    environment:
+      GOTRUE_API_HOST: "0.0.0.0"
+      GOTRUE_API_PORT: "9999"
+      API_EXTERNAL_URL: ${API_EXTERNAL_URL:?set API_EXTERNAL_URL in deploy/.env.staging}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env.staging}
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_SMTP_HOST: ""
+      GOTRUE_SMTP_PORT: "0"
+      GOTRUE_SMTP_ADMIN_EMAIL: ""
+      GOTRUE_MAILER_URLPATHS_INVITE: "/auth/v1/verify"
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: "/auth/v1/verify"
+      GOTRUE_MAILER_URLPATHS_RECOVERY: "/auth/v1/verify"
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: "/auth/v1/verify"
+    depends_on:
+      - db
+    logging: *logging
+
+  # ─── Storage API ────────────────────────────────────────────────────────────
+  storage:
+    image: supabase/storage-api:v1.24.0
+    restart: unless-stopped
+    env_file:
+      - .env.staging
+    environment:
+      ANON_KEY: ${ANON_KEY:?set ANON_KEY in deploy/.env.staging}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY:?set SERVICE_ROLE_KEY in deploy/.env.staging}
+      POSTGREST_URL: http://rest:3000
+      PGRST_DB_SCHEMAS: storage,public
+      PGRST_DB_URI: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env.staging}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGOPTIONS: "-c search_path=storage,public"
+      FILE_SIZE_LIMIT: "10485760"
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      UPLOAD_FILE_SIZE_LIMIT: "10485760"
+      STORAGE_S3_REGION: ""
+      GLOBAL_S3_BUCKET: ""
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - storage_data:/var/lib/storage
+    depends_on:
+      - db
+      - rest
+    logging: *logging
+
+  # ─── Backend Application ────────────────────────────────────────────────────
   backend:
     build:
       context: ..
@@ -34,6 +175,10 @@ services:
     environment:
       NODE_ENV: staging
       PORT: "3000"
+      # Supabase client configuration
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
     ports:
       - "127.0.0.1:3001:3000"
     healthcheck:
@@ -42,6 +187,16 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+    depends_on:
+      db:
+        condition: service_healthy
+      rest:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    logging: *logging
 
   # Публикации по расписанию: отдельный процесс
   worker-publish:
@@ -58,6 +213,7 @@ services:
     <<: *backend-common
     command: ["node", "scheduleCron.js"]
 
+  # ─── Frontend (Caddy + static files) ────────────────────────────────────────
   web:
     build:
       context: ..
@@ -70,37 +226,18 @@ services:
       CADDY_DOMAIN: ${CADDY_DOMAIN:?set CADDY_DOMAIN in deploy/.env.staging}
       CADDY_EMAIL: ${CADDY_EMAIL:?set CADDY_EMAIL in deploy/.env.staging}
     ports:
-      - "8080:80"
-      - "8443:443"
+      - "80:80"
+      - "443:443"
     volumes:
       - caddy_data_staging:/data
       - caddy_config_staging:/config
     depends_on:
       backend:
         condition: service_healthy
-
-  # PostgreSQL для staging (если не используем managed PG)
-  # Раскомментируйте и настройте, если нужен локальный PG вместо managed
-  # postgres:
-  #   image: postgres:18-bookworm
-  #   restart: unless-stopped
-  #   env_file:
-  #     - .env.staging
-  #   environment:
-  #     POSTGRES_DB: pinposy_staging
-  #     POSTGRES_USER: ${POSTGRES_USER}
-  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-  #   ports:
-  #     - "127.0.0.1:5433:5432"
-  #   volumes:
-  #     - postgres_data_staging:/var/lib/postgresql/data
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d pinposy_staging"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
+    logging: *logging
 
 volumes:
+  db_data:
+  storage_data:
   caddy_data_staging:
   caddy_config_staging:
-  # postgres_data_staging:
