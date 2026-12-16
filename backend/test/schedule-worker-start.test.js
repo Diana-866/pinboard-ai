@@ -46,6 +46,7 @@ function startWorker(port, env = {}) {
       NODE_ENV: "production",
       PINPOSY_BACKEND_URL: `http://127.0.0.1:${port}`,
       PINPOSY_SCHEDULER_SECRET: SECRET,
+      NO_PROXY: "127.0.0.1,localhost",
       ...env,
     },
     stdio: ["ignore", "pipe", "pipe"],

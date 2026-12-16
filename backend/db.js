@@ -83,6 +83,7 @@ function createQueryBuilder(table) {
   let orderByClause = null;
   let rangeStart = null;
   let rangeEnd = null;
+  let selectOptions = null;
 
   function addCondition(column, operator, value) {
     conditions.push({ column, operator, value });
@@ -90,8 +91,11 @@ function createQueryBuilder(table) {
   }
 
   const builder = {
-    select(columns = "*") {
+    select(columns = "*", options = {}) {
       this._selectColumns = columns;
+      if (options && (options.count || options.head)) {
+        selectOptions = { count: options.count, head: options.head };
+      }
       return this;
     },
     eq(column, value) {
@@ -120,6 +124,9 @@ function createQueryBuilder(table) {
     },
     is(column, value) {
       return addCondition(column, "IS", value);
+    },
+    not(column, operator, value) {
+      return addCondition(column, `NOT ${operator}`, value);
     },
     like(column, pattern) {
       return addCondition(column, "LIKE", pattern);
@@ -160,7 +167,7 @@ function createQueryBuilder(table) {
       if (usePostgres) {
         return executePostgresSelect(table, conditions, this._selectColumns || "*", singleRow, limitCount, orderByClause, rangeStart, rangeEnd);
       } else {
-        return executeSupabaseSelect(table, conditions, this._selectColumns || "*", singleRow, limitCount, orderByClause, rangeStart, rangeEnd);
+        return executeSupabaseSelect(table, conditions, this._selectColumns || "*", singleRow, limitCount, orderByClause, rangeStart, rangeEnd, selectOptions);
       }
     },
     insert(rows, options = {}) {
@@ -247,9 +254,9 @@ async function executePostgresSelect(table, conditions, columns, singleRow, limi
   }
 }
 
-async function executeSupabaseSelect(table, conditions, columns, singleRow, limitCount, orderByClause, rangeStart, rangeEnd) {
+async function executeSupabaseSelect(table, conditions, columns, singleRow, limitCount, orderByClause, rangeStart, rangeEnd, selectOptions) {
   const client = getSupabaseClient();
-  let query = client.from(table).select(columns);
+  let query = client.from(table).select(columns, selectOptions);
 
   for (const cond of conditions) {
     switch (cond.operator) {
@@ -279,6 +286,9 @@ async function executeSupabaseSelect(table, conditions, columns, singleRow, limi
         break;
       case "IS":
         query = query.is(cond.column, cond.value);
+        break;
+      case "NOT IS":
+        query = query.not(cond.column, "is", cond.value);
         break;
       case "LIKE":
         query = query.like(cond.column, cond.value);
@@ -340,7 +350,7 @@ async function executePostgresInsert(table, rows, options = {}) {
   }
 }
 
-async function executeSupabaseInsert(table, rows, options = {}) {
+function executeSupabaseInsert(table, rows, options = {}) {
   const client = getSupabaseClient();
   let query = client.from(table).insert(rows);
   if (options.returning !== false) {
@@ -390,7 +400,7 @@ async function executePostgresUpdate(table, conditions, values) {
   }
 }
 
-async function executeSupabaseUpdate(table, conditions, values) {
+function executeSupabaseUpdate(table, conditions, values) {
   const client = getSupabaseClient();
   let query = client.from(table).update(values);
   for (const cond of conditions) {
@@ -432,7 +442,7 @@ async function executePostgresDelete(table, conditions) {
   }
 }
 
-async function executeSupabaseDelete(table, conditions) {
+function executeSupabaseDelete(table, conditions) {
   const client = getSupabaseClient();
   let query = client.from(table).delete();
   for (const cond of conditions) {
@@ -476,7 +486,7 @@ async function executePostgresUpsert(table, rows, options = {}) {
   }
 }
 
-async function executeSupabaseUpsert(table, rows, options = {}) {
+function executeSupabaseUpsert(table, rows, options = {}) {
   const client = getSupabaseClient();
   let query = client.from(table).upsert(rows, { onConflict: options.onConflict });
   if (options.returning !== false) {
@@ -518,6 +528,22 @@ const storage = {
     } else {
       const client = getSupabaseClient();
       return client.storage.from(bucket);
+    }
+  },
+  listBuckets() {
+    if (usePostgres) {
+      return Promise.resolve({ data: [], error: { message: "Storage not available in PostgreSQL mode", code: "STORAGE_UNAVAILABLE" } });
+    } else {
+      const client = getSupabaseClient();
+      return client.storage.listBuckets();
+    }
+  },
+  createBucket(name, options) {
+    if (usePostgres) {
+      return Promise.resolve({ data: null, error: { message: "Storage not available in PostgreSQL mode", code: "STORAGE_UNAVAILABLE" } });
+    } else {
+      const client = getSupabaseClient();
+      return client.storage.createBucket(name, options);
     }
   },
 };

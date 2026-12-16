@@ -160,6 +160,7 @@ async function startBackend({ tokenVersion = 0, extraEnv = {} } = {}) {
       JWT_SECRET: SECRET,
       FRONTEND_URL: "https://app.example.com",
       ACCOUNT_DELETION_WORKER_ENABLED: "",
+      NO_PROXY: "127.0.0.1,localhost",
       ...extraEnv,
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -984,7 +985,10 @@ test("the board-generation route runs end to end against a stand-in provider", a
     });
   });
   const providerUrl = await new Promise((resolve) => {
-    provider.listen(0, "127.0.0.1", () => resolve(`http://127.0.0.1:${provider.address().port}`));
+    provider.listen(0, "0.0.0.0", () => {
+      const addr = provider.address();
+      resolve(`http://127.0.0.1:${addr.port}`);
+    });
   });
 
   const backend = await startBackend({
@@ -2684,11 +2688,14 @@ test("retrying a publication refuses everything that is not a failed attempt wit
 function startFakePinterest({ boardStatus = 200, boardBody = null } = {}) {
   const calls = [];
   const server = require("node:http").createServer((req, res) => {
+    console.error(`[FAKE PINTEREST] ${req.method} ${req.url}`);
     calls.push(`${req.method} ${req.url}`);
     req.resume();
     req.on("end", () => {
+      const responseBody = boardBody || { id: String(req.url).split("/boards/")[1] };
+      console.error(`[FAKE PINTEREST] Responding ${boardStatus}:`, JSON.stringify(responseBody));
       res.writeHead(boardStatus, { "content-type": "application/json" });
-      res.end(JSON.stringify(boardBody || { id: String(req.url).split("/boards/")[1] }));
+      res.end(JSON.stringify(responseBody));
     });
   });
   return new Promise((resolve) => {
@@ -2707,19 +2714,29 @@ function startFakePinterest({ boardStatus = 200, boardBody = null } = {}) {
 
 /** The connected account the schedule points at: a plaintext token works without an encryption key. */
 function scriptPinterestAccount(backend) {
+  const accountRow = {
+    id: PIN_ACCOUNT_ID,
+    user_id: USER_ID,
+    pinterest_user_id: "pinterest-user-1",
+    access_token: "plain-access-token",
+    refresh_token: null,
+    token_expires_at: "2099-01-01T00:00:00Z",
+    disconnected_at: null,
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
+    api_environment: "production",
+    refresh_state: "valid",
+  };
   backend.db.table("GET", "pinterest_accounts", {
     status: 200,
-    body: [{
-      id: PIN_ACCOUNT_ID,
-      user_id: USER_ID,
-      pinterest_user_id: "pinterest-user-1",
-      access_token: "plain-access-token",
-      refresh_token: null,
-      token_expires_at: "2099-01-01T00:00:00Z",
-      disconnected_at: null,
-      created_at: "2026-01-01T00:00:00Z",
-    }],
+    body: [accountRow],
   });
+  // Handle encryption key migration: the code will try to encrypt the plaintext token
+  // and update the row via PATCH. Accept any PATCH and return the updated row.
+  backend.db.table("PATCH", "pinterest_accounts", () => ({
+    status: 200,
+    body: [accountRow],
+  }));
 }
 
 async function startBackendWithPinterest(pinterest, extra = {}) {

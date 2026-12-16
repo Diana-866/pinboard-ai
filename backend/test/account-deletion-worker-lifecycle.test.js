@@ -221,6 +221,10 @@ test("the standalone entrypoint keeps polling instead of exiting after its first
   // kill a process (Windows cannot even deliver SIGTERM, section UA-072).
   const child = spawn(process.execPath, [path.join(__dirname, "helpers", "account-deletion-worker-child.cjs")], {
     cwd: path.join(__dirname, ".."),
+    env: {
+      ...process.env,
+      NO_PROXY: "127.0.0.1,localhost",
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
 

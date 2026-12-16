@@ -25,6 +25,7 @@ function startWorker(env) {
       SUPABASE_URL: "https://worker-start.invalid",
       SUPABASE_SERVICE_ROLE_KEY: "worker-start-key",
       JWT_SECRET: "pinposy-worker-start-secret-32+bytes",
+      NO_PROXY: "127.0.0.1,localhost",
       ...env,
     },
     stdio: ["ignore", "pipe", "pipe"],

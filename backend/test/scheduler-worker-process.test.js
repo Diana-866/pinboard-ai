@@ -121,6 +121,7 @@ test("the standalone entrypoint keeps polling instead of exiting after its first
       PINPOSY_SCHEDULER_SECRET: "s".repeat(40),
       // The floor is 5 s; two polls therefore need a little over five seconds.
       PINPOSY_SCHEDULER_INTERVAL_MS: "5000",
+      NO_PROXY: "127.0.0.1,localhost",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

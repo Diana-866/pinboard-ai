@@ -15,18 +15,37 @@ let bucketReady = false;
 
 async function ensureBucket() {
   if (bucketReady) return;
-  const { data: buckets, error: listError } = await supabase.storage.listBuckets();
-  if (listError) {
+
+  let buckets;
+  try {
+    const result = await supabase.storage.listBuckets();
+    if (result && result.error) {
+      throw httpError(503, "Не удалось проверить настройки хранилища изображений");
+    }
+    buckets = result.data || result;
+  } catch (error) {
+    logError("storage.event_001", error);
     throw httpError(503, "Не удалось проверить настройки хранилища изображений");
   }
 
   let bucket = (buckets || []).find((item) => item.name === BUCKET);
   if (!bucket) {
-    const { data: created, error: createError } = await supabase.storage.createBucket(BUCKET, {
-      public: true,
-      fileSizeLimit: MAX_IMAGE_BYTES,
-      allowedMimeTypes: ALLOWED_IMAGE_MIMES,
-    });
+    let created, createError;
+    try {
+      const result = await supabase.storage.createBucket(BUCKET, {
+        public: true,
+        fileSizeLimit: MAX_IMAGE_BYTES,
+        allowedMimeTypes: ALLOWED_IMAGE_MIMES,
+      });
+      if (result && result.error) {
+        throw httpError(503, "Не удалось создать бакет изображений: " + result.error.message);
+      }
+      created = result.data || result;
+      createError = result.error;
+    } catch (error) {
+      logError("storage.event_001", error);
+      throw httpError(503, "Не удалось создать бакет изображений");
+    }
     if (createError) {
       throw httpError(503, "Не удалось создать бакет изображений: " + createError.message);
     }
@@ -36,13 +55,13 @@ async function ensureBucket() {
   try {
     validatePinImageBucketConfiguration({ ...bucket, name: bucket && bucket.name || BUCKET });
   } catch (error) {
-    logError("storage.event_001");
+    logError("storage.event_001", error);
     throw httpError(503, "Настройки бакета pin-images не соответствуют требованиям приложения");
   }
   bucketReady = true;
 }
 
-// Проверяем сигнатуру, а не доверяем Content-Type, присланному клиентом или источником.
+// Проверяем сигнатуру, а не доверяем Content-Type, присланному клиентом или источникам.
 async function uploadPinImage(file, options = {}) {
   let imageType;
   try {

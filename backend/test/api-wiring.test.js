@@ -56,6 +56,7 @@ async function startBackend({ apiLimit = API_LIMIT, extraEnv = {} } = {}) {
       API_RATE_LIMIT_WINDOW_MS: "60000",
       // Keep the optional workers out of the picture: this suite is about the HTTP surface.
       ACCOUNT_DELETION_WORKER_ENABLED: "",
+      NO_PROXY: "127.0.0.1,localhost",
       ...extraEnv,
     },
     stdio: ["ignore", "pipe", "pipe"],

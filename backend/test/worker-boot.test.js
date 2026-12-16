@@ -49,6 +49,7 @@ test("the worker entry point boots and calls the internal scheduler endpoint", a
       // Keep the first tick immediate and the loop short for the test.
       PINPOSY_SCHEDULER_INTERVAL_MS: "5000",
       PINPOSY_SCHEDULER_REQUEST_TIMEOUT_MS: "10000",
+      NO_PROXY: "127.0.0.1,localhost",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -87,6 +88,7 @@ test("the worker refuses to start without a usable configuration", async (t) => 
       PINPOSY_BACKEND_URL: "",
       PUBLIC_BACKEND_URL: "",
       PINPOSY_SCHEDULER_SECRET: "short",
+      NO_PROXY: "127.0.0.1,localhost",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

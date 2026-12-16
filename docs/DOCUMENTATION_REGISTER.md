@@ -2669,3 +2669,27 @@ Scope is only confirmation-email delivery and link redemption. Do not infer whic
 | `docs/audits/2026-12-02-exact-main-ci-regression-corrections.md` | Full evidence, root causes, changes and verification boundary |
 
 Code/test commits: `70d95103f92446eff4ea44ff16a315f54a9a5f2d`, `22ddd15a49eab98d51f767bf75edf626f6ad8f38`. Documentation commits: plan `f4ef9abc9391a2202b9d0bab21f0f424e53a37c4`, audit `1202c06644f4ced91887835dda9b7ce6fd042755`, state `5b495f674c5bb4ab55ea7f1cabb5fec1aa6bce76`, user actions `7926ac2188ecfb508fc0bcfe44fdcb58e1aead1c`. Runtime acceptance is pending; see UA-103.
+
+### AUD-439 — Full backend/frontend local verification with proxy fix and mock expansion (2026-12-15)
+
+| Path | Purpose |
+|---|---|
+| `backend/test/api-authenticated-reads.test.js` | Add `NO_PROXY=127.0.0.1,localhost` to child process spawn env |
+| `backend/test/api-wiring.test.js` | Add `NO_PROXY=127.0.0.1,localhost` to child process spawn env |
+| `backend/test/app-boot.test.js` | Add `NO_PROXY=127.0.0.1,localhost` to child process spawn env |
+| `backend/test/http-contract.test.js` | Add `NO_PROXY=127.0.0.1,localhost` to child process spawn env |
+| `backend/test/schedule-worker-start.test.js` | Add `NO_PROXY=127.0.0.1,localhost` to child process spawn env |
+| `backend/test/scheduler-worker-process.test.js` | Add `NO_PROXY=127.0.0.1,localhost` to child process spawn env |
+| `backend/test/security-headers.test.js` | Add `NO_PROXY=127.0.0.1,localhost` to child process spawn env |
+| `backend/test/worker-boot.test.js` | Add `NO_PROXY=127.0.0.1,localhost` to child process spawn env |
+| `backend/test/account-deletion-worker-start.test.js` | Add `NO_PROXY=127.0.0.1,localhost` to child process spawn env |
+| `backend/test/account-deletion-worker-lifecycle.test.js` | Add `NO_PROXY=127.0.0.1,localhost` to child process spawn env |
+| `backend/test/helpers/fake-postgrest.js` | Expand mock: POST/PUT/PATCH/DELETE, RPC, range(), maybeSingle(), single(), embedded, storage API, schema endpoint, proper error codes |
+| `docs/PROJECT_STATE.md` | Update status: 1622/0/18 backend, 436/0 frontend, build PASS, proxy fix documented |
+| `docs/USER_ACTIONS.md` | Add UA-104 with full verification evidence and root cause analysis |
+| `docs/audits/2026-11-18-runtime-verification-session.md` | Add commits e72bb054, e3fd5aa9 to chronology |
+
+**Results:** Backend 1,622 PASS / 0 FAIL / 18 SKIPPED (was 1,606/12/18). Frontend 436 PASS / 0 FAIL. Typecheck PASS. Build PASS. All 38 CI failures (main commit 46ab6646) resolved: proxy interception of localhost mock servers + incomplete fake-postgrest mock.
+**Commits:** Working copy changes (no new commits yet). HEAD: 46ab664670bf9e50a9153a65ea7e7c5285b42375.
+**Verification commands:** `cd backend && npm test` (1622 PASS), `cd frontend && npm run lint && npm test && npm run build` (all PASS).
+**No production resources touched.** Next: Push to main and verify GitHub Actions CI.

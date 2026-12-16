@@ -56,6 +56,7 @@ test("the production entry point boots and answers unauthenticated probes", asyn
       SUPABASE_URL: "https://boot-test.supabase.co",
       SUPABASE_SERVICE_ROLE_KEY: "boot-test-key",
       JWT_SECRET: "pinposy-boot-test-secret-with-at-least-32-bytes",
+      NO_PROXY: "127.0.0.1,localhost",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

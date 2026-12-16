@@ -202,6 +202,7 @@ function readState(state) {
 
 /** Одна попытка запроса: возвращает { ok, status, data } и не бросает на 4xx. */
 async function callPinterest(method, path, { token, body } = {}) {
+  console.error(`[CALL PINTEREST] ${method} ${API_BASE}${path}`);
   try {
     const res = await axios({
       method,
@@ -215,6 +216,7 @@ async function callPinterest(method, path, { token, body } = {}) {
       timeout: TIMEOUT_MS,
       validateStatus: () => true,
     });
+    console.error(`[CALL PINTEREST] Response: ${res.status}`, res.data);
     return {
       ok: res.status >= 200 && res.status < 300,
       status: res.status,

@@ -70,6 +70,7 @@ async function withServer(t, { rateLimitMax = 1000, authRateLimitMax = null, log
       // the throttle test starts its own process with a small budget.
       API_RATE_LIMIT_MAX: String(rateLimitMax),
       API_RATE_LIMIT_WINDOW_MS: "60000",
+      NO_PROXY: "127.0.0.1,localhost",
       ...(authRateLimitMax === null ? {} : { AUTH_RATE_LIMIT_MAX: String(authRateLimitMax) }),
       ...(loginAccountRateLimitMax === null ? {} : { LOGIN_ACCOUNT_RATE_LIMIT_MAX: String(loginAccountRateLimitMax) }),
     },

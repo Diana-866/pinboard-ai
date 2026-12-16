@@ -60,6 +60,7 @@ async function withServer(t) {
       SCHEDULE_WORKER_ENABLED: "false",
       API_RATE_LIMIT_MAX: "1000",
       API_RATE_LIMIT_WINDOW_MS: "60000",
+      NO_PROXY: "127.0.0.1,localhost",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
