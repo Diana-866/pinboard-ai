@@ -29,33 +29,43 @@ x-backend-common: &backend-common
     SUPABASE_URL: ${SUPABASE_URL}
     SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
     SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+    # Explicitly mask any legacy DATABASE_URL inherited from an old .env.staging.
+    DATABASE_URL: ""
+    MIGRATION_DATABASE_URL: ""
+    POSTGRES_PASSWORD: ""
+    ANON_KEY: ""
+    SERVICE_ROLE_KEY: ""
+    RESTIC_REPOSITORY: ""
+    RESTIC_PASSWORD: ""
+    AWS_ACCESS_KEY_ID: ""
+    AWS_SECRET_ACCESS_KEY: ""
+  healthcheck:
+    disable: true
   depends_on:
     backend:
       condition: service_healthy
-    rest:
-      condition: service_healthy
-    auth:
-      condition: service_healthy
-    storage:
+    supabase-ready:
       condition: service_healthy
 
 services:
   # ─── PostgreSQL (Supabase Postgres) ──────────────────────────────────────────
+  # Keep the image's bundled Supabase PostgreSQL config; only add idempotent init SQL.
   db:
-    image: supabase/postgres:15.8.1.041
+    image: supabase/postgres:17.6.1.136
     restart: unless-stopped
-    command: postgres -c config_file=/etc/postgresql/postgresql.conf
-    env_file:
-      - .env.staging
     environment:
+      POSTGRES_USER: ${POSTGRES_USER:-supabase_admin}
+      POSTGRES_DB: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env.staging}
     volumes:
       - db_data:/var/lib/postgresql/data
-      - ./supabase/volumes/db/_volumes_settings.sql:/etc/postgresql/_volumes_settings.sql:ro
-      - ./supabase/volumes/db/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - db_config:/etc/postgresql-custom
+      - ./supabase/volumes/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./supabase/volumes/db/_volumes_settings.sql:/docker-entrypoint-initdb.d/migrations/99-pinposy-settings.sql:ro
       - ./supabase/volumes/db/logs:/var/log/postgresql
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -U supabase_admin -h localhost -d postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -64,13 +74,18 @@ services:
 
   # ─── Kong (API Gateway) ─────────────────────────────────────────────────────
   kong:
-    image: kong:2.8.1
+    image: kong/kong:3.9.5
     restart: unless-stopped
-    env_file:
-      - .env.staging
     environment:
       KONG_DATABASE: "off"
-      KONG_DECLARATIVE_CONFIG: /var/lib/kong/kong.yml
+      KONG_DECLARATIVE_CONFIG: /usr/local/kong/kong.yml
+      KONG_ROUTER_FLAVOR: traditional_compatible
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_DNS_NOT_FOUND_TTL: "1"
+      KONG_DNS_VALID_TTL: "5"
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth,request-termination,ip-restriction,post-function
+      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
+      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
       KONG_LOG_LEVEL: notice
       KONG_PROXY_ACCESS_LOG: /dev/null
       KONG_ADMIN_ACCESS_LOG: /dev/null
@@ -78,89 +93,192 @@ services:
       KONG_ADMIN_ERROR_LOG: /dev/stderr
       KONG_ADMIN_LISTEN: "off"
     volumes:
-      - ./supabase/kong.yml:/var/lib/kong/kong.yml:ro
+      - kong_config:/usr/local/kong:ro
     ports:
       - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     depends_on:
-      - db
-      - rest
-      - auth
-      - storage
+      db:
+        condition: service_healthy
+      rest:
+        condition: service_started
+      auth:
+        condition: service_started
+      storage:
+        condition: service_started
+      kong-config:
+        condition: service_completed_successfully
+    logging: *logging
+
+  # Render secrets into a private named volume; never write generated keys to Git or host files.
+  kong-config:
+    image: node:22-alpine
+    restart: "no"
+    environment:
+      ANON_KEY: ${ANON_KEY:?set ANON_KEY in deploy/.env.staging}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?set SERVICE_ROLE_KEY in deploy/.env.staging}
+    volumes:
+      - ./supabase/kong.yml:/template/kong.yml:ro
+      - kong_config:/output
+      - ./supabase/render-kong-config.js:/app/render-kong-config.js:ro
+    working_dir: /app
+    command: ["node", "render-kong-config.js"]
     logging: *logging
 
   # ─── PostgREST (REST API) ───────────────────────────────────────────────────
   rest:
-    image: postgrest/postgrest:v12.2.0
+    image: postgrest/postgrest:v14.18
     restart: unless-stopped
-    env_file:
-      - .env.staging
     environment:
-      PGRST_DB_URI: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
       PGRST_DB_SCHEMAS: public,storage
       PGRST_DB_ANON_ROLE: anon
       PGRST_DB_USE_LEGACY_GUCS: "false"
-      PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env.staging}
+      PGRST_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env.staging}
       PGRST_APP_SETTINGS_JWT_EXP: "3600"
+      PGRST_ADMIN_SERVER_PORT: "3001"
+      PGRST_ADMIN_SERVER_HOST: "localhost"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "postgrest", "--ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
     logging: *logging
 
   # ─── GoTrue (Auth) ──────────────────────────────────────────────────────────
   auth:
-    image: supabase/gotrue:v2.164.0
+    image: supabase/gotrue:v2.200.0
     restart: unless-stopped
-    env_file:
-      - .env.staging
     environment:
       GOTRUE_API_HOST: "0.0.0.0"
       GOTRUE_API_PORT: "9999"
       API_EXTERNAL_URL: ${API_EXTERNAL_URL:?set API_EXTERNAL_URL in deploy/.env.staging}
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: "10"
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: "10"
+      GOTRUE_DB_CONN_MAX_IDLE_TIME: "1s"
       GOTRUE_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env.staging}
       GOTRUE_JWT_EXP: "3600"
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_ISSUER: ${API_EXTERNAL_URL}
+      GOTRUE_JWT_ADMIN_ROLES: service_role
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_SITE_URL: ${GOTRUE_SITE_URL:?set GOTRUE_SITE_URL in deploy/.env.staging}
+      GOTRUE_URI_ALLOW_LIST: ${GOTRUE_URI_ALLOW_LIST:-https://staging.pinposy.com/*}
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
       GOTRUE_MAILER_AUTOCONFIRM: "false"
       GOTRUE_DISABLE_SIGNUP: "false"
-      GOTRUE_SMTP_HOST: ""
-      GOTRUE_SMTP_PORT: "0"
-      GOTRUE_SMTP_ADMIN_EMAIL: ""
+      GOTRUE_SMTP_HOST: ${MAIL_SMTP_HOST:?set MAIL_SMTP_HOST in deploy/.env.staging}
+      GOTRUE_SMTP_PORT: ${MAIL_SMTP_PORT:-465}
+      GOTRUE_SMTP_USER: ${MAIL_SMTP_USER:?set MAIL_SMTP_USER in deploy/.env.staging}
+      GOTRUE_SMTP_PASS: ${MAIL_SMTP_PASS:?set MAIL_SMTP_PASS in deploy/.env.staging}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${GOTRUE_SMTP_ADMIN_EMAIL:?set GOTRUE_SMTP_ADMIN_EMAIL in deploy/.env.staging}
+      GOTRUE_SMTP_SENDER_NAME: ${GOTRUE_SMTP_SENDER_NAME:-PinPosy Staging}
       GOTRUE_MAILER_URLPATHS_INVITE: "/auth/v1/verify"
       GOTRUE_MAILER_URLPATHS_CONFIRMATION: "/auth/v1/verify"
       GOTRUE_MAILER_URLPATHS_RECOVERY: "/auth/v1/verify"
       GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: "/auth/v1/verify"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
     logging: *logging
 
   # ─── Storage API ────────────────────────────────────────────────────────────
   storage:
-    image: supabase/storage-api:v1.24.0
+    image: supabase/storage-api:v1.112.8
     restart: unless-stopped
-    env_file:
-      - .env.staging
     environment:
       ANON_KEY: ${ANON_KEY:?set ANON_KEY in deploy/.env.staging}
       SERVICE_KEY: ${SERVICE_ROLE_KEY:?set SERVICE_ROLE_KEY in deploy/.env.staging}
-      POSTGREST_URL: http://rest:3000
-      PGRST_DB_SCHEMAS: storage,public
-      PGRST_DB_URI: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
-      PGRST_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env.staging}
+      AUTH_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env.staging}
       DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
-      PGOPTIONS: "-c search_path=storage,public"
-      FILE_SIZE_LIMIT: "10485760"
+      STORAGE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL:?set SUPABASE_PUBLIC_URL in deploy/.env.staging}
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: "52428800"
+      UPLOAD_SIGNED_URL_EXPIRATION_TIME: "7200"
       STORAGE_BACKEND: file
+      GLOBAL_S3_BUCKET: pinposy-staging
       FILE_STORAGE_BACKEND_PATH: /var/lib/storage
-      UPLOAD_FILE_SIZE_LIMIT: "10485760"
-      STORAGE_S3_REGION: ""
-      GLOBAL_S3_BUCKET: ""
+      TENANT_ID: ${STORAGE_TENANT_ID:-stub}
+      REGION: ${STORAGE_REGION:-local}
       ENABLE_IMAGE_TRANSFORMATION: "false"
     volumes:
       - storage_data:/var/lib/storage
     depends_on:
-      - db
-      - rest
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging: *logging
+
+  # ─── Mailpit: staging-only SMTP sink for automated verification-link tests ─────
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: "1000"
+      MP_DATABASE: /data/mailpit.db
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    expose:
+      - "1025"
+    ports:
+      - "127.0.0.1:8025:8025"
+    volumes:
+      - mailpit_data:/data
+    logging: *logging
+
+  # API-level readiness probe validates the public gateway routes as well as native container healthchecks.
+  supabase-ready:
+    image: curlimages/curl:8.12.1
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do sleep 3600; done"]
+    environment:
+      ANON_KEY: ${ANON_KEY:?set ANON_KEY in deploy/.env.staging}
+    depends_on:
+      rest:
+        condition: service_started
+      auth:
+        condition: service_started
+      storage:
+        condition: service_started
+      mailpit:
+        condition: service_started
+      kong:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl --fail --silent http://rest:3000/ >/dev/null &&
+          curl --fail --silent http://auth:9999/health >/dev/null &&
+          curl --fail --silent http://storage:5000/status >/dev/null &&
+          curl --fail --silent http://mailpit:8025/api/v1/messages?limit=1 >/dev/null &&
+          curl --fail --silent -H "apikey: $$ANON_KEY" http://kong:8000/rest/v1/ >/dev/null &&
+          curl --fail --silent http://kong:8000/auth/v1/health >/dev/null &&
+          curl --fail --silent http://kong:8000/storage/v1/status >/dev/null
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 30s
     logging: *logging
 
   # ─── Backend Application ────────────────────────────────────────────────────
@@ -179,6 +297,15 @@ services:
       SUPABASE_URL: ${SUPABASE_URL}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
       SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      DATABASE_URL: ""
+      MIGRATION_DATABASE_URL: ""
+      POSTGRES_PASSWORD: ""
+      ANON_KEY: ""
+      SERVICE_ROLE_KEY: ""
+      RESTIC_REPOSITORY: ""
+      RESTIC_PASSWORD: ""
+      AWS_ACCESS_KEY_ID: ""
+      AWS_SECRET_ACCESS_KEY: ""
     ports:
       - "127.0.0.1:3001:3000"
     healthcheck:
@@ -190,11 +317,23 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      rest:
+      supabase-ready:
         condition: service_healthy
-      auth:
-        condition: service_healthy
-      storage:
+    logging: *logging
+
+  # One-shot migration job. The privileged connection string is available only here.
+  migration:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.migrations
+    image: pinposy-migrations:staging
+    profiles: ["tools"]
+    restart: "no"
+    environment:
+      DATABASE_URL: ""
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?set MIGRATION_DATABASE_URL in deploy/.env.staging}
+    depends_on:
+      db:
         condition: service_healthy
     logging: *logging
 
@@ -207,11 +346,6 @@ services:
   worker-account-deletion:
     <<: *backend-common
     command: ["node", "accountDeletionWorker.js"]
-
-  # Cron для расписания (отдельный контейнер для изоляции)
-  schedule-cron:
-    <<: *backend-common
-    command: ["node", "scheduleCron.js"]
 
   # ─── Frontend (Caddy + static files) ────────────────────────────────────────
   web:
@@ -231,6 +365,12 @@ services:
     volumes:
       - caddy_data_staging:/data
       - caddy_config_staging:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     depends_on:
       backend:
         condition: service_healthy
@@ -238,6 +378,9 @@ services:
 
 volumes:
   db_data:
+  db_config:
   storage_data:
+  mailpit_data:
+  kong_config:
   caddy_data_staging:
   caddy_config_staging:

@@ -1,6 +1,6 @@
 {
-  "files": 194,
-  "total": 1631,
+  "files": 195,
+  "total": 1641,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -31,7 +31,7 @@
     "api-wiring.test.js": 9,
     "app-boot.test.js": 2,
     "auth.test.js": 21,
-    "backup-script-contract.test.js": 10,
+    "backup-script-contract.test.js": 4,
     "bearer-token.test.js": 3,
     "billing-security-contract.test.js": 11,
     "billing-webhook-audit.test.js": 11,
@@ -85,7 +85,7 @@
     "mail-config-placeholder.test.js": 4,
     "mail-delivery.test.js": 12,
     "mail-input-validation.test.js": 3,
-    "mail-transport.test.js": 11,
+    "mail-transport.test.js": 12,
     "migrations-runner-contract.test.js": 8,
     "missing-row-vs-error.test.js": 3,
     "password-reset.test.js": 14,
@@ -98,7 +98,7 @@
     "payment-server-error-codes.test.js": 2,
     "pin-image-access-contract.test.js": 3,
     "pin-image-compare-and-swap.test.js": 2,
-    "pin-image-lifecycle.test.js": 52,
+    "pin-image-lifecycle.test.js": 53,
     "pin-image-rate-limit-key.test.js": 5,
     "pin-patch.test.js": 5,
     "pin-status-approval-guard.test.js": 5,
@@ -175,7 +175,7 @@
     "startup-loads-env.test.js": 3,
     "storage-rehost.test.js": 8,
     "storage-server-error-codes.test.js": 3,
-    "storage-upload.test.js": 12,
+    "storage-upload.test.js": 13,
     "subscription-email-outbox.test.js": 11,
     "subscription-purchase.test.js": 11,
     "supabase-builder-catch.test.js": 2,
@@ -193,8 +193,9 @@
     "verify-script-migration-chain.test.js": 18,
     "worker-boot.test.js": 2,
     "pinterest-environment.test.js": 4,
-    "secret-rotation.test.js": 16,
+    "secret-rotation.test.js": 18,
     "backup-restore-verification.test.js": 7,
-    "monitoring.test.js": 12
+    "monitoring.test.js": 12,
+    "staging-deploy-contract.test.js": 11
   }
 }

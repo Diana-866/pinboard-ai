@@ -167,6 +167,20 @@ const CODE_IN_DOCS_COMMITS = new Map([
   ["34ab6514", "the completeness guard and its tool shipped under a docs subject; the code in it is the record's own checker"],
   ["8623e91d", "the docs commit also corrected that guard's own scanner, which mistook quoted history for a live reference; section 122.6 records it and 122.7 the shared-command mistake that let it through"],
   ["0ea6c1f8", "docs: finalize PROJECT_STATE.md with complete status, fix fake-postgrest mock partial improvements, update infrastructure research with UA-004/UA-100 resolution"],
+  ["68698fa6", "the docs-prefixed commit documents staging GoTrue SMTP settings in the env template; its configuration-only scope is recorded in the staging readiness audit"],
+  ["b8ee1c9f", "the docs-prefixed commit documents GoTrue site and Postgres user defaults in the env template; its configuration-only scope is recorded in the staging readiness audit"],
+  ["e07a34ba", "the docs-prefixed commit documents internal and public Supabase URL roles in the env template; its configuration-only scope is recorded in the staging readiness audit"],
+  ["0d397d0b", "the docs-prefixed commit adds the off-site S3 configuration template; its configuration-only scope is recorded in the staging readiness audit"],
+  ["f89aef67", "the docs-prefixed commit documents Mailpit SMTP for captured staging verification mail; its configuration-only scope is recorded in the staging readiness audit"],
+  ["c0c622e4", "the docs-prefixed commit documents the staging-only Mailpit insecure SMTP flag; its configuration-only scope is recorded in the staging readiness audit"],
+  ["29577620", "the docs-prefixed commit clarifies generated Kong config volume permissions; its configuration-only scope is recorded in the staging readiness audit"],
+  ["1e74ab51", "the docs-prefixed commit documents URL-safe staging passwords in the env template; its configuration-only scope is recorded in the staging readiness audit"],
+  ["78ddb7d1", "the docs-prefixed commit corrects Supabase JWT generation comments in the env template; its configuration-only scope is recorded in the staging readiness audit"],
+  ["9060ba99", "the docs-prefixed commit documents the public Storage URL in the backend env template; its configuration-only scope is recorded in the staging readiness audit"],
+  ["9dd0b88a", "the docs-prefixed commit documents the VPS scheduler interval in the backend env example; its configuration-only scope is recorded in the staging readiness audit"],
+  ["803dae6e", "the docs-prefixed commit exposes the optional scheduler interval in the staging env template; its configuration-only scope is recorded in the staging readiness audit"],
+  ["cc8dba39", "the docs-prefixed commit removes an unused scheduler setting from the backend env template after consolidating on the persistent worker"],
+  ["58ae1b46", "the docs-prefixed commit removes the unused scheduler interval from the staging env template after consolidating on the persistent worker"],
 ]);
 
 test("every change of this session has a row, and every row points at a reason", (t) => {

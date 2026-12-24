@@ -2,6 +2,8 @@
 "use strict";
 
 const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
 const { createClient } = require("@supabase/supabase-js");
 
 const PREFIX = "enc:v1:";
@@ -75,8 +77,38 @@ function keyToBase64(key) {
   return key.toString("base64");
 }
 
+function writeProtectedSecretFile(outputFile, secretPayload) {
+  if (process.platform === "win32") {
+    throw new Error("Secret rotation output requires POSIX file permissions. Run on the Linux staging host or use an approved password manager.");
+  }
+  if (!outputFile) throw new Error("--output-file is required for a real secret rotation.");
+
+  const absolutePath = path.resolve(outputFile);
+  const repoRoot = path.resolve(__dirname, "..");
+  const relativePath = path.relative(repoRoot, absolutePath);
+  const isInsideRepository =
+    relativePath === "" ||
+    (relativePath !== ".." &&
+      !relativePath.startsWith(".." + path.sep) &&
+      !path.isAbsolute(relativePath));
+  if (isInsideRepository) {
+    throw new Error("Secret output file must be outside the Git repository.");
+  }
+
+  const directory = path.dirname(absolutePath);
+  fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+  fs.chmodSync(directory, 0o700);
+  fs.writeFileSync(
+    absolutePath,
+    JSON.stringify({ generatedAt: new Date().toISOString(), ...secretPayload }, null, 2) + "\n",
+    { encoding: "utf8", mode: 0o600, flag: "wx" }
+  );
+  fs.chmodSync(absolutePath, 0o600);
+  return absolutePath;
+}
+
 async function rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, options = {}) {
-  const { dryRun = false, batchSize = 100 } = options;
+  const { dryRun = false, batchSize = 100, outputFile } = options;
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
@@ -95,12 +127,21 @@ async function rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, op
   const newKey = generateKey();
   const newKeyHex = keyToHex(newKey);
   const newKeyBase64 = keyToBase64(newKey);
+  let protectedFile = null;
+  if (!dryRun) {
+    protectedFile = writeProtectedSecretFile(outputFile, {
+      kind: "pinterest-token-key-rotation",
+      previousKey: currentKeyRaw,
+      newKeyHex,
+      newKeyBase64,
+    });
+    console.log(`Protected key material written outside the repository: ${protectedFile}`);
+  }
 
   console.log("=== Pinterest Token Encryption Key Rotation ===");
-  console.log(`Current key (hex): ${currentKeyRaw.startsWith("enc:") ? "[redacted]" : currentKeyRaw.slice(0, 8)}...`);
-  console.log(`Previous key: ${previousKeyRaw ? "set" : "not set"}`);
-  console.log(`New key (hex): ${newKeyHex.slice(0, 8)}...`);
-  console.log(`New key (base64): ${newKeyBase64.slice(0, 8)}...`);
+  console.log(`Current key: configured`);
+  console.log(`Previous key: ${previousKeyRaw ? "configured" : "not configured"}`);
+  console.log("New key: generated (value will not be printed)");
   console.log(`Dry run: ${dryRun}`);
   console.log("");
 
@@ -185,21 +226,14 @@ async function rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, op
 
   if (!dryRun && totalReencrypted > 0) {
     console.log("=== Next Steps ===");
-    console.log("1. Set the new key as PINTEREST_TOKEN_ENCRYPTION_KEY_PREVIOUS in your environment:");
-    console.log(`   PINTEREST_TOKEN_ENCRYPTION_KEY_PREVIOUS=${currentKeyRaw}`);
-    console.log("");
-    console.log("2. Set the new key as PINTEREST_TOKEN_ENCRYPTION_KEY:");
-    console.log(`   PINTEREST_TOKEN_ENCRYPTION_KEY=${newKeyHex}`);
-    console.log("   (or use base64: PINTEREST_TOKEN_ENCRYPTION_KEY=${newKeyBase64})");
-    console.log("");
-    console.log("3. Restart the backend service to pick up the new keys.");
-    console.log("4. After confirming everything works, you can remove PINTEREST_TOKEN_ENCRYPTION_KEY_PREVIOUS.");
-    console.log("");
-    console.log("=== Audit Log ===");
-    console.log(`Rotation completed at: ${new Date().toISOString()}`);
-    console.log(`Previous key (hex): ${currentKeyRaw}`);
-    console.log(`New key (hex): ${newKeyHex}`);
+    console.log("1. Set the new key as PINTEREST_TOKEN_ENCRYPTION_KEY.");
+    console.log("2. Keep the old key as PINTEREST_TOKEN_ENCRYPTION_KEY_PREVIOUS.");
+    console.log("3. Restart the backend and verify token decryption before removing the previous key.");
+    console.log("4. Import the protected output file into your password manager, then securely delete the temporary file.");
     console.log(`Accounts re-encrypted: ${totalReencrypted}`);
+  } else if (!dryRun && totalReencrypted === 0 && totalErrors === 0 && protectedFile) {
+    fs.unlinkSync(protectedFile);
+    console.log("No encrypted tokens required rotation; temporary key file removed.");
   } else if (dryRun) {
     console.log("=== Dry Run Complete ===");
     console.log("No changes were made. Run without --dry-run to perform the rotation.");
@@ -208,11 +242,11 @@ async function rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, op
     console.log("All tokens are already encrypted with the current key.");
   }
 
-  return { totalProcessed, totalReencrypted, totalErrors, newKeyHex, newKeyBase64 };
+  return { totalProcessed, totalReencrypted, totalErrors, protectedFile };
 }
 
 async function rotateJwtSecret(supabaseUrl, serviceRoleKey, options = {}) {
-  const { dryRun = false } = options;
+  const { dryRun = false, outputFile } = options;
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
@@ -224,40 +258,42 @@ async function rotateJwtSecret(supabaseUrl, serviceRoleKey, options = {}) {
   }
 
   const newSecret = crypto.randomBytes(48).toString("base64");
+  const protectedFile = dryRun ? null : writeProtectedSecretFile(outputFile, {
+    kind: "jwt-secret-rotation",
+    previousSecret: currentSecret,
+    newSecret,
+  });
+  if (protectedFile) console.log(`Protected JWT material written outside the repository: ${protectedFile}`);
 
   console.log("=== JWT Secret Rotation ===");
-  console.log(`Current secret: ${currentSecret.slice(0, 8)}...`);
-  console.log(`New secret: ${newSecret.slice(0, 8)}...`);
+  console.log("Current secret: configured");
+  console.log("New secret: generated (value will not be printed)");
   console.log(`Dry run: ${dryRun}`);
   console.log("");
 
   if (!dryRun) {
     console.log("=== Next Steps ===");
-    console.log("1. Set the new secret as JWT_SECRET_PREVIOUS:");
-    console.log(`   JWT_SECRET_PREVIOUS=${currentSecret}`);
-    console.log("");
-    console.log("2. Set the new secret as JWT_SECRET:");
-    console.log(`   JWT_SECRET=${newSecret}`);
-    console.log("");
-    console.log("3. Restart the backend service.");
-    console.log("4. All existing user sessions will be invalidated (token_version check).");
-    console.log("");
-    console.log("=== Audit Log ===");
-    console.log(`Rotation completed at: ${new Date().toISOString()}`);
-    console.log(`Previous secret: ${currentSecret}`);
-    console.log(`New secret: ${newSecret}`);
+    console.log("1. Set the new secret as JWT_SECRET and keep the old secret in JWT_SECRET_PREVIOUS during transition.");
+    console.log("2. Restart services and verify authentication; existing sessions will be invalidated.");
+    console.log("3. Import the protected output file into your password manager, then securely delete the temporary file.");
   } else {
     console.log("=== Dry Run Complete ===");
     console.log("No changes were made. Run without --dry-run to perform the rotation.");
   }
 
-  return { newSecret };
+  return { protectedFile };
 }
 
 async function main() {
   const args = process.argv.slice(2);
   const command = args[0];
   const dryRun = args.includes("--dry-run");
+  const outputIndex = args.indexOf("--output-file");
+  const outputFile = outputIndex >= 0 ? args[outputIndex + 1] : process.env.PINPOSY_SECRET_OUTPUT_FILE;
+
+  if (outputIndex >= 0 && !outputFile) throw new Error("--output-file requires a path.");
+  if (!dryRun && !outputFile) throw new Error("A real rotation requires --output-file pointing outside the repository.");
+  if (!dryRun && process.platform === "win32") throw new Error("Run real secret rotation on Linux so output-file permissions can be enforced.");
 
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -270,18 +306,34 @@ async function main() {
   try {
     switch (command) {
       case "pinterest-token-key":
-        await rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, { dryRun });
+        await rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, { dryRun, outputFile });
         break;
       case "jwt-secret":
-        await rotateJwtSecret(supabaseUrl, serviceRoleKey, { dryRun });
+        await rotateJwtSecret(supabaseUrl, serviceRoleKey, { dryRun, outputFile });
         break;
-      case "all":
-        await rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, { dryRun });
+      case "all": {
+        if (dryRun) {
+          await rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, { dryRun: true });
+          console.log("");
+          await rotateJwtSecret(supabaseUrl, serviceRoleKey, { dryRun: true });
+          break;
+        }
+        const basePath = path.resolve(outputFile);
+        const directory = path.dirname(basePath);
+        const baseName = path.basename(basePath, path.extname(basePath));
+        await rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, {
+          dryRun: false,
+          outputFile: path.join(directory, baseName + ".pinterest.json"),
+        });
         console.log("");
-        await rotateJwtSecret(supabaseUrl, serviceRoleKey, { dryRun });
+        await rotateJwtSecret(supabaseUrl, serviceRoleKey, {
+          dryRun: false,
+          outputFile: path.join(directory, baseName + ".jwt.json"),
+        });
         break;
+      }
       default:
-        console.log("Usage: node rotate-secrets.js <command> [--dry-run]");
+        console.log("Usage: node rotate-secrets.js <command> [--dry-run] [--output-file /secure/path/rotation.json]");
         console.log("");
         console.log("Commands:");
         console.log("  pinterest-token-key  Rotate PINTEREST_TOKEN_ENCRYPTION_KEY");
@@ -290,6 +342,7 @@ async function main() {
         console.log("");
         console.log("Options:");
         console.log("  --dry-run            Show what would be done without making changes");
+        console.log("  --output-file PATH   Write key material to a mode-0600 file outside the repository");
         process.exit(1);
     }
   } catch (error) {

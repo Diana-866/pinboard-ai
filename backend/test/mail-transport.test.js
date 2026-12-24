@@ -72,6 +72,36 @@ test("the transport keeps the TLS decision tied to the port", () => {
   assert.equal(fallback.secure, true);
 });
 
+test("only staging Mailpit may use plaintext SMTP", () => {
+  const mailpit = withEnv({
+    ...SMTP_ENV,
+    NODE_ENV: "staging",
+    MAIL_SMTP_HOST: "mailpit",
+    MAIL_SMTP_PORT: "1025",
+    MAIL_SMTP_ALLOW_INSECURE: "true",
+  }, () => mail.buildTransactionalTransportOptions());
+  assert.equal(mailpit.secure, false);
+  assert.equal(mailpit.requireTLS, false);
+
+  const production = withEnv({
+    ...SMTP_ENV,
+    NODE_ENV: "production",
+    MAIL_SMTP_HOST: "mailpit",
+    MAIL_SMTP_PORT: "1025",
+    MAIL_SMTP_ALLOW_INSECURE: "true",
+  }, () => mail.buildTransactionalTransportOptions());
+  assert.equal(production.requireTLS, true);
+
+  const external = withEnv({
+    ...SMTP_ENV,
+    NODE_ENV: "staging",
+    MAIL_SMTP_HOST: "smtp.example.com",
+    MAIL_SMTP_PORT: "1025",
+    MAIL_SMTP_ALLOW_INSECURE: "true",
+  }, () => mail.buildTransactionalTransportOptions());
+  assert.equal(external.requireTLS, true);
+});
+
 test("an unconfigured deployment does not tell the caller which variables are missing", async () => {
   const error = await withEnv(
     { MAIL_SMTP_HOST: undefined, MAIL_SMTP_USER: undefined, MAIL_SMTP_PASS: undefined },

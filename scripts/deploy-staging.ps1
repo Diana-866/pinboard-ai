@@ -8,7 +8,7 @@
     
     This script is for STAGING ONLY. It assumes:
     - Staging server with Docker and Docker Compose
-    - Staging database already set up (run staging-db-setup.ps1 first)
+    - Staging migrations are applied by the isolated migration service
     - deploy/.env.staging configured with all secrets
     
 .PREREQUISITES
@@ -63,7 +63,9 @@ param(
     [switch]$NoCache,
     
     [Parameter(Mandatory=$false)]
-    [switch]$PullBaseImages
+    [switch]$PullBaseImages,
+
+    [switch]$ConfirmExistingPostgres17Volume
 )
 
 # ─── Safety Preflight ────────────────────────────────────────────────────────
@@ -104,7 +106,18 @@ function Test-ComposeAvailable {
     try {
         $result = docker compose version 2>$null
         if ($LASTEXITCODE -eq 0) {
-            Write-Log "Docker Compose found"
+            $versionMatch = [regex]::Match([string]$result, 'v?(\d+)\.(\d+)\.(\d+)')
+            if (-not $versionMatch.Success) {
+                Write-ErrorLog "Could not parse Docker Compose version: $result"
+                return $false
+            }
+            $major = [int]$versionMatch.Groups[1].Value
+            $minor = [int]$versionMatch.Groups[2].Value
+            if ($major -lt 2 -or ($major -eq 2 -and $minor -lt 20)) {
+                Write-ErrorLog "Docker Compose v2.20+ is required for the staging Compose include wrapper."
+                return $false
+            }
+            Write-Log "Docker Compose found: $result"
             return $true
         }
     } catch {
@@ -123,39 +136,121 @@ function Validate-EnvFile {
         return $false
     }
     
-    $content = Get-Content $Path -Raw
+    $content = (Get-Content $Path -Raw).TrimStart([char]0xFEFF)
     $requiredVars = @(
         "CADDY_DOMAIN",
-        "CADDY_EMAIL", 
-        "DATABASE_URL",
+        "CADDY_EMAIL",
+        "API_EXTERNAL_URL",
+        "FRONTEND_URL",
+        "GOTRUE_SITE_URL",
+        "POSTGRES_PASSWORD",
+        "MIGRATION_DATABASE_URL",
         "JWT_SECRET",
+        "ANON_KEY",
+        "SERVICE_ROLE_KEY",
+        "SUPABASE_URL",
+        "SUPABASE_PUBLIC_URL",
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY",
         "GPTUNNEL_API_KEY",
         "PRODAMUS_SHOP_ID",
         "PRODAMUS_SECRET",
+        "PRODAMUS_SECRET_WEBHOOK",
         "PINTEREST_CLIENT_ID",
         "PINTEREST_CLIENT_SECRET",
+        "PINTEREST_REDIRECT_URI",
         "PINTEREST_TOKEN_ENCRYPTION_KEY",
+        "PINTEREST_ENV",
+        "PRODAMUS_DEMO",
+        "MAIL_SMTP_ALLOW_INSECURE",
+        "PINPOSY_BACKEND_URL",
         "PINPOSY_SCHEDULER_SECRET",
         "MAIL_SMTP_HOST",
         "MAIL_SMTP_USER",
-        "MAIL_SMTP_PASS"
+        "MAIL_SMTP_PASS",
+        "GOTRUE_SMTP_ADMIN_EMAIL",
+        "GOTRUE_SMTP_SENDER_NAME"
     )
     
+    $envValues = @{}
+    foreach ($line in ($content -split "\r?\n")) {
+        if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$') {
+            $name = $Matches[1]
+            $value = $Matches[2].Trim()
+            if ($value.Length -ge 2 -and (($value.StartsWith('"') -and $value.EndsWith('"')) -or ($value.StartsWith("'") -and $value.EndsWith("'")))) {
+                $value = $value.Substring(1, $value.Length - 2)
+            }
+            $envValues[$name] = $value
+        }
+    }
+
     $missing = @()
     foreach ($var in $requiredVars) {
-        if ($content -notmatch "^$var\s*=\s*[^<\s]+") {
+        if (-not $envValues.ContainsKey($var) -or
+            [string]::IsNullOrWhiteSpace([string]$envValues[$var]) -or
+            [string]$envValues[$var] -match '<[^>]+>|CHANGE_ME|REPLACE_ME|PLACEHOLDER') {
             $missing += $var
         }
     }
-    
+
     if ($missing.Count -gt 0) {
-        $msg = "Missing or placeholder values in " + $Path + ":"
-        Write-ErrorLog $msg
-        $missing | ForEach-Object { Write-ErrorLog "  " + $_ }
+        Write-ErrorLog ("Missing, empty or placeholder values in " + $Path + ":")
+        $missing | ForEach-Object { Write-ErrorLog ("  " + $_) }
         return $false
     }
-    
+
+    $fixedChecks = @(
+        @{ Name = "NODE_ENV"; Pattern = '^staging$'; Message = "NODE_ENV must be staging." },
+        @{ Name = "PINTEREST_ENV"; Pattern = '^sandbox$'; Message = "PINTEREST_ENV must be sandbox." },
+        @{ Name = "PRODAMUS_DEMO"; Pattern = '^(1|true)$'; Message = "PRODAMUS_DEMO must be enabled in staging." },
+        @{ Name = "MAIL_SMTP_HOST"; Pattern = '^mailpit$'; Message = "MAIL_SMTP_HOST must point to the staging Mailpit sink." },
+        @{ Name = "MAIL_SMTP_PORT"; Pattern = '^1025$'; Message = "MAIL_SMTP_PORT must be 1025 for staging Mailpit." },
+        @{ Name = "MAIL_SMTP_ALLOW_INSECURE"; Pattern = '^true$'; Message = "MAIL_SMTP_ALLOW_INSECURE must be true only for the staging Mailpit sink." },
+        @{ Name = "SUPABASE_URL"; Pattern = '^http://kong:8000$'; Message = "SUPABASE_URL must use the internal staging Kong service." }
+    )
+    foreach ($check in $fixedChecks) {
+        if ([string]$envValues[$check.Name] -notmatch $check.Pattern) {
+            Write-ErrorLog $check.Message
+            return $false
+        }
+    }
+
+    $caddyDomain = [string]$envValues["CADDY_DOMAIN"]
+    if ($caddyDomain -notmatch '^staging\.[A-Za-z0-9.-]+$') {
+        Write-ErrorLog "CADDY_DOMAIN must be a dedicated staging subdomain, never the production apex."
+        return $false
+    }
+    $publicOrigin = "https://$caddyDomain"
+    foreach ($name in @("API_EXTERNAL_URL", "FRONTEND_URL", "GOTRUE_SITE_URL", "SUPABASE_PUBLIC_URL", "PINPOSY_BACKEND_URL")) {
+        if ([string]$envValues[$name] -ne $publicOrigin) {
+            Write-ErrorLog "$name must equal the dedicated staging origin configured in CADDY_DOMAIN."
+            return $false
+        }
+    }
+    $redirectUri = [string]$envValues["PINTEREST_REDIRECT_URI"]
+    if (-not $redirectUri.StartsWith("$publicOrigin/")) {
+        Write-ErrorLog "PINTEREST_REDIRECT_URI must point to the dedicated staging origin."
+        return $false
+    }
+
     Write-SuccessLog "Environment file validation passed"
+    return $true
+}
+
+function Test-ExistingPostgresVolume {
+    param([switch]$ConfirmExistingPostgres17Volume)
+
+    $volumeName = "pinposy-staging_db_data"
+    $null = & docker volume inspect $volumeName 2>$null
+    if ($LASTEXITCODE -eq 0 -and -not $ConfirmExistingPostgres17Volume) {
+        Write-ErrorLog "Existing PostgreSQL volume '$volumeName' detected. The staging image is PostgreSQL 17; do not reuse a PostgreSQL 15 volume."
+        Write-Log "Inspect it with: docker run --rm -v $($volumeName):/data:ro alpine:3.21 cat /data/PG_VERSION"
+        Write-Log "Back up and migrate existing data separately, or rerun only after confirming the volume is PostgreSQL 17 with -ConfirmExistingPostgres17Volume."
+        return $false
+    }
+    if ($LASTEXITCODE -eq 0) {
+        Write-Warning "Existing PostgreSQL volume explicitly accepted; verify PG_VERSION=17 and a recent off-site backup before proceeding."
+    }
     return $true
 }
 
@@ -174,94 +269,30 @@ function Build-Images {
         return $false
     }
     
-    Write-SuccessLog "Images built successfully"
+    Write-SuccessLog "Application images built successfully"
+
+    $migrationBuild = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools build migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migration image build failed: $migrationBuild"
+        return $false
+    }
+
+    Write-SuccessLog "Migration image built successfully"
     return $true
 }
 
 function Run-Migrations {
     param([string]$ComposeFile, [string]$EnvFile)
-    
-    Write-Log "Running database migrations..."
-    
-    # Run migrations using backend container
-    $result = docker compose -f $ComposeFile --env-file $EnvFile run --rm backend node -e "
-        const { Pool } = require('pg');
-        const fs = require('fs');
-        const path = require('path');
-        
-        const databaseUrl = process.env.DATABASE_URL;
-        if (!databaseUrl) {
-            console.error('DATABASE_URL not set');
-            process.exit(1);
-        }
-        
-        const pool = new Pool({ connectionString: databaseUrl, max: 1 });
-        
-        async function runMigrations() {
-            const client = await pool.connect();
-            try {
-                // Ensure schema_migrations table exists
-                await client.query(\`
-                    CREATE TABLE IF NOT EXISTS schema_migrations (
-                        version VARCHAR(10) PRIMARY KEY,
-                        applied_at TIMESTAMPTZ DEFAULT NOW()
-                    )
-                \`);
-                
-                // Get applied migrations
-                const applied = await client.query('SELECT version FROM schema_migrations');
-                const appliedSet = new Set(applied.rows.map(r => r.version));
-                
-                // Find migration files
-                const migrationsDir = path.join(__dirname, '..', 'db', 'migrations');
-                const files = fs.readdirSync(migrationsDir)
-                    .filter(f => f.endsWith('.sql') && /^(\\d{3})_/.test(f))
-                    .map(f => ({ num: parseInt(f.match(/^(\\d{3})_/)[1]), file: f }))
-                    .filter(m => m.num >= 10 && m.num <= 169)
-                    .sort((a, b) => a.num - b.num);
-                
-                console.log(\`Found \${files.length} migrations to check\`);
-                
-                for (const { num, file } of files) {
-                    const version = num.toString().padStart(3, '0');
-                    if (appliedSet.has(version)) {
-                        console.log(\`  \${version} \${file} - already applied\`);
-                        continue;
-                    }
-                    
-                    console.log(\`  Applying \${version} \${file}...\`);
-                    const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
-                    await client.query('BEGIN');
-                    try {
-                        await client.query(sql);
-                        await client.query('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
-                        await client.query('COMMIT');
-                        console.log(\`  \${version} \${file} - OK\`);
-                    } catch (err) {
-                        await client.query('ROLLBACK');
-                        throw err;
-                    }
-                }
-                
-                console.log('All migrations applied successfully');
-            } finally {
-                client.release();
-                await pool.end();
-            }
-        }
-        
-        runMigrations().catch(err => {
-            console.error('Migration failed:', err.message);
-            process.exit(1);
-        });
-    " 2>&1
-    
+
+    Write-Log "Running isolated staging migration job..."
+
+    $result = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools run --rm migration 2>&1
     if ($LASTEXITCODE -ne 0) {
         Write-ErrorLog "Migrations failed: $result"
         return $false
     }
-    
-    Write-SuccessLog "Migrations completed successfully"
+
+    Write-SuccessLog "Staging migrations completed successfully"
     return $true
 }
 
@@ -281,23 +312,32 @@ function Deploy-Services {
 }
 
 function Wait-Healthy {
-    param([string]$ComposeFile, [string]$EnvFile, [int]$TimeoutSeconds = 120)
+    param([string]$ComposeFile, [string]$EnvFile, [int]$TimeoutSeconds = 300)
     
     Write-Log "Waiting for services to become healthy (timeout: ${TimeoutSeconds}s)..."
     
     $startTime = Get-Date
-    $services = @("backend", "worker-publish", "worker-account-deletion", "schedule-cron", "web")
-    
+    $services = @("backend", "supabase-ready", "worker-publish", "worker-account-deletion", "web")
+    $runningOnly = @("worker-publish", "worker-account-deletion")
+
     do {
         $allHealthy = $true
         foreach ($service in $services) {
             $result = docker compose -f $ComposeFile --env-file $EnvFile ps --format json $service 2>$null
             if ($LASTEXITCODE -eq 0 -and $result) {
                 $status = $result | ConvertFrom-Json
-                $health = if ($status.Health) { $status.Health } else { "unknown" }
-                if ($health -ne "healthy") {
-                    $allHealthy = $false
-                    Write-Log ("  " + $service + ": " + $health)
+                if ($service -in $runningOnly) {
+                    $state = if ($status.State) { $status.State } else { "unknown" }
+                    if ($state -ne "running") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": state=" + $state)
+                    }
+                } else {
+                    $health = if ($status.Health) { $status.Health } else { "unknown" }
+                    if ($health -ne "healthy") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": health=" + $health)
+                    }
                 }
             } else {
                 $allHealthy = $false
@@ -340,6 +380,7 @@ Write-Log "Started at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 if (-not (Test-DockerAvailable)) { exit 1 }
 if (-not (Test-ComposeAvailable)) { exit 1 }
 if (-not (Validate-EnvFile -Path $EnvFile)) { exit 1 }
+if (-not (Test-ExistingPostgresVolume -ConfirmExistingPostgres17Volume:$ConfirmExistingPostgres17Volume)) { exit 1 }
 
 # Resolve paths
 $composeFile = Resolve-Path $ComposeFile

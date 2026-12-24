@@ -11,7 +11,8 @@
  *  - 000_check_schema.sql — диагностика, а не миграция, поэтому в прогон не входит;
  *  - пароль и DATABASE_URL не печатаются никогда.
  *
- * Запуск: DATABASE_URL=... node deploy/apply-migrations.cjs [--dry-run]
+ * Запуск: MIGRATION_DATABASE_URL=... node deploy/apply-migrations.cjs [--dry-run]
+ * DATABASE_URL remains a compatibility fallback for local verification only.
  */
 
 const fs = require("node:fs");
@@ -106,9 +107,9 @@ function buildPlan(migrations, applied) {
 
 function main(argv = process.argv.slice(2), deps = {}) {
   const dryRun = argv.includes("--dry-run");
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL;
   if (!databaseUrl) {
-    console.error("apply-migrations: DATABASE_URL is not set; refusing to guess a database");
+    console.error("apply-migrations: MIGRATION_DATABASE_URL or DATABASE_URL is not set; refusing to guess a database");
     return 2;
   }
 

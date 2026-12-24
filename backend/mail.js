@@ -268,10 +268,15 @@ function buildReplyTransportOptions(config) {
 
 function buildTransactionalTransportOptions() {
   const port = mailPort(process.env.MAIL_SMTP_PORT, 465);
+  const allowInsecureMailpit =
+    process.env.NODE_ENV === "staging" &&
+    process.env.MAIL_SMTP_ALLOW_INSECURE === "true" &&
+    process.env.MAIL_SMTP_HOST === "mailpit";
   return {
     host: process.env.MAIL_SMTP_HOST,
     port,
     ...smtpTlsPolicy(port),
+    ...(allowInsecureMailpit && port !== 465 ? { requireTLS: false } : {}),
     auth: getTransactionalSmtpAuth(),
     ...mailTransportTimeouts(),
   };

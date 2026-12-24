@@ -13,6 +13,27 @@ const BUCKET = "pin-images";
 const ALLOWED_IMAGE_MIMES = EXPECTED_PIN_IMAGE_MIMES;
 let bucketReady = false;
 
+function buildManagedPinImagePublicUrl(objectPath) {
+  const { data } = supabase.storage.from(BUCKET).getPublicUrl(objectPath);
+  if (!data || typeof data.publicUrl !== "string" || !data.publicUrl.trim()) {
+    throw httpError(500, "Не удалось получить ссылку на изображение");
+  }
+  const publicBase = process.env.SUPABASE_PUBLIC_URL;
+  if (!publicBase) return data.publicUrl;
+  try {
+    const internalUrl = new URL(data.publicUrl);
+    const externalBase = new URL(publicBase);
+    if (externalBase.protocol !== "https:" && process.env.NODE_ENV === "production") {
+      throw new Error("SUPABASE_PUBLIC_URL must use HTTPS in production");
+    }
+    return new URL(`${internalUrl.pathname}${internalUrl.search}`, externalBase.origin).toString();
+  } catch {
+    const error = httpError(500, "Публичный адрес хранилища настроен некорректно");
+    error.details = { code: "image_already_stored" };
+    throw error;
+  }
+}
+
 async function ensureBucket() {
   if (bucketReady) return;
 
@@ -112,16 +133,18 @@ async function uploadPinImage(file, options = {}) {
     throw httpError(500, "Не удалось сохранить изображение: " + (error && error.message));
   }
 
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-  if (!data || !data.publicUrl) throw httpError(500, "Не удалось получить ссылку на изображение");
-  return data.publicUrl;
+  return buildManagedPinImagePublicUrl(path);
 }
 
 // Delete only through the database claim protocol. Reference-write triggers
 // and upload reservations serialize pins, schedules and generation journals
 // against both Storage writes and deletes.
 async function deletePinImageIfUnreferenced(imageUrl) {
-  const objectPath = extractManagedPinImagePath(imageUrl, process.env.SUPABASE_URL, BUCKET);
+  const objectPath = extractManagedPinImagePath(
+    imageUrl,
+    [process.env.SUPABASE_PUBLIC_URL, process.env.SUPABASE_URL],
+    BUCKET
+  );
   if (!objectPath) return false;
   return deleteManagedPinImageObject({ supabase, bucket: BUCKET, objectPath });
 }
@@ -146,11 +169,11 @@ function imageAlreadyStoredError(message) {
 }
 
 function getManagedPinImagePublicUrl(objectPath) {
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(objectPath);
-  if (!data || typeof data.publicUrl !== "string" || !data.publicUrl.trim()) {
+  try {
+    return buildManagedPinImagePublicUrl(objectPath);
+  } catch {
     throw imageAlreadyStoredError("Изображение уже сохранено, но ссылка на него временно недоступна. Повторите восстановление позже");
   }
-  return data.publicUrl;
 }
 
 async function rehostImage(sourceUrl, options = {}) {
