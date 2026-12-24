@@ -118,6 +118,15 @@ test("staging waits for API-level Supabase readiness and does not healthcheck wo
   assert.match(compose, /http:\/\/kong:8000\/rest\/v1\//);
   assert.match(compose, /apikey: \$\$ANON_KEY/);
   assert.match(compose, /healthcheck:\s*\n\s*disable: true/);
+  assert.match(compose, /axllent\/mailpit:v1\.35\.1/);
+  assert.match(compose, /127\.0\.0\.1:8025:8025/);
+  assert.match(compose, /http:\/\/mailpit:8025\/api\/v1\/messages/);
+  const envExample = read("deploy/.env.staging.example");
+  const mail = read("backend/mail.js");
+  assert.match(envExample, /MAIL_SMTP_HOST="mailpit"/);
+  assert.match(envExample, /MAIL_SMTP_ALLOW_INSECURE="true"/);
+  assert.match(mail, /process\.env\.NODE_ENV === "staging"/);
+  assert.match(mail, /process\.env\.MAIL_SMTP_HOST === "mailpit"/);
   assert.match(deploy, /\$runningOnly = @\("worker-publish", "worker-account-deletion", "schedule-cron"\)/);
   assert.match(deploy, /\$services = @\("backend", "supabase-ready",[\s\S]*?"web"\)/);
 });
