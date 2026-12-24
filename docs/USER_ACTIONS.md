@@ -11871,3 +11871,15 @@ npm.cmd test
 - **Modified files:** 7 backend test files (NO_PROXY fix), fake-postgrest.js (mock expansion), gptunnel.js (debug logging removed), pinterest.js, storage.js, db.js
 - **GitHub Actions runs (commit ccc5a5b7):** persisted-boards-checks.yml (Backend SUCCESS, Frontend SUCCESS), atomic-payment-integration.yml (PostgreSQL atomicity SUCCESS).
 - **Next:** Proceed to staging readiness preparation (Stage 7). No production resources touched.
+
+
+## UA-105 — Owner approval for Russian VPS staging provisioning (2026-12-24)
+
+- **Status:** [ ] Owner action is intentionally pending. No VPS was purchased/provisioned, no DNS changed and no external deployment performed.
+- **Current implementation:** draft PR #116, branch `fix/staging-readiness-20261224`. Do not deploy from this branch until exact-head CI is green and the local Docker/backup/restore acceptance gates are complete.
+- **Owner decisions required before external staging:** select a Russian VPS provider/plan; confirm Russian-card payment; approve the target domain/subdomain; supply staging-only secrets and an off-site S3-compatible backup destination. Keep the existing monthly budget cap (≤4,000 RUB) as a hard constraint.
+- **Never copy production credentials into staging.** Staging must use `PINTEREST_ENV=sandbox`, `PRODAMUS_DEMO=1`, local Mailpit SMTP and independent Supabase/JWT/Storage/S3 secrets.
+- **After approval only:** provision Ubuntu 24.04, install Docker Engine + Compose v2.20+, configure SSH/firewall, create `deploy/.env.staging` from the example using secrets from the approved password manager, and validate `docker compose --profile tools -f deploy/docker-compose.staging.yml --env-file deploy/.env.staging config --quiet`.
+- **Acceptance after provisioning:** run the staging deployment script; verify health, registration + Mailpit email confirmation + login, project/board/pin CRUD, Storage upload/download/delete, scheduler fail-closed fixture, read-only billing catalog, encrypted off-site backup and isolated PostgreSQL + Storage restore drill. Capture exact SHA, command output, service image versions and measured resource usage.
+- **Stop conditions:** do not proceed if CI is red, Compose config fails, any production URL/credential appears in staging, PostgreSQL is exposed publicly, Storage/S3 backup is not off-site, or restore drill fails. Do not initiate real payments, production Pinterest OAuth or publication.
+- **Reference:** `docs/audits/2026-12-24-staging-readiness-fixes.md` and section 57 of the runtime verification journal.
