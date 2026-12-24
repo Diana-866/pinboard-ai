@@ -32,6 +32,13 @@ x-backend-common: &backend-common
     # Explicitly mask any legacy DATABASE_URL inherited from an old .env.staging.
     DATABASE_URL: ""
     MIGRATION_DATABASE_URL: ""
+    POSTGRES_PASSWORD: ""
+    ANON_KEY: ""
+    SERVICE_ROLE_KEY: ""
+    RESTIC_REPOSITORY: ""
+    RESTIC_PASSWORD: ""
+    AWS_ACCESS_KEY_ID: ""
+    AWS_SECRET_ACCESS_KEY: ""
   healthcheck:
     disable: true
   depends_on:
@@ -272,6 +279,13 @@ services:
       SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
       DATABASE_URL: ""
       MIGRATION_DATABASE_URL: ""
+      POSTGRES_PASSWORD: ""
+      ANON_KEY: ""
+      SERVICE_ROLE_KEY: ""
+      RESTIC_REPOSITORY: ""
+      RESTIC_PASSWORD: ""
+      AWS_ACCESS_KEY_ID: ""
+      AWS_SECRET_ACCESS_KEY: ""
     ports:
       - "127.0.0.1:3001:3000"
     healthcheck:
