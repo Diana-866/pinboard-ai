@@ -133,7 +133,7 @@ test("staging waits for API-level Supabase readiness and does not healthcheck wo
   assert.match(envExample, /MAIL_SMTP_ALLOW_INSECURE="true"/);
   assert.match(mail, /process\.env\.NODE_ENV === "staging"/);
   assert.match(mail, /process\.env\.MAIL_SMTP_HOST === "mailpit"/);
-  assert.match(deploy, /\$runningOnly = @\("worker-publish", "worker-account-deletion", "schedule-cron"\)/);
+  assert.match(deploy, /\$runningOnly = @\("worker-publish", "worker-account-deletion"\)/);
   assert.match(deploy, /\$services = @\("backend", "supabase-ready",[\s\S]*?"web"\)/);
 });
 
