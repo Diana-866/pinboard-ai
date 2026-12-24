@@ -3,6 +3,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const PREFIX = "enc:v1:";
 
@@ -207,4 +209,14 @@ test("multiple keys are unique", () => {
     keys.add(generateKey().toString("hex"));
   }
   assert.equal(keys.size, 100);
+});
+test("secret rotation never logs key values and writes protected output outside the repository", () => {
+  const scriptPath = path.join(__dirname, "..", "..", "scripts", "rotate-secrets.js");
+  const script = fs.readFileSync(scriptPath, "utf8");
+  assert.match(script, /writeProtectedSecretFile/);
+  assert.match(script, /mode: 0o600/);
+  assert.match(script, /fs\.chmodSync\(directory, 0o700\)/);
+  assert.match(script, /path\.relative\(repoRoot, absolutePath\)/);
+  assert.match(script, /process\.platform === "win32"/);
+  assert.doesNotMatch(script, /console\.log\([^\n]*\$\{(?:currentKeyRaw|newKeyHex|newSecret|currentSecret)\}[^\n]*\)/);
 });
