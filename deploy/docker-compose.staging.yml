@@ -32,14 +32,12 @@ x-backend-common: &backend-common
     # Explicitly mask any legacy DATABASE_URL inherited from an old .env.staging.
     DATABASE_URL: ""
     MIGRATION_DATABASE_URL: ""
+    healthcheck:
+      disable: true
   depends_on:
     backend:
       condition: service_healthy
-    rest:
-      condition: service_healthy
-    auth:
-      condition: service_healthy
-    storage:
+    supabase-ready:
       condition: service_healthy
 
 services:
@@ -82,14 +80,35 @@ services:
       KONG_ADMIN_ERROR_LOG: /dev/stderr
       KONG_ADMIN_LISTEN: "off"
     volumes:
-      - ./supabase/kong.yml:/var/lib/kong/kong.yml:ro
+      - kong_config:/var/lib/kong:ro
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
-      - db
-      - rest
-      - auth
-      - storage
+      db:
+        condition: service_healthy
+      rest:
+        condition: service_started
+      auth:
+        condition: service_started
+      storage:
+        condition: service_started
+      kong-config:
+        condition: service_completed_successfully
+    logging: *logging
+
+  # Render secrets into a private named volume; never write generated keys to Git or host files.
+  kong-config:
+    image: node:22-alpine
+    restart: "no"
+    environment:
+      ANON_KEY: ${ANON_KEY:?set ANON_KEY in deploy/.env.staging}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?set SERVICE_ROLE_KEY in deploy/.env.staging}
+    volumes:
+      - ./supabase/kong.yml:/template/kong.yml:ro
+      - kong_config:/output
+      - ./supabase/render-kong-config.js:/app/render-kong-config.js:ro
+    working_dir: /app
+    command: ["node", "render-kong-config.js"]
     logging: *logging
 
   # ─── PostgREST (REST API) ───────────────────────────────────────────────────
@@ -106,7 +125,8 @@ services:
       PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env.staging}
       PGRST_APP_SETTINGS_JWT_EXP: "3600"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     logging: *logging
 
   # ─── GoTrue (Auth) ──────────────────────────────────────────────────────────
@@ -135,7 +155,8 @@ services:
       GOTRUE_MAILER_URLPATHS_RECOVERY: "/auth/v1/verify"
       GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: "/auth/v1/verify"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     logging: *logging
 
   # ─── Storage API ────────────────────────────────────────────────────────────
@@ -163,8 +184,43 @@ services:
     volumes:
       - storage_data:/var/lib/storage
     depends_on:
-      - db
-      - rest
+      db:
+        condition: service_healthy
+      rest:
+        condition: service_started
+    logging: *logging
+
+  # API-level readiness probe for the pinned Supabase images. PostgREST 12.2
+  # has no --ready CLI flag, so the probe checks real HTTP endpoints externally.
+  supabase-ready:
+    image: curlimages/curl:8.12.1
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do sleep 3600; done"]
+    environment:
+      ANON_KEY: ${ANON_KEY:?set ANON_KEY in deploy/.env.staging}
+    depends_on:
+      rest:
+        condition: service_started
+      auth:
+        condition: service_started
+      storage:
+        condition: service_started
+      kong:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl --fail --silent http://rest:3000/ >/dev/null &&
+          curl --fail --silent http://auth:9999/health >/dev/null &&
+          curl --fail --silent http://storage:5000/status >/dev/null &&
+          curl --fail --silent -H "apikey: $ANON_KEY" http://kong:8000/rest/v1/ >/dev/null &&
+          curl --fail --silent http://kong:8000/auth/v1/health >/dev/null
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 30s
     logging: *logging
 
   # ─── Backend Application ────────────────────────────────────────────────────
@@ -196,11 +252,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      rest:
-        condition: service_healthy
-      auth:
-        condition: service_healthy
-      storage:
+      supabase-ready:
         condition: service_healthy
     logging: *logging
 
@@ -263,5 +315,6 @@ services:
 volumes:
   db_data:
   storage_data:
+  kong_config:
   caddy_data_staging:
   caddy_config_staging:
