@@ -180,111 +180,16 @@ function Build-Images {
 
 function Run-Migrations {
     param([string]$ComposeFile, [string]$EnvFile)
-    
-    Write-Log "Running database migrations..."
-    
-    # Run migrations using backend container
-    $result = docker compose -f $ComposeFile --env-file $EnvFile run --rm backend node -e "
-        const { Pool } = require('pg');
-        const fs = require('fs');
-        const path = require('path');
-        
-        const databaseUrl = process.env.MIGRATION_DATABASE_URL;
-        if (!databaseUrl) {
-            console.error('MIGRATION_DATABASE_URL not set');
-            process.exit(1);
-        }
-        
-        const pool = new Pool({ connectionString: databaseUrl, max: 1 });
-        
-        async function runMigrations() {
-            const client = await pool.connect();
-            try {
-                // Ensure schema_migrations table exists
-                await client.query(\`
-                    CREATE TABLE IF NOT EXISTS schema_migrations (
-                        version VARCHAR(10) PRIMARY KEY,
-                        applied_at TIMESTAMPTZ DEFAULT NOW()
-                    )
-                \`);
-                
-                // Apply the canonical baseline to the same database used by Supabase APIs.
-                const baselinePath = path.join(process.cwd(), 'migrations', '001_baseline.sql');
-                const baselineVersion = '001';
-                const baselineApplied = await client.query(
-                    'SELECT 1 FROM schema_migrations WHERE version = $1',
-                    [baselineVersion]
-                );
-                if (baselineApplied.rowCount === 0) {
-                    const baselineSql = fs.readFileSync(baselinePath, 'utf8');
-                    await client.query('BEGIN');
-                    try {
-                        await client.query(baselineSql);
-                        await client.query('INSERT INTO schema_migrations (version) VALUES ($1)', [baselineVersion]);
-                        await client.query('COMMIT');
-                        console.log('  001 baseline - OK');
-                    } catch (err) {
-                        await client.query('ROLLBACK');
-                        throw err;
-                    }
-                } else {
-                    console.log('  001 baseline - already applied');
-                }
 
-                // Get applied migrations
-                const applied = await client.query('SELECT version FROM schema_migrations');
-                const appliedSet = new Set(applied.rows.map(r => r.version));
-                
-                // Find migration files
-                const migrationsDir = path.join(process.cwd(), 'migrations');
-                const files = fs.readdirSync(migrationsDir)
-                    .filter(f => f.endsWith('.sql') && /^(\\d{3})_/.test(f))
-                    .map(f => ({ num: parseInt(f.match(/^(\\d{3})_/)[1]), file: f }))
-                    .filter(m => m.num >= 10 && m.num <= 169)
-                    .sort((a, b) => a.num - b.num);
-                
-                console.log(\`Found \${files.length} migrations to check\`);
-                
-                for (const { num, file } of files) {
-                    const version = num.toString().padStart(3, '0');
-                    if (appliedSet.has(version)) {
-                        console.log(\`  \${version} \${file} - already applied\`);
-                        continue;
-                    }
-                    
-                    console.log(\`  Applying \${version} \${file}...\`);
-                    const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
-                    await client.query('BEGIN');
-                    try {
-                        await client.query(sql);
-                        await client.query('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
-                        await client.query('COMMIT');
-                        console.log(\`  \${version} \${file} - OK\`);
-                    } catch (err) {
-                        await client.query('ROLLBACK');
-                        throw err;
-                    }
-                }
-                
-                console.log('All migrations applied successfully');
-            } finally {
-                client.release();
-                await pool.end();
-            }
-        }
-        
-        runMigrations().catch(err => {
-            console.error('Migration failed:', err.message);
-            process.exit(1);
-        });
-    " 2>&1
-    
+    Write-Log "Running isolated staging migration job..."
+
+    $result = & docker compose -f $ComposeFile --env-file $EnvFile run --rm --no-deps migration 2>&1
     if ($LASTEXITCODE -ne 0) {
         Write-ErrorLog "Migrations failed: $result"
         return $false
     }
-    
-    Write-SuccessLog "Migrations completed successfully"
+
+    Write-SuccessLog "Staging migrations completed successfully"
     return $true
 }
 
