@@ -34,6 +34,20 @@ test("staging migrations target the shared Supabase postgres database", () => {
   assert.match(dockerfile, /COPY db\/migrations\/ \.\/migrations\//);
 });
 
+test("the privileged migration URL is isolated to the one-shot migration service", () => {
+  const compose = read("deploy/docker-compose.staging.yml");
+  const runner = read("backend/migrateStaging.js");
+  const deploy = read("scripts/deploy-staging.ps1");
+  assert.match(compose, /migration:[\s\S]*?profiles: \["tools"\][\s\S]*?MIGRATION_DATABASE_URL: \$\{MIGRATION_DATABASE_URL:/);
+  assert.match(compose, /DATABASE_URL: ""[\s\S]*?MIGRATION_DATABASE_URL: ""/);
+  assert.match(compose, /command: \["node", "migrateStaging\.js"\]/);
+  assert.match(runner, /pg_advisory_lock/);
+  assert.match(runner, /001_baseline\.sql/);
+  assert.match(runner, /targetDatabase !== "postgres"/);
+  assert.match(deploy, /run --rm --no-deps migration/);
+  assert.doesNotMatch(deploy, /run --rm backend node -e/);
+});
+
 test("staging migration setup does not expose secrets in its log output", () => {
   const setup = read("scripts/staging-db-setup.ps1");
   assert.doesNotMatch(setup, /Write-(?:Host|Log).*\$resolvedUrl/i);
