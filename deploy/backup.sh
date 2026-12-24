@@ -26,6 +26,7 @@ set +a
 : "${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY is required}"
 : "${AWS_DEFAULT_REGION:?AWS_DEFAULT_REGION is required}"
 [[ "$RESTIC_REPOSITORY" == s3:https://* ]] || die "RESTIC_REPOSITORY must be an HTTPS S3-compatible repository URL."
+case "$RESTIC_REPOSITORY$RESTIC_PASSWORD$AWS_ACCESS_KEY_ID$AWS_SECRET_ACCESS_KEY$AWS_DEFAULT_REGION" in *'<'*|*'>'*) die "Replace all S3 and Restic placeholders in deploy/.env.staging before use." ;; esac
 [[ ${#RESTIC_PASSWORD} -ge 20 ]] || die "RESTIC_PASSWORD must contain at least 20 characters."
 command -v docker >/dev/null 2>&1 || die "Docker is required."
 docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is required."
@@ -34,21 +35,23 @@ compose() {
   docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"
 }
 restic() {
-  docker run --rm \
+  docker run --rm --user "$(id -u):$(id -g)" \
     -e RESTIC_REPOSITORY \
     -e RESTIC_PASSWORD \
     -e AWS_ACCESS_KEY_ID \
     -e AWS_SECRET_ACCESS_KEY \
     -e AWS_DEFAULT_REGION \
+    -e RESTIC_CACHE_DIR=/tmp/restic-cache \
     "$RESTIC_IMAGE" "$@"
 }
 restic_backup() {
-  docker run --rm \
+  docker run --rm --user "$(id -u):$(id -g)" \
     -e RESTIC_REPOSITORY \
     -e RESTIC_PASSWORD \
     -e AWS_ACCESS_KEY_ID \
     -e AWS_SECRET_ACCESS_KEY \
     -e AWS_DEFAULT_REGION \
+    -e RESTIC_CACHE_DIR=/tmp/restic-cache \
     -v "$work_dir:/data:ro" \
     "$RESTIC_IMAGE" backup /data "$@"
 }
@@ -99,7 +102,9 @@ cleanup() {
   rm -rf "$work_dir"
   exit "$exit_code"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Require a running stack and remember exactly which public/write services were up.
 for service in web backend worker-publish worker-account-deletion schedule-cron; do
