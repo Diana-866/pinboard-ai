@@ -47,9 +47,12 @@ services:
     image: supabase/postgres:15.8.1.041
     restart: unless-stopped
     environment:
+      POSTGRES_USER: ${POSTGRES_USER:-supabase_admin}
+      POSTGRES_DB: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env.staging}
     volumes:
       - db_data:/var/lib/postgresql/data
+      - ./supabase/volumes/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
       - ./supabase/volumes/db/_volumes_settings.sql:/docker-entrypoint-initdb.d/migrations/99-pinposy-settings.sql:ro
       - ./supabase/volumes/db/logs:/var/log/postgresql
     healthcheck:
