@@ -127,7 +127,7 @@ function Validate-EnvFile {
     $requiredVars = @(
         "CADDY_DOMAIN",
         "CADDY_EMAIL", 
-        "MIGRATION_MIGRATION_DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
         "JWT_SECRET",
         "GPTUNNEL_API_KEY",
         "PRODAMUS_SHOP_ID",
@@ -189,9 +189,9 @@ function Run-Migrations {
         const fs = require('fs');
         const path = require('path');
         
-        const databaseUrl = process.env.MIGRATION_MIGRATION_DATABASE_URL;
+        const databaseUrl = process.env.MIGRATION_DATABASE_URL;
         if (!databaseUrl) {
-            console.error('MIGRATION_MIGRATION_DATABASE_URL not set');
+            console.error('MIGRATION_DATABASE_URL not set');
             process.exit(1);
         }
         
@@ -208,6 +208,29 @@ function Run-Migrations {
                     )
                 \`);
                 
+                // Apply the canonical baseline to the same database used by Supabase APIs.
+                const baselinePath = path.join(__dirname, '..', 'db', 'migrations', '001_baseline.sql');
+                const baselineVersion = '001';
+                const baselineApplied = await client.query(
+                    'SELECT 1 FROM schema_migrations WHERE version = $1',
+                    [baselineVersion]
+                );
+                if (baselineApplied.rowCount === 0) {
+                    const baselineSql = fs.readFileSync(baselinePath, 'utf8');
+                    await client.query('BEGIN');
+                    try {
+                        await client.query(baselineSql);
+                        await client.query('INSERT INTO schema_migrations (version) VALUES ($1)', [baselineVersion]);
+                        await client.query('COMMIT');
+                        console.log('  001 baseline - OK');
+                    } catch (err) {
+                        await client.query('ROLLBACK');
+                        throw err;
+                    }
+                } else {
+                    console.log('  001 baseline - already applied');
+                }
+
                 // Get applied migrations
                 const applied = await client.query('SELECT version FROM schema_migrations');
                 const appliedSet = new Set(applied.rows.map(r => r.version));
