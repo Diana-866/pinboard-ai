@@ -139,6 +139,7 @@ function Validate-EnvFile {
         "CADDY_DOMAIN",
         "CADDY_EMAIL",
         "API_EXTERNAL_URL",
+        "FRONTEND_URL",
         "GOTRUE_SITE_URL",
         "POSTGRES_PASSWORD",
         "MIGRATION_DATABASE_URL",
