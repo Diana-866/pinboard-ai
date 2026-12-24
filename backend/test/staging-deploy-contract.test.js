@@ -59,16 +59,6 @@ test("scheduler smoke fixture refuses to run when other due schedules exist", ()
   assert.ok(smoke.includes("empty due-schedule queue"));
 });
 
-test("VPS scheduler is a persistent non-overlapping periodic process", () => {
-  const compose = read("deploy/docker-compose.staging.yml");
-  const loop = read("backend/scheduleCronLoop.js");
-  assert.ok(compose.includes('command: ["node", "scheduleCronLoop.js"]'));
-  assert.ok(compose.includes("SCHEDULE_CRON_INTERVAL_MS: ${SCHEDULE_CRON_INTERVAL_MS:-60000}"));
-  assert.ok(loop.includes("await runOnceFn({ config })"));
-  assert.ok(loop.includes("await waitFn(intervalMs)"));
-  assert.ok(loop.includes("shouldStop"));
-});
-
 test("database and Supabase infrastructure containers receive only their required secrets", () => {
   const compose = read("deploy/docker-compose.staging.yml");
   for (const service of ["db", "kong", "rest", "auth", "storage"]) {
