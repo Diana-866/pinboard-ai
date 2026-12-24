@@ -35,7 +35,7 @@ test("staging migrations target the shared Supabase postgres database", () => {
   assert.match(runner, /process\.env\.DATABASE_URL/);
   assert.match(deploy, /run --rm migration/);
   assert.match(dockerfile, /COPY db\/migrations\/ \.\/db\/migrations\//);
-  assert.match(dockerfile, /postgresql-client/);
+  assert.match(dockerfile, /postgresql-client-17/);
   assert.match(dockerfile, /COPY deploy\/apply-migrations\.cjs \.\/deploy\/apply-migrations\.cjs/);
   assert.match(dockerfile, /ENTRYPOINT \["node", "deploy\/apply-migrations\.cjs"\]/);
 });
@@ -78,6 +78,8 @@ test("Supabase database roles follow least privilege and PostgREST uses authenti
   assert.match(compose, /postgrest\/postgrest:v14\.18/);
   assert.match(compose, /supabase\/gotrue:v2\.200\.0/);
   assert.match(compose, /supabase\/storage-api:v1\.112\.8/);
+  assert.match(compose, /MIGRATION_DATABASE_URL: ""/);
+  assert.match(compose, /STORAGE_PUBLIC_URL: \$\{SUPABASE_PUBLIC_URL/);
   assert.match(compose, /PGRST_DB_URI: postgres:\/\/authenticator:\$\{POSTGRES_PASSWORD\}@db:5432\/postgres/);
   assert.doesNotMatch(compose, /PGRST_DB_URI: postgres:\/\/supabase_auth_admin:/);
   assert.match(roles, /ALTER USER authenticator WITH PASSWORD/);
@@ -96,6 +98,7 @@ test("Kong receives runtime-generated keys without committing credentials", () =
   assert.match(compose, /STORAGE_PUBLIC_URL: \$\{SUPABASE_PUBLIC_URL/);
   assert.match(caddy, /handle \/storage\/v1\/\*/);
   assert.match(caddy, /handle \/auth\/v1\/\*/);
+  assert.match(caddy, /handle \/rest\/v1\/\*/);
   assert.match(template, /__ANON_KEY__/);
   assert.match(template, /__SERVICE_ROLE_KEY__/);
   assert.doesNotMatch(template, /ANON_KEY_VALUE_HERE|SERVICE_ROLE_KEY_VALUE_HERE/);
@@ -112,6 +115,7 @@ test("staging waits for API-level Supabase readiness and does not healthcheck wo
   assert.match(compose, /supabase-ready:[\s\S]*?curl --fail --silent http:\/\/rest:3000\//);
   assert.match(compose, /http:\/\/auth:9999\/health/);
   assert.match(compose, /http:\/\/storage:5000\/status/);
+  assert.match(compose, /test: \["CMD", "postgrest", "--ready"\]/);
   assert.match(compose, /http:\/\/kong:8000\/rest\/v1\//);
   assert.match(compose, /healthcheck:\s*\n\s*disable: true/);
   assert.match(deploy, /\$runningOnly = @\("worker-publish", "worker-account-deletion", "schedule-cron"\)/);
