@@ -24,7 +24,6 @@ x-backend-common: &backend-common
     - .env.staging
   environment:
     NODE_ENV: staging
-    SCHEDULE_CRON_INTERVAL_MS: ${SCHEDULE_CRON_INTERVAL_MS:-60000}
     ACCOUNT_DELETION_WORKER_ENABLED: "true"
     # Supabase client configuration
     SUPABASE_URL: ${SUPABASE_URL}
@@ -347,11 +346,6 @@ services:
   worker-account-deletion:
     <<: *backend-common
     command: ["node", "accountDeletionWorker.js"]
-
-  # Cron для расписания (отдельный контейнер для изоляции)
-  schedule-cron:
-    <<: *backend-common
-    command: ["node", "scheduleCronLoop.js"]
 
   # ─── Frontend (Caddy + static files) ────────────────────────────────────────
   web:
