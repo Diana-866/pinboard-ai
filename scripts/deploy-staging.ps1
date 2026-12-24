@@ -138,7 +138,9 @@ function Validate-EnvFile {
         "PINPOSY_SCHEDULER_SECRET",
         "MAIL_SMTP_HOST",
         "MAIL_SMTP_USER",
-        "MAIL_SMTP_PASS"
+        "MAIL_SMTP_PASS",
+        "GOTRUE_SMTP_ADMIN_EMAIL",
+        "GOTRUE_SMTP_SENDER_NAME"
     )
     
     $missing = @()
