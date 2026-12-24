@@ -160,6 +160,9 @@ function Validate-EnvFile {
         "PINTEREST_CLIENT_SECRET",
         "PINTEREST_REDIRECT_URI",
         "PINTEREST_TOKEN_ENCRYPTION_KEY",
+        "PINTEREST_ENV",
+        "PRODAMUS_DEMO",
+        "MAIL_SMTP_ALLOW_INSECURE",
         "PINPOSY_BACKEND_URL",
         "PINPOSY_SCHEDULER_SECRET",
         "MAIL_SMTP_HOST",
@@ -182,7 +185,991 @@ function Validate-EnvFile {
         $missing | ForEach-Object { Write-ErrorLog "  " + $_ }
         return $false
     }
+
+    $safetyChecks = @(
+        @{ Pattern = '(?m)^PINTEREST_ENV\s*=\s*"?sandbox"?\s*
+    return $true
+}
+
+function Test-ExistingPostgresVolume {
+    param([switch]$ConfirmExistingPostgres17Volume)
+
+    $volumeName = "pinposy-staging_db_data"
+    $null = & docker volume inspect $volumeName 2>$null
+    if ($LASTEXITCODE -eq 0 -and -not $ConfirmExistingPostgres17Volume) {
+        Write-ErrorLog "Existing PostgreSQL volume '$volumeName' detected. The staging image is PostgreSQL 17; do not reuse a PostgreSQL 15 volume."
+        Write-Log "Inspect it with: docker run --rm -v $($volumeName):/data:ro alpine:3.21 cat /data/PG_VERSION"
+        Write-Log "Back up and migrate existing data separately, or rerun only after confirming the volume is PostgreSQL 17 with -ConfirmExistingPostgres17Volume."
+        return $false
+    }
+    if ($LASTEXITCODE -eq 0) {
+        Write-Warning "Existing PostgreSQL volume explicitly accepted; verify PG_VERSION=17 and a recent off-site backup before proceeding."
+    }
+    return $true
+}
+
+function Build-Images {
+    param([string]$ComposeFile, [string]$EnvFile, [bool]$NoCache, [bool]$PullBaseImages)
     
+    Write-Log "Building Docker images..."
+    
+    $args = @("compose", "-f", $ComposeFile, "--env-file", $EnvFile, "build")
+    if ($NoCache) { $args += "--no-cache" }
+    if ($PullBaseImages) { $args += "--pull" }
+    
+    $result = & docker @args 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Build failed: $result"
+        return $false
+    }
+    
+    Write-SuccessLog "Application images built successfully"
+
+    $migrationBuild = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools build migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migration image build failed: $migrationBuild"
+        return $false
+    }
+
+    Write-SuccessLog "Migration image built successfully"
+    return $true
+}
+
+function Run-Migrations {
+    param([string]$ComposeFile, [string]$EnvFile)
+
+    Write-Log "Running isolated staging migration job..."
+
+    $result = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools run --rm migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migrations failed: $result"
+        return $false
+    }
+
+    Write-SuccessLog "Staging migrations completed successfully"
+    return $true
+}
+
+function Deploy-Services {
+    param([string]$ComposeFile, [string]$EnvFile)
+    
+    Write-Log "Starting staging services..."
+    
+    $result = docker compose -f $ComposeFile --env-file $EnvFile up -d 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Deploy failed: $result"
+        return $false
+    }
+    
+    Write-SuccessLog "Services started"
+    return $true
+}
+
+function Wait-Healthy {
+    param([string]$ComposeFile, [string]$EnvFile, [int]$TimeoutSeconds = 300)
+    
+    Write-Log "Waiting for services to become healthy (timeout: ${TimeoutSeconds}s)..."
+    
+    $startTime = Get-Date
+    $services = @("backend", "supabase-ready", "worker-publish", "worker-account-deletion", "schedule-cron", "web")
+    $runningOnly = @("worker-publish", "worker-account-deletion", "schedule-cron")
+
+    do {
+        $allHealthy = $true
+        foreach ($service in $services) {
+            $result = docker compose -f $ComposeFile --env-file $EnvFile ps --format json $service 2>$null
+            if ($LASTEXITCODE -eq 0 -and $result) {
+                $status = $result | ConvertFrom-Json
+                if ($service -in $runningOnly) {
+                    $state = if ($status.State) { $status.State } else { "unknown" }
+                    if ($state -ne "running") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": state=" + $state)
+                    }
+                } else {
+                    $health = if ($status.Health) { $status.Health } else { "unknown" }
+                    if ($health -ne "healthy") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": health=" + $health)
+                    }
+                }
+            } else {
+                $allHealthy = $false
+                Write-Log ("  " + $service + ": not running")
+            }
+        }
+        
+        if ($allHealthy) {
+            Write-SuccessLog "All services healthy!"
+            return $true
+        }
+        
+        $elapsed = (Get-Date) - $startTime
+        if ($elapsed.TotalSeconds -gt $TimeoutSeconds) {
+            Write-ErrorLog "Timeout waiting for healthy services"
+            return $false
+        }
+        
+        Start-Sleep -Seconds 5
+    } while ($true)
+}
+
+function Show-Status {
+    param([string]$ComposeFile, [string]$EnvFile)
+    
+    Write-Log "=== Service Status ==="
+    docker compose -f $ComposeFile --env-file $EnvFile ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}"
+    
+    Write-Log ""
+    Write-Log "=== Logs (last 50 lines) ==="
+    docker compose -f $ComposeFile --env-file $EnvFile logs --tail=50
+}
+
+# ─── Main ────────────────────────────────────────────────────────────────────
+
+Write-Log "=== PinPosy Staging Deployment ==="
+Write-Log "Started at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+
+# Preflight checks
+if (-not (Test-DockerAvailable)) { exit 1 }
+if (-not (Test-ComposeAvailable)) { exit 1 }
+if (-not (Validate-EnvFile -Path $EnvFile)) { exit 1 }
+if (-not (Test-ExistingPostgresVolume -ConfirmExistingPostgres17Volume:$ConfirmExistingPostgres17Volume)) { exit 1 }
+
+# Resolve paths
+$composeFile = Resolve-Path $ComposeFile
+$envFile = Resolve-Path $EnvFile
+
+Write-Log "Compose file: $composeFile"
+Write-Log "Env file: $envFile"
+
+# Build images
+if (-not (Build-Images -ComposeFile $composeFile -EnvFile $envFile -NoCache $NoCache -PullBaseImages $PullBaseImages)) {
+    exit 1
+}
+
+if ($BuildOnly) {
+    Write-SuccessLog "Build completed (BuildOnly mode)"
+    exit 0
+}
+
+# Run migrations
+if (-not (Run-Migrations -ComposeFile $composeFile -EnvFile $envFile)) {
+    exit 1
+}
+
+if ($MigrateOnly) {
+    Write-SuccessLog "Migrations completed (MigrateOnly mode)"
+    exit 0
+}
+
+# Deploy services
+if (-not (Deploy-Services -ComposeFile $composeFile -EnvFile $envFile)) {
+    exit 1
+}
+
+# Wait for healthy
+if (-not (Wait-Healthy -ComposeFile $composeFile -EnvFile $envFile)) {
+    Write-Log "Services may still be starting. Check logs with:"
+    Write-Log "  docker compose -f $composeFile --env-file $envFile logs -f"
+    exit 1
+}
+
+# Show status
+Show-Status -ComposeFile $composeFile -EnvFile $envFile
+
+Write-SuccessLog "=== Staging Deployment COMPLETED ==="
+$domain = (Get-Content $envFile -Raw | Select-String 'CADDY_DOMAIN="([^"]+)"' | ForEach-Object { $_.Matches.Groups[1].Value })
+Write-Log ("Staging URL: https://" + $domain)
+Write-Log ("API Health: https://" + $domain + "/health"); Message = "PINTEREST_ENV must be sandbox." },
+        @{ Pattern = '(?m)^PRODAMUS_DEMO\s*=\s*"?1"?\s*
+    return $true
+}
+
+function Test-ExistingPostgresVolume {
+    param([switch]$ConfirmExistingPostgres17Volume)
+
+    $volumeName = "pinposy-staging_db_data"
+    $null = & docker volume inspect $volumeName 2>$null
+    if ($LASTEXITCODE -eq 0 -and -not $ConfirmExistingPostgres17Volume) {
+        Write-ErrorLog "Existing PostgreSQL volume '$volumeName' detected. The staging image is PostgreSQL 17; do not reuse a PostgreSQL 15 volume."
+        Write-Log "Inspect it with: docker run --rm -v $($volumeName):/data:ro alpine:3.21 cat /data/PG_VERSION"
+        Write-Log "Back up and migrate existing data separately, or rerun only after confirming the volume is PostgreSQL 17 with -ConfirmExistingPostgres17Volume."
+        return $false
+    }
+    if ($LASTEXITCODE -eq 0) {
+        Write-Warning "Existing PostgreSQL volume explicitly accepted; verify PG_VERSION=17 and a recent off-site backup before proceeding."
+    }
+    return $true
+}
+
+function Build-Images {
+    param([string]$ComposeFile, [string]$EnvFile, [bool]$NoCache, [bool]$PullBaseImages)
+    
+    Write-Log "Building Docker images..."
+    
+    $args = @("compose", "-f", $ComposeFile, "--env-file", $EnvFile, "build")
+    if ($NoCache) { $args += "--no-cache" }
+    if ($PullBaseImages) { $args += "--pull" }
+    
+    $result = & docker @args 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Build failed: $result"
+        return $false
+    }
+    
+    Write-SuccessLog "Application images built successfully"
+
+    $migrationBuild = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools build migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migration image build failed: $migrationBuild"
+        return $false
+    }
+
+    Write-SuccessLog "Migration image built successfully"
+    return $true
+}
+
+function Run-Migrations {
+    param([string]$ComposeFile, [string]$EnvFile)
+
+    Write-Log "Running isolated staging migration job..."
+
+    $result = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools run --rm migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migrations failed: $result"
+        return $false
+    }
+
+    Write-SuccessLog "Staging migrations completed successfully"
+    return $true
+}
+
+function Deploy-Services {
+    param([string]$ComposeFile, [string]$EnvFile)
+    
+    Write-Log "Starting staging services..."
+    
+    $result = docker compose -f $ComposeFile --env-file $EnvFile up -d 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Deploy failed: $result"
+        return $false
+    }
+    
+    Write-SuccessLog "Services started"
+    return $true
+}
+
+function Wait-Healthy {
+    param([string]$ComposeFile, [string]$EnvFile, [int]$TimeoutSeconds = 300)
+    
+    Write-Log "Waiting for services to become healthy (timeout: ${TimeoutSeconds}s)..."
+    
+    $startTime = Get-Date
+    $services = @("backend", "supabase-ready", "worker-publish", "worker-account-deletion", "schedule-cron", "web")
+    $runningOnly = @("worker-publish", "worker-account-deletion", "schedule-cron")
+
+    do {
+        $allHealthy = $true
+        foreach ($service in $services) {
+            $result = docker compose -f $ComposeFile --env-file $EnvFile ps --format json $service 2>$null
+            if ($LASTEXITCODE -eq 0 -and $result) {
+                $status = $result | ConvertFrom-Json
+                if ($service -in $runningOnly) {
+                    $state = if ($status.State) { $status.State } else { "unknown" }
+                    if ($state -ne "running") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": state=" + $state)
+                    }
+                } else {
+                    $health = if ($status.Health) { $status.Health } else { "unknown" }
+                    if ($health -ne "healthy") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": health=" + $health)
+                    }
+                }
+            } else {
+                $allHealthy = $false
+                Write-Log ("  " + $service + ": not running")
+            }
+        }
+        
+        if ($allHealthy) {
+            Write-SuccessLog "All services healthy!"
+            return $true
+        }
+        
+        $elapsed = (Get-Date) - $startTime
+        if ($elapsed.TotalSeconds -gt $TimeoutSeconds) {
+            Write-ErrorLog "Timeout waiting for healthy services"
+            return $false
+        }
+        
+        Start-Sleep -Seconds 5
+    } while ($true)
+}
+
+function Show-Status {
+    param([string]$ComposeFile, [string]$EnvFile)
+    
+    Write-Log "=== Service Status ==="
+    docker compose -f $ComposeFile --env-file $EnvFile ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}"
+    
+    Write-Log ""
+    Write-Log "=== Logs (last 50 lines) ==="
+    docker compose -f $ComposeFile --env-file $EnvFile logs --tail=50
+}
+
+# ─── Main ────────────────────────────────────────────────────────────────────
+
+Write-Log "=== PinPosy Staging Deployment ==="
+Write-Log "Started at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+
+# Preflight checks
+if (-not (Test-DockerAvailable)) { exit 1 }
+if (-not (Test-ComposeAvailable)) { exit 1 }
+if (-not (Validate-EnvFile -Path $EnvFile)) { exit 1 }
+if (-not (Test-ExistingPostgresVolume -ConfirmExistingPostgres17Volume:$ConfirmExistingPostgres17Volume)) { exit 1 }
+
+# Resolve paths
+$composeFile = Resolve-Path $ComposeFile
+$envFile = Resolve-Path $EnvFile
+
+Write-Log "Compose file: $composeFile"
+Write-Log "Env file: $envFile"
+
+# Build images
+if (-not (Build-Images -ComposeFile $composeFile -EnvFile $envFile -NoCache $NoCache -PullBaseImages $PullBaseImages)) {
+    exit 1
+}
+
+if ($BuildOnly) {
+    Write-SuccessLog "Build completed (BuildOnly mode)"
+    exit 0
+}
+
+# Run migrations
+if (-not (Run-Migrations -ComposeFile $composeFile -EnvFile $envFile)) {
+    exit 1
+}
+
+if ($MigrateOnly) {
+    Write-SuccessLog "Migrations completed (MigrateOnly mode)"
+    exit 0
+}
+
+# Deploy services
+if (-not (Deploy-Services -ComposeFile $composeFile -EnvFile $envFile)) {
+    exit 1
+}
+
+# Wait for healthy
+if (-not (Wait-Healthy -ComposeFile $composeFile -EnvFile $envFile)) {
+    Write-Log "Services may still be starting. Check logs with:"
+    Write-Log "  docker compose -f $composeFile --env-file $envFile logs -f"
+    exit 1
+}
+
+# Show status
+Show-Status -ComposeFile $composeFile -EnvFile $envFile
+
+Write-SuccessLog "=== Staging Deployment COMPLETED ==="
+$domain = (Get-Content $envFile -Raw | Select-String 'CADDY_DOMAIN="([^"]+)"' | ForEach-Object { $_.Matches.Groups[1].Value })
+Write-Log ("Staging URL: https://" + $domain)
+Write-Log ("API Health: https://" + $domain + "/health"); Message = "PRODAMUS_DEMO must be 1; real payments are forbidden in staging." },
+        @{ Pattern = '(?m)^MAIL_SMTP_HOST\s*=\s*"?mailpit"?\s*
+    return $true
+}
+
+function Test-ExistingPostgresVolume {
+    param([switch]$ConfirmExistingPostgres17Volume)
+
+    $volumeName = "pinposy-staging_db_data"
+    $null = & docker volume inspect $volumeName 2>$null
+    if ($LASTEXITCODE -eq 0 -and -not $ConfirmExistingPostgres17Volume) {
+        Write-ErrorLog "Existing PostgreSQL volume '$volumeName' detected. The staging image is PostgreSQL 17; do not reuse a PostgreSQL 15 volume."
+        Write-Log "Inspect it with: docker run --rm -v $($volumeName):/data:ro alpine:3.21 cat /data/PG_VERSION"
+        Write-Log "Back up and migrate existing data separately, or rerun only after confirming the volume is PostgreSQL 17 with -ConfirmExistingPostgres17Volume."
+        return $false
+    }
+    if ($LASTEXITCODE -eq 0) {
+        Write-Warning "Existing PostgreSQL volume explicitly accepted; verify PG_VERSION=17 and a recent off-site backup before proceeding."
+    }
+    return $true
+}
+
+function Build-Images {
+    param([string]$ComposeFile, [string]$EnvFile, [bool]$NoCache, [bool]$PullBaseImages)
+    
+    Write-Log "Building Docker images..."
+    
+    $args = @("compose", "-f", $ComposeFile, "--env-file", $EnvFile, "build")
+    if ($NoCache) { $args += "--no-cache" }
+    if ($PullBaseImages) { $args += "--pull" }
+    
+    $result = & docker @args 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Build failed: $result"
+        return $false
+    }
+    
+    Write-SuccessLog "Application images built successfully"
+
+    $migrationBuild = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools build migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migration image build failed: $migrationBuild"
+        return $false
+    }
+
+    Write-SuccessLog "Migration image built successfully"
+    return $true
+}
+
+function Run-Migrations {
+    param([string]$ComposeFile, [string]$EnvFile)
+
+    Write-Log "Running isolated staging migration job..."
+
+    $result = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools run --rm migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migrations failed: $result"
+        return $false
+    }
+
+    Write-SuccessLog "Staging migrations completed successfully"
+    return $true
+}
+
+function Deploy-Services {
+    param([string]$ComposeFile, [string]$EnvFile)
+    
+    Write-Log "Starting staging services..."
+    
+    $result = docker compose -f $ComposeFile --env-file $EnvFile up -d 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Deploy failed: $result"
+        return $false
+    }
+    
+    Write-SuccessLog "Services started"
+    return $true
+}
+
+function Wait-Healthy {
+    param([string]$ComposeFile, [string]$EnvFile, [int]$TimeoutSeconds = 300)
+    
+    Write-Log "Waiting for services to become healthy (timeout: ${TimeoutSeconds}s)..."
+    
+    $startTime = Get-Date
+    $services = @("backend", "supabase-ready", "worker-publish", "worker-account-deletion", "schedule-cron", "web")
+    $runningOnly = @("worker-publish", "worker-account-deletion", "schedule-cron")
+
+    do {
+        $allHealthy = $true
+        foreach ($service in $services) {
+            $result = docker compose -f $ComposeFile --env-file $EnvFile ps --format json $service 2>$null
+            if ($LASTEXITCODE -eq 0 -and $result) {
+                $status = $result | ConvertFrom-Json
+                if ($service -in $runningOnly) {
+                    $state = if ($status.State) { $status.State } else { "unknown" }
+                    if ($state -ne "running") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": state=" + $state)
+                    }
+                } else {
+                    $health = if ($status.Health) { $status.Health } else { "unknown" }
+                    if ($health -ne "healthy") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": health=" + $health)
+                    }
+                }
+            } else {
+                $allHealthy = $false
+                Write-Log ("  " + $service + ": not running")
+            }
+        }
+        
+        if ($allHealthy) {
+            Write-SuccessLog "All services healthy!"
+            return $true
+        }
+        
+        $elapsed = (Get-Date) - $startTime
+        if ($elapsed.TotalSeconds -gt $TimeoutSeconds) {
+            Write-ErrorLog "Timeout waiting for healthy services"
+            return $false
+        }
+        
+        Start-Sleep -Seconds 5
+    } while ($true)
+}
+
+function Show-Status {
+    param([string]$ComposeFile, [string]$EnvFile)
+    
+    Write-Log "=== Service Status ==="
+    docker compose -f $ComposeFile --env-file $EnvFile ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}"
+    
+    Write-Log ""
+    Write-Log "=== Logs (last 50 lines) ==="
+    docker compose -f $ComposeFile --env-file $EnvFile logs --tail=50
+}
+
+# ─── Main ────────────────────────────────────────────────────────────────────
+
+Write-Log "=== PinPosy Staging Deployment ==="
+Write-Log "Started at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+
+# Preflight checks
+if (-not (Test-DockerAvailable)) { exit 1 }
+if (-not (Test-ComposeAvailable)) { exit 1 }
+if (-not (Validate-EnvFile -Path $EnvFile)) { exit 1 }
+if (-not (Test-ExistingPostgresVolume -ConfirmExistingPostgres17Volume:$ConfirmExistingPostgres17Volume)) { exit 1 }
+
+# Resolve paths
+$composeFile = Resolve-Path $ComposeFile
+$envFile = Resolve-Path $EnvFile
+
+Write-Log "Compose file: $composeFile"
+Write-Log "Env file: $envFile"
+
+# Build images
+if (-not (Build-Images -ComposeFile $composeFile -EnvFile $envFile -NoCache $NoCache -PullBaseImages $PullBaseImages)) {
+    exit 1
+}
+
+if ($BuildOnly) {
+    Write-SuccessLog "Build completed (BuildOnly mode)"
+    exit 0
+}
+
+# Run migrations
+if (-not (Run-Migrations -ComposeFile $composeFile -EnvFile $envFile)) {
+    exit 1
+}
+
+if ($MigrateOnly) {
+    Write-SuccessLog "Migrations completed (MigrateOnly mode)"
+    exit 0
+}
+
+# Deploy services
+if (-not (Deploy-Services -ComposeFile $composeFile -EnvFile $envFile)) {
+    exit 1
+}
+
+# Wait for healthy
+if (-not (Wait-Healthy -ComposeFile $composeFile -EnvFile $envFile)) {
+    Write-Log "Services may still be starting. Check logs with:"
+    Write-Log "  docker compose -f $composeFile --env-file $envFile logs -f"
+    exit 1
+}
+
+# Show status
+Show-Status -ComposeFile $composeFile -EnvFile $envFile
+
+Write-SuccessLog "=== Staging Deployment COMPLETED ==="
+$domain = (Get-Content $envFile -Raw | Select-String 'CADDY_DOMAIN="([^"]+)"' | ForEach-Object { $_.Matches.Groups[1].Value })
+Write-Log ("Staging URL: https://" + $domain)
+Write-Log ("API Health: https://" + $domain + "/health"); Message = "MAIL_SMTP_HOST must point to the staging Mailpit sink." },
+        @{ Pattern = '(?m)^MAIL_SMTP_PORT\s*=\s*"?1025"?\s*
+    return $true
+}
+
+function Test-ExistingPostgresVolume {
+    param([switch]$ConfirmExistingPostgres17Volume)
+
+    $volumeName = "pinposy-staging_db_data"
+    $null = & docker volume inspect $volumeName 2>$null
+    if ($LASTEXITCODE -eq 0 -and -not $ConfirmExistingPostgres17Volume) {
+        Write-ErrorLog "Existing PostgreSQL volume '$volumeName' detected. The staging image is PostgreSQL 17; do not reuse a PostgreSQL 15 volume."
+        Write-Log "Inspect it with: docker run --rm -v $($volumeName):/data:ro alpine:3.21 cat /data/PG_VERSION"
+        Write-Log "Back up and migrate existing data separately, or rerun only after confirming the volume is PostgreSQL 17 with -ConfirmExistingPostgres17Volume."
+        return $false
+    }
+    if ($LASTEXITCODE -eq 0) {
+        Write-Warning "Existing PostgreSQL volume explicitly accepted; verify PG_VERSION=17 and a recent off-site backup before proceeding."
+    }
+    return $true
+}
+
+function Build-Images {
+    param([string]$ComposeFile, [string]$EnvFile, [bool]$NoCache, [bool]$PullBaseImages)
+    
+    Write-Log "Building Docker images..."
+    
+    $args = @("compose", "-f", $ComposeFile, "--env-file", $EnvFile, "build")
+    if ($NoCache) { $args += "--no-cache" }
+    if ($PullBaseImages) { $args += "--pull" }
+    
+    $result = & docker @args 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Build failed: $result"
+        return $false
+    }
+    
+    Write-SuccessLog "Application images built successfully"
+
+    $migrationBuild = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools build migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migration image build failed: $migrationBuild"
+        return $false
+    }
+
+    Write-SuccessLog "Migration image built successfully"
+    return $true
+}
+
+function Run-Migrations {
+    param([string]$ComposeFile, [string]$EnvFile)
+
+    Write-Log "Running isolated staging migration job..."
+
+    $result = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools run --rm migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migrations failed: $result"
+        return $false
+    }
+
+    Write-SuccessLog "Staging migrations completed successfully"
+    return $true
+}
+
+function Deploy-Services {
+    param([string]$ComposeFile, [string]$EnvFile)
+    
+    Write-Log "Starting staging services..."
+    
+    $result = docker compose -f $ComposeFile --env-file $EnvFile up -d 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Deploy failed: $result"
+        return $false
+    }
+    
+    Write-SuccessLog "Services started"
+    return $true
+}
+
+function Wait-Healthy {
+    param([string]$ComposeFile, [string]$EnvFile, [int]$TimeoutSeconds = 300)
+    
+    Write-Log "Waiting for services to become healthy (timeout: ${TimeoutSeconds}s)..."
+    
+    $startTime = Get-Date
+    $services = @("backend", "supabase-ready", "worker-publish", "worker-account-deletion", "schedule-cron", "web")
+    $runningOnly = @("worker-publish", "worker-account-deletion", "schedule-cron")
+
+    do {
+        $allHealthy = $true
+        foreach ($service in $services) {
+            $result = docker compose -f $ComposeFile --env-file $EnvFile ps --format json $service 2>$null
+            if ($LASTEXITCODE -eq 0 -and $result) {
+                $status = $result | ConvertFrom-Json
+                if ($service -in $runningOnly) {
+                    $state = if ($status.State) { $status.State } else { "unknown" }
+                    if ($state -ne "running") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": state=" + $state)
+                    }
+                } else {
+                    $health = if ($status.Health) { $status.Health } else { "unknown" }
+                    if ($health -ne "healthy") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": health=" + $health)
+                    }
+                }
+            } else {
+                $allHealthy = $false
+                Write-Log ("  " + $service + ": not running")
+            }
+        }
+        
+        if ($allHealthy) {
+            Write-SuccessLog "All services healthy!"
+            return $true
+        }
+        
+        $elapsed = (Get-Date) - $startTime
+        if ($elapsed.TotalSeconds -gt $TimeoutSeconds) {
+            Write-ErrorLog "Timeout waiting for healthy services"
+            return $false
+        }
+        
+        Start-Sleep -Seconds 5
+    } while ($true)
+}
+
+function Show-Status {
+    param([string]$ComposeFile, [string]$EnvFile)
+    
+    Write-Log "=== Service Status ==="
+    docker compose -f $ComposeFile --env-file $EnvFile ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}"
+    
+    Write-Log ""
+    Write-Log "=== Logs (last 50 lines) ==="
+    docker compose -f $ComposeFile --env-file $EnvFile logs --tail=50
+}
+
+# ─── Main ────────────────────────────────────────────────────────────────────
+
+Write-Log "=== PinPosy Staging Deployment ==="
+Write-Log "Started at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+
+# Preflight checks
+if (-not (Test-DockerAvailable)) { exit 1 }
+if (-not (Test-ComposeAvailable)) { exit 1 }
+if (-not (Validate-EnvFile -Path $EnvFile)) { exit 1 }
+if (-not (Test-ExistingPostgresVolume -ConfirmExistingPostgres17Volume:$ConfirmExistingPostgres17Volume)) { exit 1 }
+
+# Resolve paths
+$composeFile = Resolve-Path $ComposeFile
+$envFile = Resolve-Path $EnvFile
+
+Write-Log "Compose file: $composeFile"
+Write-Log "Env file: $envFile"
+
+# Build images
+if (-not (Build-Images -ComposeFile $composeFile -EnvFile $envFile -NoCache $NoCache -PullBaseImages $PullBaseImages)) {
+    exit 1
+}
+
+if ($BuildOnly) {
+    Write-SuccessLog "Build completed (BuildOnly mode)"
+    exit 0
+}
+
+# Run migrations
+if (-not (Run-Migrations -ComposeFile $composeFile -EnvFile $envFile)) {
+    exit 1
+}
+
+if ($MigrateOnly) {
+    Write-SuccessLog "Migrations completed (MigrateOnly mode)"
+    exit 0
+}
+
+# Deploy services
+if (-not (Deploy-Services -ComposeFile $composeFile -EnvFile $envFile)) {
+    exit 1
+}
+
+# Wait for healthy
+if (-not (Wait-Healthy -ComposeFile $composeFile -EnvFile $envFile)) {
+    Write-Log "Services may still be starting. Check logs with:"
+    Write-Log "  docker compose -f $composeFile --env-file $envFile logs -f"
+    exit 1
+}
+
+# Show status
+Show-Status -ComposeFile $composeFile -EnvFile $envFile
+
+Write-SuccessLog "=== Staging Deployment COMPLETED ==="
+$domain = (Get-Content $envFile -Raw | Select-String 'CADDY_DOMAIN="([^"]+)"' | ForEach-Object { $_.Matches.Groups[1].Value })
+Write-Log ("Staging URL: https://" + $domain)
+Write-Log ("API Health: https://" + $domain + "/health"); Message = "MAIL_SMTP_PORT must be 1025 for staging Mailpit." },
+        @{ Pattern = '(?m)^MAIL_SMTP_ALLOW_INSECURE\s*=\s*"?true"?\s*
+    return $true
+}
+
+function Test-ExistingPostgresVolume {
+    param([switch]$ConfirmExistingPostgres17Volume)
+
+    $volumeName = "pinposy-staging_db_data"
+    $null = & docker volume inspect $volumeName 2>$null
+    if ($LASTEXITCODE -eq 0 -and -not $ConfirmExistingPostgres17Volume) {
+        Write-ErrorLog "Existing PostgreSQL volume '$volumeName' detected. The staging image is PostgreSQL 17; do not reuse a PostgreSQL 15 volume."
+        Write-Log "Inspect it with: docker run --rm -v $($volumeName):/data:ro alpine:3.21 cat /data/PG_VERSION"
+        Write-Log "Back up and migrate existing data separately, or rerun only after confirming the volume is PostgreSQL 17 with -ConfirmExistingPostgres17Volume."
+        return $false
+    }
+    if ($LASTEXITCODE -eq 0) {
+        Write-Warning "Existing PostgreSQL volume explicitly accepted; verify PG_VERSION=17 and a recent off-site backup before proceeding."
+    }
+    return $true
+}
+
+function Build-Images {
+    param([string]$ComposeFile, [string]$EnvFile, [bool]$NoCache, [bool]$PullBaseImages)
+    
+    Write-Log "Building Docker images..."
+    
+    $args = @("compose", "-f", $ComposeFile, "--env-file", $EnvFile, "build")
+    if ($NoCache) { $args += "--no-cache" }
+    if ($PullBaseImages) { $args += "--pull" }
+    
+    $result = & docker @args 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Build failed: $result"
+        return $false
+    }
+    
+    Write-SuccessLog "Application images built successfully"
+
+    $migrationBuild = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools build migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migration image build failed: $migrationBuild"
+        return $false
+    }
+
+    Write-SuccessLog "Migration image built successfully"
+    return $true
+}
+
+function Run-Migrations {
+    param([string]$ComposeFile, [string]$EnvFile)
+
+    Write-Log "Running isolated staging migration job..."
+
+    $result = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools run --rm migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migrations failed: $result"
+        return $false
+    }
+
+    Write-SuccessLog "Staging migrations completed successfully"
+    return $true
+}
+
+function Deploy-Services {
+    param([string]$ComposeFile, [string]$EnvFile)
+    
+    Write-Log "Starting staging services..."
+    
+    $result = docker compose -f $ComposeFile --env-file $EnvFile up -d 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Deploy failed: $result"
+        return $false
+    }
+    
+    Write-SuccessLog "Services started"
+    return $true
+}
+
+function Wait-Healthy {
+    param([string]$ComposeFile, [string]$EnvFile, [int]$TimeoutSeconds = 300)
+    
+    Write-Log "Waiting for services to become healthy (timeout: ${TimeoutSeconds}s)..."
+    
+    $startTime = Get-Date
+    $services = @("backend", "supabase-ready", "worker-publish", "worker-account-deletion", "schedule-cron", "web")
+    $runningOnly = @("worker-publish", "worker-account-deletion", "schedule-cron")
+
+    do {
+        $allHealthy = $true
+        foreach ($service in $services) {
+            $result = docker compose -f $ComposeFile --env-file $EnvFile ps --format json $service 2>$null
+            if ($LASTEXITCODE -eq 0 -and $result) {
+                $status = $result | ConvertFrom-Json
+                if ($service -in $runningOnly) {
+                    $state = if ($status.State) { $status.State } else { "unknown" }
+                    if ($state -ne "running") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": state=" + $state)
+                    }
+                } else {
+                    $health = if ($status.Health) { $status.Health } else { "unknown" }
+                    if ($health -ne "healthy") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": health=" + $health)
+                    }
+                }
+            } else {
+                $allHealthy = $false
+                Write-Log ("  " + $service + ": not running")
+            }
+        }
+        
+        if ($allHealthy) {
+            Write-SuccessLog "All services healthy!"
+            return $true
+        }
+        
+        $elapsed = (Get-Date) - $startTime
+        if ($elapsed.TotalSeconds -gt $TimeoutSeconds) {
+            Write-ErrorLog "Timeout waiting for healthy services"
+            return $false
+        }
+        
+        Start-Sleep -Seconds 5
+    } while ($true)
+}
+
+function Show-Status {
+    param([string]$ComposeFile, [string]$EnvFile)
+    
+    Write-Log "=== Service Status ==="
+    docker compose -f $ComposeFile --env-file $EnvFile ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}"
+    
+    Write-Log ""
+    Write-Log "=== Logs (last 50 lines) ==="
+    docker compose -f $ComposeFile --env-file $EnvFile logs --tail=50
+}
+
+# ─── Main ────────────────────────────────────────────────────────────────────
+
+Write-Log "=== PinPosy Staging Deployment ==="
+Write-Log "Started at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+
+# Preflight checks
+if (-not (Test-DockerAvailable)) { exit 1 }
+if (-not (Test-ComposeAvailable)) { exit 1 }
+if (-not (Validate-EnvFile -Path $EnvFile)) { exit 1 }
+if (-not (Test-ExistingPostgresVolume -ConfirmExistingPostgres17Volume:$ConfirmExistingPostgres17Volume)) { exit 1 }
+
+# Resolve paths
+$composeFile = Resolve-Path $ComposeFile
+$envFile = Resolve-Path $EnvFile
+
+Write-Log "Compose file: $composeFile"
+Write-Log "Env file: $envFile"
+
+# Build images
+if (-not (Build-Images -ComposeFile $composeFile -EnvFile $envFile -NoCache $NoCache -PullBaseImages $PullBaseImages)) {
+    exit 1
+}
+
+if ($BuildOnly) {
+    Write-SuccessLog "Build completed (BuildOnly mode)"
+    exit 0
+}
+
+# Run migrations
+if (-not (Run-Migrations -ComposeFile $composeFile -EnvFile $envFile)) {
+    exit 1
+}
+
+if ($MigrateOnly) {
+    Write-SuccessLog "Migrations completed (MigrateOnly mode)"
+    exit 0
+}
+
+# Deploy services
+if (-not (Deploy-Services -ComposeFile $composeFile -EnvFile $envFile)) {
+    exit 1
+}
+
+# Wait for healthy
+if (-not (Wait-Healthy -ComposeFile $composeFile -EnvFile $envFile)) {
+    Write-Log "Services may still be starting. Check logs with:"
+    Write-Log "  docker compose -f $composeFile --env-file $envFile logs -f"
+    exit 1
+}
+
+# Show status
+Show-Status -ComposeFile $composeFile -EnvFile $envFile
+
+Write-SuccessLog "=== Staging Deployment COMPLETED ==="
+$domain = (Get-Content $envFile -Raw | Select-String 'CADDY_DOMAIN="([^"]+)"' | ForEach-Object { $_.Matches.Groups[1].Value })
+Write-Log ("Staging URL: https://" + $domain)
+Write-Log ("API Health: https://" + $domain + "/health"); Message = "MAIL_SMTP_ALLOW_INSECURE must be true only for the staging Mailpit sink." }
+    )
+    foreach ($check in $safetyChecks) {
+        if ($content -notmatch $check.Pattern) {
+            Write-ErrorLog $check.Message
+            return $false
+        }
+    }
+
     Write-SuccessLog "Environment file validation passed"
     return $true
 }
