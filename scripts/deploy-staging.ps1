@@ -271,8 +271,8 @@ function Wait-Healthy {
     Write-Log "Waiting for services to become healthy (timeout: ${TimeoutSeconds}s)..."
     
     $startTime = Get-Date
-    $services = @("backend", "supabase-ready", "worker-publish", "worker-account-deletion", "schedule-cron", "web")
-    $runningOnly = @("worker-publish", "worker-account-deletion", "schedule-cron")
+    $services = @("backend", "supabase-ready", "worker-publish", "worker-account-deletion", "web")
+    $runningOnly = @("worker-publish", "worker-account-deletion")
 
     do {
         $allHealthy = $true
