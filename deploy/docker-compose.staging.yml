@@ -32,8 +32,8 @@ x-backend-common: &backend-common
     # Explicitly mask any legacy DATABASE_URL inherited from an old .env.staging.
     DATABASE_URL: ""
     MIGRATION_DATABASE_URL: ""
-    healthcheck:
-      disable: true
+  healthcheck:
+    disable: true
   depends_on:
     backend:
       condition: service_healthy
@@ -307,6 +307,12 @@ services:
     volumes:
       - caddy_data_staging:/data
       - caddy_config_staging:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     depends_on:
       backend:
         condition: service_healthy
