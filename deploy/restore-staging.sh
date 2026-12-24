@@ -26,6 +26,7 @@ set +a
 : "${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY is required}"
 : "${AWS_DEFAULT_REGION:?AWS_DEFAULT_REGION is required}"
 [[ "$RESTIC_REPOSITORY" == s3:https://* ]] || die "RESTIC_REPOSITORY must be an HTTPS S3-compatible repository URL."
+case "$RESTIC_REPOSITORY$RESTIC_PASSWORD$AWS_ACCESS_KEY_ID$AWS_SECRET_ACCESS_KEY$AWS_DEFAULT_REGION" in *'<'*|*'>'*) die "Replace all S3 and Restic placeholders in deploy/.env.staging before use." ;; esac
 command -v docker >/dev/null 2>&1 || die "Docker is required."
 docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is required."
 
@@ -48,12 +49,13 @@ compose() {
   docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"
 }
 restic_restore() {
-  docker run --rm \
+  docker run --rm --user "$(id -u):$(id -g)" \
     -e RESTIC_REPOSITORY \
     -e RESTIC_PASSWORD \
     -e AWS_ACCESS_KEY_ID \
     -e AWS_SECRET_ACCESS_KEY \
     -e AWS_DEFAULT_REGION \
+    -e RESTIC_CACHE_DIR=/tmp/restic-cache \
     -v "$restore_dir:/restore" \
     "$RESTIC_IMAGE" restore "$snapshot" --target /restore
 }
@@ -84,7 +86,9 @@ cleanup() {
   rm -rf "$restore_dir"
   exit "$exit_code"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 db_id="$(compose ps -q db)"
 [[ -n "$db_id" ]] || die "Staging PostgreSQL container is not running."
@@ -94,7 +98,7 @@ restic_restore
 data_dir="$restore_dir/data"
 [[ -s "$data_dir/postgres.dump" ]] || die "Snapshot does not contain postgres.dump."
 [[ -s "$data_dir/storage.tar.gz" ]] || die "Snapshot does not contain storage.tar.gz."
-[[ -s "$data_dir/storage-files.sha256" ]] || die "Snapshot does not contain storage file checksums."
+[[ -f "$data_dir/storage-files.sha256" ]] || die "Snapshot does not contain storage file checksums."
 [[ -s "$data_dir/manifest.json" ]] || die "Snapshot does not contain manifest.json."
 
 (
