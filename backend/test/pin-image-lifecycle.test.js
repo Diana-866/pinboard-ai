@@ -64,6 +64,15 @@ test("extracts an owned pin object path from the configured public bucket", () =
   );
 });
 
+test("extracts managed objects from the public origin while retaining the internal API origin", () => {
+  const internalBase = "http://kong:8000";
+  const publicBase = "https://staging.pinposy.com";
+  const publicUrl = "https://staging.pinposy.com/storage/v1/object/public/pin-images/pins/1730000000000-ab12cd34.webp";
+  assert.equal(extractManagedPinImagePath(publicUrl, [internalBase, publicBase]), "pins/1730000000000-ab12cd34.webp");
+  assert.equal(extractManagedPinImagePath(publicUrl, [internalBase]), null);
+  assert.equal(extractManagedPinImagePath(publicUrl.replace("staging.pinposy.com", "evil.example"), [internalBase, publicBase]), null);
+});
+
 test("rejects another host, bucket, or Supabase project", () => {
   assert.equal(extractManagedPinImagePath("https://evil.example/storage/v1/object/public/pin-images/pins/1730000000000-ab12cd34.webp", base), null);
   assert.equal(extractManagedPinImagePath("https://project.supabase.co/storage/v1/object/public/other/pins/1730000000000-ab12cd34.webp", base), null);
