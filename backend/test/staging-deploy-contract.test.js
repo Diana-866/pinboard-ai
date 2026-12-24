@@ -17,7 +17,7 @@ test("staging runtime uses Supabase API and never enables direct PostgreSQL mode
   assert.doesNotMatch(example, /^DATABASE_URL=/m);
   assert.match(compose, /SUPABASE_URL: \$\{SUPABASE_URL\}/);
   assert.match(compose, /DATABASE_URL: ""/);
-  assert.match(compose, /MIGRATION_DATABASE_URL/);
+  assert.match(compose, /env_file:[\s\S]*?\.env\.staging/);
 });
 
 test("staging migrations target the shared Supabase postgres database", () => {
