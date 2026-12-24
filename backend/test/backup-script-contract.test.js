@@ -27,7 +27,8 @@ test("off-site backup and restore scripts have valid Bash syntax", (t) => {
 
 test("backup contains PostgreSQL, Storage files, per-file checksums and a manifest", () => {
   const script = read("deploy/backup.sh");
-  assert.match(script, /docker compose exec -T db pg_dump/);
+  assert.match(script, /docker compose -f "\$COMPOSE_FILE" --env-file "\$ENV_FILE"/);
+  assert.match(script, /compose exec -T db pg_dump/);
   assert.match(script, /--format=custom --no-owner --no-privileges/);
   assert.match(script, /--volumes-from "\$\{storage_id\}:ro"/);
   assert.match(script, /tar -czf \/backup\/storage\.tar\.gz/);
