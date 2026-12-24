@@ -3245,6 +3245,13 @@ backend **958/958**, frontend **308/308**, `tsc` чисто, `vite build` усп
 | `e72bb054` | 2026-12-04 | fix: improve fake-postgrest mock count handling for Content-Range headers | PROJECT_STATE |
 | `e3fd5aa9` | 2026-12-04 | fix: resolve documentation-integrity test, update fake-postgrest mock, update docs with UA-004/UA-100 resolution | PROJECT_STATE |
 | `ccc5a5b7` | 2026-12-16 | fix: resolve 38 CI failures (proxy + fake-postgrest mock) | PROJECT_STATE |
+| `b2e539bc` | 2026-12-24 | docs(audit): record scheduler consolidation and backup consistency fixes | §57 |
+| `95021b91` | 2026-12-24 | test(ci): remove retired one-shot cron from secret checks | §57 |
+| `52b9d541` | 2026-12-24 | docs(audit): record single-worker scheduler and Storage quiescence | §57 |
+| `59a2f46b` | 2026-12-24 | docs(state): record current Russian staging readiness status | §57 |
+| `d1067db4` | 2026-12-24 | docs(audit): add staging readiness fixes and verification boundaries | §57 |
+| `cc9e4ee6` | 2026-12-24 | docs(register): add staging readiness audit entry AUD-441 | §57 |
+| `199c3e83` | 2026-12-24 | docs(actions): add owner-only Russian VPS staging gate UA-105 | §57 |
 | `a7580749` | 2026-12-24 | docs(audit): extend staging readiness commit chronology | §57 |
 | `45693133` | 2026-12-24 | fix(backup): stop Storage writes during database and file snapshot | §57 |
 | `2ea144d9` | 2026-12-24 | test(backup): require Storage API quiescence during snapshots | §57 |
