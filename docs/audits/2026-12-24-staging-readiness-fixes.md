@@ -23,7 +23,7 @@ Work was performed on `fix/staging-readiness-20261224` in draft PR #116, based o
 - Kong configuration is rendered from staging secrets into a runtime-only volume. Static API-key placeholders are not committed.
 - Healthchecks are defined for dependency services and Caddy/backend. Workers have no fabricated Docker health status; deployment readiness checks their process state while backend and Supabase readiness are checked independently.
 - GoTrue public callback/site URLs and SMTP are set for staging. SMTP is routed to Mailpit; staging-only plaintext SMTP is constrained to that sink.
-- Deploy preflight requires `PINTEREST_ENV=sandbox`, `PRODAMUS_DEMO=1`, staging Mailpit settings and complete non-placeholder secrets. It refuses to reuse an existing PostgreSQL volume without explicit major-version confirmation.
+- Deploy preflight parses the env file (including quoted values), rejects empty/placeholder values even when quoted, requires `PINTEREST_ENV=sandbox`, `PRODAMUS_DEMO=1`, staging Mailpit settings, internal `SUPABASE_URL=http://kong:8000`, a dedicated `staging.*` Caddy domain and matching public URLs/callbacks. It refuses to reuse an existing PostgreSQL volume without explicit major-version confirmation.
 
 ### Scheduler architecture correction
 
@@ -49,6 +49,7 @@ Work was performed on `fix/staging-readiness-20261224` in draft PR #116, based o
 ## Regression fixes found during CI
 
 - Compose config validation initially failed because the `tools` profile was omitted; the validator now includes it.
+- A later review found `scripts/deploy-staging.ps1` had six duplicated copies of deployment functions after a previous edit. The file was restored to one canonical body, the staging env validator was rebuilt, and regression tests now require exactly one `Build-Images` and one `Wait-Healthy` definition. The Compose workflow now parses all staging PowerShell scripts with the PowerShell AST parser before validating Compose.
 - Backend CI exposed a malformed JavaScript RegExp in the staging contract test; it was corrected.
 - Storage public URL misconfiguration was a bare 500; it now reuses the already-localized `image_already_stored` machine code.
 - The backup contract test expected a direct `docker compose exec` command, while the implementation intentionally uses a shared Compose wrapper; the assertion now checks the wrapper and actual pg_dump invocation.
@@ -62,7 +63,7 @@ Work was performed on `fix/staging-readiness-20261224` in draft PR #116, based o
 - **Confirmed earlier:** scheduler-specific one-shot adapter checks passed on SHA `9a6d4354`; this covers the retained one-shot adapter and is not evidence that the full VPS stack has been started.
 - **Backend suite on SHA `2ecba13b`:** 1,641 pass and 1 fail; the only failure was the documentation-integrity chronology guard reporting 20 missing chronology rows. Those rows were added afterwards.
 - **Compose validation on SHA `fcc784b0`:** failed because the CI validator still tried to inspect retired service `schedule-cron`. The stale validator reference was removed in the next commit.
-- **Latest code/config changes:** include removing the duplicate scheduler service, making backup stop Storage API during snapshots, and updating smoke/deploy/backup contracts. Exact-head GitHub Actions for the current branch head must complete before calling backend/frontend/Compose/Prodamus/atomicity CI green.
+- **Latest code/config changes:** include removing the duplicate scheduler service, making backup stop Storage API during snapshots, restoring a single deploy script body, adding strict staging-origin/secret preflight, and updating smoke/deploy/backup contracts. Exact-head GitHub Actions for the current branch head must complete before calling backend/frontend/Compose/Prodamus/atomicity CI green.
 - **Not verified yet:** actual local Docker startup of the full Supabase stack; runtime health of each container; authenticated Storage upload/download/delete against the live stack; external S3 backup; isolated restore drill; staging Mailpit delivery; actual worker execution against the assembled Compose stack; memory/disk/CPU sizing on a VPS.
 - **Owner-only remaining:** choose/provision the Russian VPS, supply real staging secrets and S3-compatible credentials, configure DNS, and approve external deployment. These actions have not been performed.
 
