@@ -272,7 +272,7 @@ services:
           curl --fail --silent http://auth:9999/health >/dev/null &&
           curl --fail --silent http://storage:5000/status >/dev/null &&
           curl --fail --silent http://mailpit:8025/api/v1/messages?limit=1 >/dev/null &&
-          curl --fail --silent -H "apikey: $ANON_KEY" http://kong:8000/rest/v1/ >/dev/null &&
+          curl --fail --silent -H "apikey: $$ANON_KEY" http://kong:8000/rest/v1/ >/dev/null &&
           curl --fail --silent http://kong:8000/auth/v1/health >/dev/null &&
           curl --fail --silent http://kong:8000/storage/v1/status >/dev/null
       interval: 10s
@@ -385,6 +385,7 @@ volumes:
   db_data:
   db_config:
   storage_data:
+  mailpit_data:
   kong_config:
   caddy_data_staging:
   caddy_config_staging:
