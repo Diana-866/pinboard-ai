@@ -33,7 +33,7 @@ test("staging migrations target the shared Supabase postgres database", () => {
   assert.match(runner, /MIGRATIONS_DIR/);
   assert.match(runner, /process\.env\.MIGRATION_DATABASE_URL/);
   assert.match(runner, /process\.env\.DATABASE_URL/);
-  assert.match(deploy, /run --rm migration/);
+  assert.match(deploy, /--profile tools build migration/);\n  assert.match(deploy, /--profile tools run --rm migration/);
   assert.match(dockerfile, /COPY db\/migrations\/ \.\/db\/migrations\//);
   assert.match(dockerfile, /postgresql-client-17/);
   assert.match(dockerfile, /COPY deploy\/apply-migrations\.cjs \.\/deploy\/apply-migrations\.cjs/);
