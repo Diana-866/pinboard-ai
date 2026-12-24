@@ -50,6 +50,13 @@ test("the privileged migration URL is isolated to the one-shot migration service
   assert.doesNotMatch(deploy, /run --rm backend node -e/);
 });
 
+test("the Supabase Postgres image keeps its bundled configuration and runs init SQL", () => {
+  const compose = read("deploy/docker-compose.staging.yml");
+  assert.match(compose, /_volumes_settings\.sql:\/docker-entrypoint-initdb\.d\/migrations\/99-pinposy-settings\.sql/);
+  assert.doesNotMatch(compose, /config_file=\/etc\/postgresql\/postgresql\.conf/);
+  assert.doesNotMatch(compose, /volumes\/db\/postgresql\.conf:\/etc\/postgresql\/postgresql\.conf/);
+});
+
 test("Kong receives runtime-generated keys without committing credentials", () => {
   const template = read("deploy/supabase/kong.yml");
   const renderer = read("deploy/supabase/render-kong-config.js");
