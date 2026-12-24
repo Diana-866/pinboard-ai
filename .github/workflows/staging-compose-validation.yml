@@ -1,0 +1,89 @@
+name: Staging Compose Validation
+
+on:
+  push:
+    branches:
+      - main
+      - "fix/staging-readiness-*"
+    paths:
+      - "deploy/**"
+      - "scripts/deploy-staging.ps1"
+      - "scripts/staging-db-setup.ps1"
+      - ".github/workflows/staging-compose-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "deploy/**"
+      - "scripts/deploy-staging.ps1"
+      - "scripts/staging-db-setup.ps1"
+      - ".github/workflows/staging-compose-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compose-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate staging Compose files
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp deploy/.env.staging.example deploy/.env.staging
+          trap 'rm -f deploy/.env.staging /tmp/pinposy-staging-compose.json' EXIT
+
+          docker compose -f deploy/docker-compose.staging.yml --env-file deploy/.env.staging config --quiet
+          docker compose -f deploy/supabase/docker-compose.yml --env-file deploy/.env.staging config --quiet
+          docker compose -f deploy/docker-compose.staging.yml --env-file deploy/.env.staging config --format json > /tmp/pinposy-staging-compose.json
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          config = json.loads(Path("/tmp/pinposy-staging-compose.json").read_text())
+          services = config["services"]
+
+          required = {
+              "db", "kong", "kong-config", "rest", "auth", "storage",
+              "mailpit", "supabase-ready", "backend", "migration",
+              "worker-publish", "worker-account-deletion", "schedule-cron", "web",
+          }
+          missing = required - set(services)
+          assert not missing, f"Missing services: {sorted(missing)}"
+
+          for name in ("backend", "worker-publish", "worker-account-deletion", "schedule-cron"):
+              env = services[name].get("environment", {})
+              for key in ("DATABASE_URL", "MIGRATION_DATABASE_URL", "POSTGRES_PASSWORD",
+                          "ANON_KEY", "SERVICE_ROLE_KEY", "RESTIC_REPOSITORY",
+                          "RESTIC_PASSWORD", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+                  assert env.get(key) == "", f"{name} leaks infrastructure variable {key}"
+
+          migration_env = services["migration"].get("environment", {})
+          assert migration_env.get("DATABASE_URL") == ""
+          assert migration_env.get("MIGRATION_DATABASE_URL"), "Migration service lacks its privileged URL"
+
+          for name in ("db", "kong", "rest", "auth", "storage"):
+              assert "env_file" not in services[name], f"{name} receives the full staging env file"
+
+          assert "ports" not in services["db"], "PostgreSQL must not publish a host port"
+          kong_ports = services["kong"].get("ports", [])
+          assert kong_ports and all(p.get("host_ip") == "127.0.0.1" for p in kong_ports)
+          mailpit_ports = services["mailpit"].get("ports", [])
+          assert mailpit_ports and all(p.get("host_ip") == "127.0.0.1" for p in mailpit_ports)
+
+          expected_images = {
+              "db": "supabase/postgres:17.6.1.136",
+              "kong": "kong/kong:3.9.5",
+              "rest": "postgrest/postgrest:v14.18",
+              "auth": "supabase/gotrue:v2.200.0",
+              "storage": "supabase/storage-api:v1.112.8",
+              "mailpit": "axllent/mailpit:v1.35.1",
+          }
+          for name, image in expected_images.items():
+              assert services[name].get("image") == image, f"Unexpected {name} image"
+
+          assert services["web"].get("ports"), "Caddy web service must expose public HTTP/HTTPS"
+          print("Staging Compose validation passed: service graph, secret isolation, ports and pinned images.")
+          PY
