@@ -55,6 +55,8 @@ test("the privileged migration URL is isolated to the one-shot migration service
 
 test("staging deploy preflight rejects placeholders and production origins", () => {
   const deploy = read("scripts/deploy-staging.ps1");
+  assert.equal(deploy.split("function Build-Images").length - 1, 1, "deployment functions must not be duplicated");
+  assert.equal(deploy.split("function Wait-Healthy").length - 1, 1, "Wait-Healthy must have one authoritative definition");
   assert.ok(deploy.includes('$content = (Get-Content $Path -Raw).TrimStart([char]0xFEFF)'));
   assert.ok(deploy.includes('$content -split "\\r?\\n"'));
   assert.ok(deploy.includes('Pattern = \'^sandbox$\''));
