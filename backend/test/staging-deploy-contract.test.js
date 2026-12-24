@@ -44,8 +44,34 @@ test("the privileged migration URL is isolated to the one-shot migration service
   assert.match(runner, /pg_advisory_lock/);
   assert.match(runner, /001_baseline\.sql/);
   assert.match(runner, /targetDatabase !== "postgres"/);
-  assert.match(deploy, /run --rm --no-deps migration/);
+  assert.match(deploy, /run --rm migration/);
   assert.doesNotMatch(deploy, /run --rm backend node -e/);
+});
+
+test("Kong receives runtime-generated keys without committing credentials", () => {
+  const template = read("deploy/supabase/kong.yml");
+  const renderer = read("deploy/supabase/render-kong-config.js");
+  const compose = read("deploy/docker-compose.staging.yml");
+  assert.match(template, /__ANON_KEY__/);
+  assert.match(template, /__SERVICE_ROLE_KEY__/);
+  assert.doesNotMatch(template, /ANON_KEY_VALUE_HERE|SERVICE_ROLE_KEY_VALUE_HERE/);
+  assert.match(renderer, /JSON\.stringify\(anonKey\)/);
+  assert.match(renderer, /JSON\.stringify\(serviceRoleKey\)/);
+  assert.match(renderer, /mode: 0o600/);
+  assert.match(compose, /kong-config:[\s\S]*?node render-kong-config\.js/);
+  assert.match(compose, /kong_config:\/var\/lib\/kong:ro/);
+});
+
+test("staging waits for API-level Supabase readiness and does not healthcheck workers as HTTP servers", () => {
+  const compose = read("deploy/docker-compose.staging.yml");
+  const deploy = read("scripts/deploy-staging.ps1");
+  assert.match(compose, /supabase-ready:[\s\S]*?curl --fail --silent http:\/\/rest:3000\//);
+  assert.match(compose, /http:\/\/auth:9999\/health/);
+  assert.match(compose, /http:\/\/storage:5000\/status/);
+  assert.match(compose, /http:\/\/kong:8000\/rest\/v1\//);
+  assert.match(compose, /healthcheck:\s*\n\s*disable: true/);
+  assert.match(deploy, /$runningOnly = @\("worker-publish", "worker-account-deletion", "schedule-cron"\)/);
+  assert.match(deploy, /$services = @\("backend", "supabase-ready",[\s\S]*?"web"\)/);
 });
 
 test("staging migration setup does not expose secrets in its log output", () => {
