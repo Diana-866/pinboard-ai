@@ -27,6 +27,6 @@ if (rendered.includes("__ANON_KEY__") || rendered.includes("__SERVICE_ROLE_KEY__
   console.error("Kong config rendering left unresolved placeholders.");
   process.exit(1);
 }
-fs.writeFileSync(outputPath, rendered, { mode: 0o600 });
-fs.chmodSync(outputPath, 0o600);
+fs.writeFileSync(outputPath, rendered, { mode: 0o644 });
+fs.chmodSync(outputPath, 0o644);
 console.log("Kong declarative configuration generated.");
