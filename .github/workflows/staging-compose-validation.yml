@@ -18,6 +18,8 @@ on:
       - "deploy/**"
       - "scripts/deploy-staging.ps1"
       - "scripts/staging-db-setup.ps1"
+      - "scripts/staging-smoke-test.ps1"
+      - "scripts/staging-backup-restore.ps1"
       - ".github/workflows/staging-compose-validation.yml"
 
 permissions:
