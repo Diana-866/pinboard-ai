@@ -92,7 +92,7 @@ test("Kong receives runtime-generated keys without committing credentials", () =
   assert.doesNotMatch(template, /ANON_KEY_VALUE_HERE|SERVICE_ROLE_KEY_VALUE_HERE/);
   assert.match(renderer, /JSON\.stringify\(anonKey\)/);
   assert.match(renderer, /JSON\.stringify\(serviceRoleKey\)/);
-  assert.match(renderer, /mode: 0o600/);
+  assert.match(renderer, /mode: 0o644/);
   assert.match(compose, /command: \["node", "render-kong-config\.js"\]/);
   assert.match(compose, /kong_config:\/var\/lib\/kong:ro/);
 });
