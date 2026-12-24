@@ -28,7 +28,9 @@ function buildManagedPinImagePublicUrl(objectPath) {
     }
     return new URL(`${internalUrl.pathname}${internalUrl.search}`, externalBase.origin).toString();
   } catch {
-    throw httpError(500, "Публичный адрес хранилища настроен некорректно");
+    const error = httpError(500, "Публичный адрес хранилища настроен некорректно");
+    error.details = { code: "storage_public_url_invalid" };
+    throw error;
   }
 }
 
