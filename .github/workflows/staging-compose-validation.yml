@@ -34,9 +34,9 @@ jobs:
           cp deploy/.env.staging.example deploy/.env.staging
           trap 'rm -f deploy/.env.staging /tmp/pinposy-staging-compose.json' EXIT
 
-          docker compose -f deploy/docker-compose.staging.yml --env-file deploy/.env.staging config --quiet
-          docker compose -f deploy/supabase/docker-compose.yml --env-file deploy/.env.staging config --quiet
-          docker compose -f deploy/docker-compose.staging.yml --env-file deploy/.env.staging config --format json > /tmp/pinposy-staging-compose.json
+          docker compose --profile tools -f deploy/docker-compose.staging.yml --env-file deploy/.env.staging config --quiet
+          docker compose --profile tools -f deploy/supabase/docker-compose.yml --env-file deploy/.env.staging config --quiet
+          docker compose --profile tools -f deploy/docker-compose.staging.yml --env-file deploy/.env.staging config --format json > /tmp/pinposy-staging-compose.json
 
           python - <<'PY'
           import json
