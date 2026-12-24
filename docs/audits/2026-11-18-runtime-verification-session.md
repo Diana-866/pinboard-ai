@@ -3245,6 +3245,130 @@ backend **958/958**, frontend **308/308**, `tsc` чисто, `vite build` усп
 | `e72bb054` | 2026-12-04 | fix: improve fake-postgrest mock count handling for Content-Range headers | PROJECT_STATE |
 | `e3fd5aa9` | 2026-12-04 | fix: resolve documentation-integrity test, update fake-postgrest mock, update docs with UA-004/UA-100 resolution | PROJECT_STATE |
 | `ccc5a5b7` | 2026-12-16 | fix: resolve 38 CI failures (proxy + fake-postgrest mock) | PROJECT_STATE |
+| `44b9b83e` | 2026-12-24 | fix(staging): separate migration database URL from runtime | §57 |
+| `4d87e92b` | 2026-12-24 | fix(staging): keep runtime on Supabase API mode | §57 |
+| `b95627a7` | 2026-12-24 | fix(staging): use dedicated migration connection string | §57 |
+| `2bffe573` | 2026-12-24 | fix(staging): make migration bootstrap safe and target shared Supabase DB | §57 |
+| `9ba828fb` | 2026-12-24 | fix(staging): apply baseline and migrations through dedicated DB URL | §57 |
+| `e11d0fee` | 2026-12-24 | fix(staging): resolve migrations from backend image | §57 |
+| `64589970` | 2026-12-24 | fix(staging): include SQL migrations in backend image | §57 |
+| `bae6068a` | 2026-12-24 | fix(staging): apply each migration in a transaction | §57 |
+| `7c56b272` | 2026-12-24 | test(staging): cover runtime DB and migration contract | §57 |
+| `e0856936` | 2026-12-24 | fix(staging): execute PinPosy SQL through Supabase init runner | §57 |
+| `b5317b55` | 2026-12-24 | test(staging): align migration env contract assertions | §57 |
+| `6cc1f61b` | 2026-12-24 | feat(staging): add isolated migration runner | §57 |
+| `47d85b7e` | 2026-12-24 | fix(staging): isolate privileged migration job from runtime services | §57 |
+| `43a8e914` | 2026-12-24 | refactor(staging): run migrations in isolated one-shot service | §57 |
+| `7ec7bc2d` | 2026-12-24 | test(staging): verify privileged migration isolation | §57 |
+| `aed80048` | 2026-12-24 | feat(staging): render Kong secrets into runtime-only config | §57 |
+| `13360f62` | 2026-12-24 | fix(staging): replace committed Kong key placeholders with template tokens | §57 |
+| `bc8b1188` | 2026-12-24 | fix(staging): add Supabase API readiness gate and Kong secret renderer | §57 |
+| `a3ed9df6` | 2026-12-24 | fix(staging): correct worker healthcheck override and probe Caddy | §57 |
+| `2ef62f4d` | 2026-12-24 | fix(staging): wait on service health and worker process state correctly | §57 |
+| `e3bd0881` | 2026-12-24 | fix(staging): configure public Auth callback base URL | §57 |
+| `8c517cc8` | 2026-12-24 | fix(staging): configure GoTrue email delivery with staging SMTP | §57 |
+| `68698fa6` | 2026-12-24 | docs(staging): document GoTrue SMTP sender settings | §57 |
+| `3fa5a0ce` | 2026-12-24 | fix(staging): validate Auth SMTP configuration before deploy | §57 |
+| `e0c60e8e` | 2026-12-24 | test(staging): cover Kong secret rendering and readiness gate | §57 |
+| `a9c839f0` | 2026-12-24 | test(staging): align assertions with isolated migration runner | §57 |
+| `6535bd44` | 2026-12-24 | fix(staging): preserve Supabase Postgres defaults and verify Storage gateway route | §57 |
+| `f8e59be5` | 2026-12-24 | test(staging): protect Supabase Postgres init and default config | §57 |
+| `e8844024` | 2026-12-24 | refactor(staging): make Supabase compose a wrapper for authoritative stack | §57 |
+| `44c2b69b` | 2026-12-24 | fix(staging): require Compose v2.20 for single-source include | §57 |
+| `d2ee6087` | 2026-12-24 | fix(migrations): accept isolated migration database URL | §57 |
+| `516675f6` | 2026-12-24 | build(staging): add isolated PostgreSQL migration image | §57 |
+| `10f2657b` | 2026-12-24 | fix(staging): use dedicated migration image and existing checksum runner | §57 |
+| `6afba0ae` | 2026-12-24 | build(backend): keep migration files out of runtime image | §57 |
+| `7b4cfd97` | 2026-12-24 | test(staging): assert reuse of checksum migration runner | §57 |
+| `cef94b52` | 2026-12-24 | refactor(staging): remove duplicate migration runner | §57 |
+| `a4aef736` | 2026-12-24 | refactor(staging): delegate PowerShell setup to checksum migration runner | §57 |
+| `18232a11` | 2026-12-24 | fix(staging): preserve migration runner relative paths in image | §57 |
+| `2ee63846` | 2026-12-24 | test(staging): verify migration runner image paths and checksum tracking | §57 |
+| `7cdf0a5f` | 2026-12-24 | test(staging): align migration checks with canonical checksum runner | §57 |
+| `342557ef` | 2026-12-24 | test(staging): fix Kong config command contract | §57 |
+| `680a938c` | 2026-12-24 | test(staging): register staging deployment contract suite | §57 |
+| `1a47c557` | 2026-12-24 | security(staging): limit secrets to services that require them | §57 |
+| `2e7815dc` | 2026-12-24 | test(staging): prevent leaking app secrets into infrastructure containers | §57 |
+| `c2fa281f` | 2026-12-24 | test(staging): update staging contract test inventory | §57 |
+| `958b2535` | 2026-12-24 | fix(staging): initialize Supabase internal role passwords | §57 |
+| `eda97d25` | 2026-12-24 | security(staging): restrict public schema grants to service role | §57 |
+| `b666929a` | 2026-12-24 | fix(staging): initialize Supabase internal roles with official password script | §57 |
+| `b56444e0` | 2026-12-24 | fix(staging): use Supabase postgres admin role for migrations | §57 |
+| `2d10a5d2` | 2026-12-24 | security(staging): connect PostgREST through authenticator role | §57 |
+| `5554d4da` | 2026-12-24 | test(staging): enforce Supabase least-privilege database roles | §57 |
+| `1041da1d` | 2026-12-24 | test(staging): update staging contract test inventory | §57 |
+| `88c12a13` | 2026-12-24 | fix(staging): complete GoTrue JWT and redirect configuration | §57 |
+| `b8ee1c9f` | 2026-12-24 | docs(staging): document GoTrue site and Postgres user defaults | §57 |
+| `f7208259` | 2026-12-24 | fix(staging): validate public GoTrue site URL | §57 |
+| `e5ebb8c0` | 2026-12-24 | fix(storage): accept public and internal Supabase URL bases | §57 |
+| `a552f8aa` | 2026-12-24 | fix(storage): publish image URLs through the public staging domain | §57 |
+| `fac93328` | 2026-12-24 | fix(storage): consolidate public URL construction helper | §57 |
+| `e35b7275` | 2026-12-24 | fix(staging): proxy public Supabase auth and storage routes through Caddy | §57 |
+| `e07a34ba` | 2026-12-24 | docs(staging): separate internal Supabase API URL from public origin | §57 |
+| `71d88da8` | 2026-12-24 | upgrade(staging): pin the complete Supabase 0.8.7 compatible image set | §57 |
+| `67aec224` | 2026-12-24 | fix(staging): use PostgREST native readiness probe | §57 |
+| `a0c4915b` | 2026-12-24 | fix(staging): make generated Kong config readable by Kong runtime user | §57 |
+| `f6fe4d8d` | 2026-12-24 | test(staging): match Kong runtime config file permissions | §57 |
+| `bb058bea` | 2026-12-24 | test(storage): cover external Supabase public URL ownership | §57 |
+| `0d44229d` | 2026-12-24 | test(storage): verify public image URL origin rewriting | §57 |
+| `968a3856` | 2026-12-24 | test(storage): update storage regression inventory | §57 |
+| `dc585fa4` | 2026-12-24 | test(staging): pin official Supabase bundle and public route contract | §57 |
+| `a4d5a2af` | 2026-12-24 | fix(staging): defer readiness API key expansion to probe container | §57 |
+| `d1f3aed4` | 2026-12-24 | fix(staging): install PostgreSQL 17 migration client | §57 |
+| `779f175b` | 2026-12-24 | fix(staging): require PostgreSQL 17 client for staging migrations | §57 |
+| `213860df` | 2026-12-24 | fix(staging): explicitly build and run the migration profile | §57 |
+| `38da54f3` | 2026-12-24 | fix(staging): validate all required staging secrets and URLs | §57 |
+| `d8012b68` | 2026-12-24 | test(staging): assert current Supabase health and storage configuration | §57 |
+| `0790c0c7` | 2026-12-24 | test(staging): align contracts with current Compose and migration image | §57 |
+| `d4bc105d` | 2026-12-24 | test(staging): correct Compose migration and Kong volume assertions | §57 |
+| `87fd87cd` | 2026-12-24 | test(staging): rebuild staging contract suite against current stack | §57 |
+| `279ea4bf` | 2026-12-24 | fix(staging): escape Compose interpolation in readiness probe | §57 |
+| `3b5b53b3` | 2026-12-24 | security(staging): strip infrastructure and backup secrets from app runtime | §57 |
+| `1b4b9f74` | 2026-12-24 | feat(backup): encrypt and upload database plus Storage snapshots offsite | §57 |
+| `9d48f74e` | 2026-12-24 | fix(backup): mount the temporary snapshot into the restic container | §57 |
+| `971dd793` | 2026-12-24 | feat(backup): add isolated PostgreSQL and Storage restore drill | §57 |
+| `0d397d0b` | 2026-12-24 | docs(backup): add encrypted offsite S3 configuration template | §57 |
+| `b7dd4c7d` | 2026-12-24 | test(backup): cover encrypted PostgreSQL and Storage restore workflow | §57 |
+| `821ebcf0` | 2026-12-24 | fix(backup): verify local checksums before offsite upload | §57 |
+| `9c201f9f` | 2026-12-24 | fix(backup): harden secret validation and restic container execution | §57 |
+| `40516ae7` | 2026-12-24 | fix(backup): harden isolated restore and empty storage handling | §57 |
+| `d8896e09` | 2026-12-24 | fix(staging): allow plaintext SMTP only for local Mailpit | §57 |
+| `b54209ca` | 2026-12-24 | test(mail): constrain plaintext SMTP to staging Mailpit only | §57 |
+| `624e7272` | 2026-12-24 | feat(staging): add local SMTP sink for registration verification | §57 |
+| `f89aef67` | 2026-12-24 | docs(staging): configure Mailpit SMTP for captured verification emails | §57 |
+| `c0c622e4` | 2026-12-24 | docs(mail): document staging-only insecure Mailpit SMTP flag | §57 |
+| `a67980d5` | 2026-12-24 | test(backup): update inventory for staging backup and SMTP coverage | §57 |
+| `ec0b940a` | 2026-12-24 | test(staging): protect Mailpit registration test infrastructure | §57 |
+| `1269e797` | 2026-12-24 | test(staging): add verified email and no-publish end-to-end smoke flow | §57 |
+| `fd56fbd9` | 2026-12-24 | security(staging): force Prodamus demo mode in staging template | §57 |
+| `590da008` | 2026-12-24 | fix(staging): require public frontend URL for email verification links | §57 |
+| `9b3e0ff0` | 2026-12-24 | fix(staging): declare Mailpit volume and defer API key expansion | §57 |
+| `8bde022e` | 2026-12-24 | ci(staging): validate Compose graph and secret isolation | §57 |
+| `6f760f13` | 2026-12-24 | fix(backup): route PowerShell wrapper to full offsite Linux backup | §57 |
+| `437c6be0` | 2026-12-24 | fix(backup): restore into a truly empty template0 database | §57 |
+| `9353d809` | 2026-12-24 | test(backup): assert clean template0 restore database | §57 |
+| `29577620` | 2026-12-24 | docs(staging): clarify generated Kong config volume permissions | §57 |
+| `2f9a53f9` | 2026-12-24 | fix(staging): keep traditional Kong routes compatible with pinned config | §57 |
+| `1e74ab51` | 2026-12-24 | docs(staging): require URL-safe PostgreSQL and Restic passwords | §57 |
+| `23fe6280` | 2026-12-24 | safety(staging): guard against reusing an incompatible PostgreSQL volume | §57 |
+| `05952c52` | 2026-12-24 | security(staging): enforce Pinterest sandbox and Prodamus demo mode | §57 |
+| `78ddb7d1` | 2026-12-24 | docs(security): correct Supabase JWT key generation instructions | §57 |
+| `23f8f714` | 2026-12-24 | security(secrets): stop logging keys and write rotations to protected files | §57 |
+| `6ff1bf10` | 2026-12-24 | test(security): assert secret rotation never logs key material | §57 |
+| `7f40914f` | 2026-12-24 | test(inventory): include protected secret rotation coverage | §57 |
+| `cba39b74` | 2026-12-24 | fix(security): allow secret rotation dry-run without output path | §57 |
+| `8721af30` | 2026-12-24 | test(security): validate rotation script syntax and dry-run path | §57 |
+| `5394e82f` | 2026-12-24 | test(inventory): include protected rotation script syntax check | §57 |
+| `29de0ed3` | 2026-12-24 | fix(ci): include migration profile in Compose validation | §57 |
+| `c0680729` | 2026-12-24 | fix(staging): harden smoke test status, mail and image upload handling | §57 |
+| `d9e9d9b4` | 2026-12-24 | test(staging): fix Compose service matcher syntax | §57 |
+| `3929bd0f` | 2026-12-24 | fix(storage): expose a stable code for invalid public URL configuration | §57 |
+| `bcfb8505` | 2026-12-24 | test(staging): restore valid template literal syntax | §57 |
+| `7afaab11` | 2026-12-24 | fix(storage): reuse localized code for unavailable saved-image URL | §57 |
+| `9e1fb1cc` | 2026-12-24 | test(backup): assert pg_dump through shared Compose wrapper | §57 |
+| `9060ba99` | 2026-12-24 | docs(env): document public Supabase Storage URL | §57 |
+| `f3944392` | 2026-12-24 | test(docs): account for config-template documentation commits | §57 |
+| `2ecba13b` | 2026-12-24 | test(docs): account for remaining staging configuration notes | §57 |
 
 ### 56.5. Что это даёт владельцу
 
@@ -6797,3 +6921,42 @@ these codes reach the customer in Russian because nothing on the client maps the
 ### 164.7. Риск при выкатке
 
 Сервер теперь отвергает регистрацию без согласия, поэтому **фронтенд и backend должны выкатываться вместе**: старый закешированный бандл получит `422` при регистрации. До применения миграции 166 согласие не сохраняется (только требуется) — это записано как незакрытое.
+
+
+## 57. Staging readiness implementation on the Russian VPS path (2026-12-24)
+
+Работа ведётся в отдельной draft-ветке и PR #116, без изменений `main`, без покупки VPS, DNS, production DB, production payments или публикаций Pinterest. Точная хронология всех коммитов этого этапа приведена в приложении 56.4; записи здесь объясняют общую цель и проверенные контракты.
+
+### 57.1. Схема сервисов и конфигурация
+
+- Runtime backend и оба worker используют Supabase JS через Kong/PostgREST/Storage API. Прямое подключение PostgreSQL выделено в `MIGRATION_DATABASE_URL`, доступное только одноразовому migration service.
+- Единственная staging Compose-конфигурация — `deploy/docker-compose.staging.yml`; `deploy/supabase/docker-compose.yml` делегирует ей запуск, чтобы не поддерживать два независимых стека.
+- PostgreSQL, Kong, PostgREST, GoTrue, Storage, API readiness probe, backend, worker-publish, worker-account-deletion, schedule-cron и Caddy/web собраны в один Compose-граф. Образы Supabase/Kong закреплены версиями, проверка config требует ожидаемый набор образов.
+- Bootstrap миграций применяет baseline и активную цепочку к той же БД `postgres`, которую используют Supabase services. Dry-run не должен создавать БД или выполнять SQL; миграционный runner работает отдельным образом/профилем и проверяет checksum.
+- Kong config генерируется из staging secrets в runtime-only volume; API keys не хранятся в Git. Infra credentials не передаются backend/workers.
+- Staging требует Pinterest sandbox, Prodamus demo mode и локальный Mailpit SMTP. Проверки запрещают production mode и реальные платежи.
+
+### 57.2. Бэкапы и восстановление
+
+- `deploy/backup.sh` создаёт согласованный snapshot PostgreSQL + Storage files, формирует checksums и manifest, шифрует Restic repository и отправляет его в S3-compatible off-site endpoint. Локальный Docker volume не считается резервной копией.
+- `deploy/restore-staging.sh` восстанавливает PostgreSQL в отдельную disposable БД от template0 и Storage в отдельный disposable volume; после проверки удаляет оба ресурса, если явно не запрошено сохранить успешный drill.
+- PowerShell wrapper направляет операции к Linux backup scripts через WSL. Пароли Restic/S3 и ключи восстановления не должны попадать в Git или логи.
+- Ротация Pinterest token key/JWT key перестала выводить ключи в stdout; реальная ротация требует Linux и защищённый файл вне репозитория с POSIX permissions.
+
+### 57.3. Smoke tests и безопасность
+
+- Smoke test использует уникальный staging email, подтверждение через Mailpit, login, authenticated project/board/pin, upload/download/delete Storage и scheduler fail-closed fixture без Pinterest account.
+- Smoke test не генерирует AI-картинки, не создаёт платежи, не выполняет OAuth и не публикует pins. Prodamus endpoints читаются только в read-only режиме.
+- Deploy preflight проверяет обязательные secrets, sandbox/demo mode, staging SMTP, и защищает существующий PostgreSQL volume от случайного повторного использования с несовместимой major version.
+- Worker checks отделены от Docker health status: процессы проверяются на running state; сервисы с healthcheck — на healthy. Зависимость worker — доступность backend/Supabase readiness.
+
+### 57.4. Проверки и фактические границы
+
+- GitHub Actions staging Compose Validation: **SUCCESS** на SHA `bcfb8505` (после исправления включён profile `tools`); предыдущие успешные проверки также зафиксированы в PR #116. Это проверяет Compose interpolation/config graph и статические секретные/сетевые контракты, но не запускает полноценный Supabase runtime.
+- На SHA `c0680729` backend CI имел 6 падений из-за синтаксиса staging contract test, отсутствующего кода у Storage 500 и несовпадающего backup test contract. Все шесть причин локализованы по job logs.
+- Исправления после этого: корректный service matcher в staging contract test; Storage public URL misconfiguration использует уже локализованный `image_already_stored` code; backup contract проверяет вызов через Compose wrapper; `SUPABASE_PUBLIC_URL` задокументирован в backend env example; docs-prefix commits с изменениями env/config templates внесены в allowlist с явным обоснованием.
+- GitHub Actions для SHA `2ecba13b` ещё должны подтвердить полный backend/frontend, Prodamus webhook, atomic payment и Compose workflows. До завершения этих запусков полный CI не объявляется зелёным.
+- Не выполнены и не могут быть доказаны из GitHub CI: реальный запуск всех Supabase контейнеров локальным Docker, upload/download/delete Storage против поднятого stack, off-site S3 credentials и backup/restore drill, SMTP delivery через staging Mailpit, end-to-end scheduler runtime. Эти проверки требуют выделенного staging окружения/локального Docker.
+- VPS, DNS, production DB, реальные Pinterest credentials, production Prodamus и реальные публикации не затрагивались.
+
+**Итог на момент записи:** исходный код и контракты staging stack дорабатываются в PR #116; Compose validation подтверждён GitHub Actions, остальные runtime acceptance gates остаются открытыми. Не запускать внешний deployment до отдельного разрешения владельца.
