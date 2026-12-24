@@ -56,11 +56,11 @@ test("the privileged migration URL is isolated to the one-shot migration service
 test("VPS scheduler is a persistent non-overlapping periodic process", () => {
   const compose = read("deploy/docker-compose.staging.yml");
   const loop = read("backend/scheduleCronLoop.js");
-  assert.match(compose, /schedule-cron:[\\s\\S]*?command: \\[\\"node\\", \\"scheduleCronLoop\\.js\\"\\]/);
-  assert.match(compose, /SCHEDULE_CRON_INTERVAL_MS: \\$\\{SCHEDULE_CRON_INTERVAL_MS:-60000\\}/);
-  assert.match(loop, /await runOnceFn\\(\\{ config \\}\\)/);
-  assert.match(loop, /await waitFn\\(intervalMs\\)/);
-  assert.match(loop, /shouldStop/);
+  assert.ok(compose.includes('command: ["node", "scheduleCronLoop.js"]'));
+  assert.ok(compose.includes("SCHEDULE_CRON_INTERVAL_MS: ${SCHEDULE_CRON_INTERVAL_MS:-60000}"));
+  assert.ok(loop.includes("await runOnceFn({ config })"));
+  assert.ok(loop.includes("await waitFn(intervalMs)"));
+  assert.ok(loop.includes("shouldStop"));
 });
 
 test("database and Supabase infrastructure containers receive only their required secrets", () => {
