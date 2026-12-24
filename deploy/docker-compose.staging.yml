@@ -228,6 +228,23 @@ services:
       start_period: 10s
     logging: *logging
 
+  # ─── Mailpit: staging-only SMTP sink for automated verification-link tests ─────
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: "1000"
+      MP_DATABASE: /data/mailpit.db
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    expose:
+      - "1025"
+    ports:
+      - "127.0.0.1:8025:8025"
+    volumes:
+      - mailpit_data:/data
+    logging: *logging
+
   # API-level readiness probe validates the public gateway routes as well as native container healthchecks.
   supabase-ready:
     image: curlimages/curl:8.12.1
@@ -243,6 +260,8 @@ services:
         condition: service_started
       storage:
         condition: service_started
+      mailpit:
+        condition: service_started
       kong:
         condition: service_started
     healthcheck:
@@ -252,7 +271,8 @@ services:
           curl --fail --silent http://rest:3000/ >/dev/null &&
           curl --fail --silent http://auth:9999/health >/dev/null &&
           curl --fail --silent http://storage:5000/status >/dev/null &&
-          curl --fail --silent -H "apikey: $$ANON_KEY" http://kong:8000/rest/v1/ >/dev/null &&
+          curl --fail --silent http://mailpit:8025/api/v1/messages?limit=1 >/dev/null &&
+          curl --fail --silent -H "apikey: $ANON_KEY" http://kong:8000/rest/v1/ >/dev/null &&
           curl --fail --silent http://kong:8000/auth/v1/health >/dev/null &&
           curl --fail --silent http://kong:8000/storage/v1/status >/dev/null
       interval: 10s
