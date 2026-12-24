@@ -79,7 +79,7 @@ services:
     environment:
       KONG_DATABASE: "off"
       KONG_DECLARATIVE_CONFIG: /usr/local/kong/kong.yml
-      KONG_ROUTER_FLAVOR: expressions
+      KONG_ROUTER_FLAVOR: traditional_compatible
       KONG_DNS_ORDER: LAST,A,CNAME
       KONG_DNS_NOT_FOUND_TTL: "1"
       KONG_DNS_VALID_TTL: "5"
