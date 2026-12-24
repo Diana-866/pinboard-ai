@@ -209,7 +209,7 @@ function Run-Migrations {
                 \`);
                 
                 // Apply the canonical baseline to the same database used by Supabase APIs.
-                const baselinePath = path.join(__dirname, '..', 'db', 'migrations', '001_baseline.sql');
+                const baselinePath = path.join(process.cwd(), 'migrations', '001_baseline.sql');
                 const baselineVersion = '001';
                 const baselineApplied = await client.query(
                     'SELECT 1 FROM schema_migrations WHERE version = $1',
@@ -236,7 +236,7 @@ function Run-Migrations {
                 const appliedSet = new Set(applied.rows.map(r => r.version));
                 
                 // Find migration files
-                const migrationsDir = path.join(__dirname, '..', 'db', 'migrations');
+                const migrationsDir = path.join(process.cwd(), 'migrations');
                 const files = fs.readdirSync(migrationsDir)
                     .filter(f => f.endsWith('.sql') && /^(\\d{3})_/.test(f))
                     .map(f => ({ num: parseInt(f.match(/^(\\d{3})_/)[1]), file: f }))
