@@ -107,7 +107,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 # Require a running stack and remember exactly which public/write services were up.
-for service in web backend worker-publish worker-account-deletion schedule-cron; do
+for service in web backend worker-publish worker-account-deletion schedule-cron storage; do
   container_id="$(compose ps -q "$service")"
   [[ -n "$container_id" ]] || die "Required service $service is not running."
   is_running="$(docker inspect -f '{{.State.Running}}' "$container_id")"
