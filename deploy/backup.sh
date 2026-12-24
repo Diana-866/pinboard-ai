@@ -1,116 +1,158 @@
 #!/usr/bin/env bash
-# Бэкап базы и проверка, что дамп читается.
-#
-#   ./deploy/backup.sh                  дамп + проверка + удаление старых копий
-#   ./deploy/backup.sh --verify FILE    проверить существующий дамп
-#   ./deploy/backup.sh --list           показать, что лежит в каталоге
-#
-# Требуется DATABASE_URL. Пароль и адрес никогда не печатаются: только имя файла и размер.
-# Переменные: BACKUP_DIR (по умолчанию ./backups), RETENTION_DAYS (по умолчанию 14).
-set -euo pipefail
+# Encrypted off-site backup of the staging Supabase database and file Storage volume.
+# The public application is briefly stopped so database metadata and files form a
+# consistent recovery point. The local plaintext workspace is deleted on exit.
+set -Eeuo pipefail
+umask 077
 
-BACKUP_DIR="${BACKUP_DIR:-./backups}"
-RETENTION_DAYS="${RETENTION_DAYS:-14}"
-PG_DUMP="${PG_DUMP:-pg_dump}"
-PG_RESTORE="${PG_RESTORE:-pg_restore}"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ENV_FILE="${PINPOSY_ENV_FILE:-$ROOT_DIR/deploy/.env.staging}"
+COMPOSE_FILE="$ROOT_DIR/deploy/docker-compose.staging.yml"
+RESTIC_IMAGE="${RESTIC_IMAGE:-restic/restic:0.18.1}"
+HELPER_IMAGE="${BACKUP_HELPER_IMAGE:-alpine:3.21}"
 
-die() {
-  echo "backup: $1" >&2
-  exit "${2:-1}"
+log() { printf '[%s] %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+
+if [[ ! -f "$ENV_FILE" ]]; then die "Staging env file is missing."; fi
+set -a
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+set +a
+
+: "${RESTIC_REPOSITORY:?RESTIC_REPOSITORY is required}"
+: "${RESTIC_PASSWORD:?RESTIC_PASSWORD is required}"
+: "${AWS_ACCESS_KEY_ID:?AWS_ACCESS_KEY_ID is required}"
+: "${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY is required}"
+: "${AWS_DEFAULT_REGION:?AWS_DEFAULT_REGION is required}"
+[[ "$RESTIC_REPOSITORY" == s3:https://* ]] || die "RESTIC_REPOSITORY must be an HTTPS S3-compatible repository URL."
+[[ ${#RESTIC_PASSWORD} -ge 20 ]] || die "RESTIC_PASSWORD must contain at least 20 characters."
+command -v docker >/dev/null 2>&1 || die "Docker is required."
+docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is required."
+
+compose() {
+  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"
+}
+restic() {
+  docker run --rm \
+    -e RESTIC_REPOSITORY \
+    -e RESTIC_PASSWORD \
+    -e AWS_ACCESS_KEY_ID \
+    -e AWS_SECRET_ACCESS_KEY \
+    -e AWS_DEFAULT_REGION \
+    "$RESTIC_IMAGE" "$@"
 }
 
-usage() {
-  echo "usage: backup.sh [--verify FILE] [--list]" >&2
-  exit 2
-}
+case "${1:-}" in
+  --help|-h)
+    cat <<'HELP'
+Usage:
+  deploy/backup.sh --init   Initialize the encrypted off-site S3 repository (once).
+  deploy/backup.sh --list   List remote snapshots.
+  deploy/backup.sh --check  Verify repository structure and read a 5% data subset.
+  deploy/backup.sh          Create a full PostgreSQL + Storage backup, upload, retain and verify.
+HELP
+    exit 0
+    ;;
+  --init)
+    restic init
+    log "Encrypted off-site repository initialized."
+    exit 0
+    ;;
+  --list)
+    restic snapshots
+    exit 0
+    ;;
+  --check|--verify)
+    restic check --read-data-subset=5%
+    exit 0
+    ;;
+  ""|--backup)
+    ;;
+  *)
+    die "Unknown argument. Use --help."
+    ;;
+esac
 
-mode="dump"
-target=""
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --verify)
-      [ $# -ge 2 ] || usage
-      mode="verify"
-      target="$2"
-      shift 2
-      ;;
-    --list)
-      mode="list"
-      shift
-      ;;
-    *)
-      usage
-      ;;
-  esac
+restic snapshots >/dev/null 2>&1 || die "Remote repository is not initialized or cannot be accessed. Run deploy/backup.sh --init after verifying S3 credentials."
+
+work_dir="$(mktemp -d "${TMPDIR:-/var/tmp}/pinposy-staging-backup.XXXXXX")"
+chmod 700 "$work_dir"
+services_stopped=0
+running_services=()
+cleanup() {
+  local exit_code=$?
+  if [[ "$services_stopped" -eq 1 && "${#running_services[@]}" -gt 0 ]]; then
+    log "Restarting staging application services."
+    compose up -d "${running_services[@]}" >/dev/null || log "WARNING: application services need manual restart."
+  fi
+  rm -rf "$work_dir"
+  exit "$exit_code"
+}
+trap cleanup EXIT INT TERM
+
+# Require a running stack and remember exactly which public/write services were up.
+for service in web backend worker-publish worker-account-deletion schedule-cron; do
+  container_id="$(compose ps -q "$service")"
+  [[ -n "$container_id" ]] || die "Required service $service is not running."
+  is_running="$(docker inspect -f '{{.State.Running}}' "$container_id")"
+  [[ "$is_running" == "true" ]] || die "Required service $service is not running."
+  running_services+=("$service")
 done
 
-if [ "$mode" = "list" ]; then
-  [ -d "$BACKUP_DIR" ] || die "no backup directory $BACKUP_DIR" 1
-  ls -1 "$BACKUP_DIR" 2>/dev/null || true
-  exit 0
-fi
+storage_id="$(compose ps -q storage)"
+[[ -n "$storage_id" ]] || die "Supabase Storage container is not running."
+db_id="$(compose ps -q db)"
+[[ -n "$db_id" ]] || die "PostgreSQL container is not running."
 
-# Дамп читается через pg_restore --list: если файл битый, проверка это назовёт.
-verify_dump() {
-  local file="$1"
-  [ -f "$file" ] || die "dump file is missing: $file" 1
-  [ -s "$file" ] || die "dump file is empty: $file" 1
-  local listing
-  if ! listing="$("$PG_RESTORE" --list "$file" 2>/dev/null)"; then
-    die "dump is not readable: $file" 1
-  fi
-  local entries
-  entries="$(printf '%s\n' "$listing" | grep -c '^[0-9]' || true)"
-  # Пустой список означает, что дамп не содержит объектов: это провал, а не успех.
-  [ "${entries:-0}" -gt 0 ] || die "dump contains no objects: $file" 1
-  echo "backup: verified $file ($entries objects)"
+log "Stopping public and write services to create a consistent database + file snapshot."
+services_stopped=1
+compose stop "${running_services[@]}" >/dev/null
+
+log "Dumping Supabase PostgreSQL database."
+compose exec -T db pg_dump -U "${POSTGRES_USER:-supabase_admin}" -d postgres \
+  --format=custom --no-owner --no-privileges > "$work_dir/postgres.dump"
+[[ -s "$work_dir/postgres.dump" ]] || die "PostgreSQL dump is empty."
+
+log "Archiving Supabase Storage files and calculating per-file checksums."
+docker run --rm --volumes-from "${storage_id}:ro" -v "$work_dir:/backup" "$HELPER_IMAGE" \
+  sh -ec 'tar -czf /backup/storage.tar.gz -C /var/lib/storage .; cd /var/lib/storage; find . -type f -print | sort | while IFS= read -r file; do sha256sum "$file"; done > /backup/storage-files.sha256'
+
+[[ -s "$work_dir/storage.tar.gz" ]] || die "Storage archive is empty."
+db_sha="$(sha256sum "$work_dir/postgres.dump" | awk '{print $1}')"
+storage_sha="$(sha256sum "$work_dir/storage.tar.gz" | awk '{print $1}')"
+files_sha="$(sha256sum "$work_dir/storage-files.sha256" | awk '{print $1}')"
+file_count="$(wc -l < "$work_dir/storage-files.sha256" | tr -d ' ')"
+git_sha="$(git -C "$ROOT_DIR" rev-parse HEAD 2>/dev/null || printf 'unknown')"
+created_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+cat > "$work_dir/manifest.json" <<MANIFEST
+{
+  "format_version": 1,
+  "created_at_utc": "$created_at",
+  "git_sha": "$git_sha",
+  "database": "postgres",
+  "postgres_dump": "postgres.dump",
+  "postgres_sha256": "$db_sha",
+  "storage_archive": "storage.tar.gz",
+  "storage_archive_sha256": "$storage_sha",
+  "storage_file_manifest": "storage-files.sha256",
+  "storage_file_manifest_sha256": "$files_sha",
+  "storage_file_count": $file_count,
+  "encryption": "restic repository encryption"
 }
+MANIFEST
 
-if [ "$mode" = "verify" ]; then
-  verify_dump "$target"
-  exit 0
-fi
+(
+  cd "$work_dir"
+  sha256sum postgres.dump storage.tar.gz storage-files.sha256 manifest.json > SHA256SUMS
+)
 
-[ -n "${DATABASE_URL:-}" ] || die "DATABASE_URL is not set; refusing to guess a database" 2
+log "Uploading encrypted backup to the off-site S3-compatible repository."
+restic backup /data --tag pinposy --tag staging --host pinposy-staging \
+  --exclude-caches --json >/dev/null
+# Retention is applied only after a successful new snapshot.
+restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+restic check --read-data-subset=5%
 
-mkdir -p "$BACKUP_DIR"
-stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-file="$BACKUP_DIR/pinposy-$stamp.dump"
-
-# -Fc — сжатый формат, из которого pg_restore умеет собирать базу; --no-owner, чтобы
-# дамп переносился на другой сервер с другими именами ролей.
-if ! "$PG_DUMP" --format=custom --no-owner --no-privileges --file "$file" "$DATABASE_URL" 2>/dev/null; then
-  rm -f "$file"
-  die "pg_dump failed" 1
-fi
-
-if [ ! -s "$file" ]; then
-  rm -f "$file"
-  die "pg_dump produced an empty file" 1
-fi
-
-# Хеш считается из stdin: если передать путь аргументом, coreutils экранирует имя
-# с обратными слешами и дописывает ведущий "\", из-за чего файл контрольной суммы
-# перестаёт быть простым 64-символьным хешем.
-if command -v sha256sum >/dev/null 2>&1; then
-  sha256sum < "$file" | awk '{print $1}' > "$file.sha256"
-elif command -v shasum >/dev/null 2>&1; then
-  shasum -a 256 < "$file" | awk '{print $1}' > "$file.sha256"
-else
-  die "no sha256 tool available; cannot record the dump checksum" 1
-fi
-
-verify_dump "$file"
-
-# Старые копии удаляются только после успешной проверки новой: иначе неудачный бэкап
-# уносил бы с собой последний рабочий.
-removed=0
-while IFS= read -r old; do
-  [ -n "$old" ] || continue
-  rm -f "$old" "$old.sha256"
-  removed=$((removed + 1))
-done <<EOF
-$(find "$BACKUP_DIR" -maxdepth 1 -name 'pinposy-*.dump' -type f -mtime "+$RETENTION_DAYS" 2>/dev/null || true)
-EOF
-
-echo "backup: ok $file ($(wc -c < "$file") bytes), removed $removed old dump(s) older than ${RETENTION_DAYS}d"
+log "Full PostgreSQL + Storage backup uploaded and verified."
