@@ -138,6 +138,7 @@ function Validate-EnvFile {
     $requiredVars = @(
         "CADDY_DOMAIN",
         "CADDY_EMAIL", 
+        "GOTRUE_SITE_URL",
         "MIGRATION_DATABASE_URL",
         "JWT_SECRET",
         "GPTUNNEL_API_KEY",
