@@ -56,7 +56,7 @@ services:
       - ./supabase/volumes/db/_volumes_settings.sql:/docker-entrypoint-initdb.d/migrations/99-pinposy-settings.sql:ro
       - ./supabase/volumes/db/logs:/var/log/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -U supabase_admin -d postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -113,7 +113,7 @@ services:
     image: postgrest/postgrest:v12.2.0
     restart: unless-stopped
     environment:
-      PGRST_DB_URI: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
       PGRST_DB_SCHEMAS: public,storage
       PGRST_DB_ANON_ROLE: anon
       PGRST_DB_USE_LEGACY_GUCS: "false"
