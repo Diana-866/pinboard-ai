@@ -53,6 +53,15 @@ test("the privileged migration URL is isolated to the one-shot migration service
   assert.doesNotMatch(deploy, /run --rm backend node -e/);
 });
 
+test("database and Supabase infrastructure containers receive only their required secrets", () => {
+  const compose = read("deploy/docker-compose.staging.yml");
+  for (const service of ["db", "kong", "rest", "auth", "storage"]) {
+    const match = compose.match(new RegExp(`^  ${service}:([\\s\\S]*?)(?=^  [a-zA-Z0-9_-]+:|^volumes:)`, "m"));
+    assert.ok(match, `missing Compose service ${service}`);
+    assert.doesNotMatch(match[1], /env_file:/, `${service} must not receive the full staging secrets file`);
+  }
+});
+
 test("the Supabase Postgres image keeps its bundled configuration and runs init SQL", () => {
   const compose = read("deploy/docker-compose.staging.yml");
   assert.match(compose, /_volumes_settings\.sql:\/docker-entrypoint-initdb\.d\/migrations\/99-pinposy-settings\.sql/);
