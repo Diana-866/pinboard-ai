@@ -188,7 +188,15 @@ function Build-Images {
         return $false
     }
     
-    Write-SuccessLog "Images built successfully"
+    Write-SuccessLog "Application images built successfully"
+
+    $migrationBuild = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools build migration 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-ErrorLog "Migration image build failed: $migrationBuild"
+        return $false
+    }
+
+    Write-SuccessLog "Migration image built successfully"
     return $true
 }
 
@@ -197,7 +205,7 @@ function Run-Migrations {
 
     Write-Log "Running isolated staging migration job..."
 
-    $result = & docker compose -f $ComposeFile --env-file $EnvFile run --rm migration 2>&1
+    $result = & docker compose -f $ComposeFile --env-file $EnvFile --profile tools run --rm migration 2>&1
     if ($LASTEXITCODE -ne 0) {
         Write-ErrorLog "Migrations failed: $result"
         return $false
