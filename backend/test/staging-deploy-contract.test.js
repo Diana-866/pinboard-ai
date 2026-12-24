@@ -73,6 +73,11 @@ test("Supabase database roles follow least privilege and PostgREST uses authenti
   const compose = read("deploy/docker-compose.staging.yml");
   const roles = read("deploy/supabase/volumes/db/roles.sql");
   const grants = read("deploy/supabase/volumes/db/_volumes_settings.sql");
+  assert.match(compose, /supabase\/postgres:17\.6\.1\.136/);
+  assert.match(compose, /kong\/kong:3\.9\.5/);
+  assert.match(compose, /postgrest\/postgrest:v14\.18/);
+  assert.match(compose, /supabase\/gotrue:v2\.200\.0/);
+  assert.match(compose, /supabase\/storage-api:v1\.112\.8/);
   assert.match(compose, /PGRST_DB_URI: postgres:\/\/authenticator:\$\{POSTGRES_PASSWORD\}@db:5432\/postgres/);
   assert.doesNotMatch(compose, /PGRST_DB_URI: postgres:\/\/supabase_auth_admin:/);
   assert.match(roles, /ALTER USER authenticator WITH PASSWORD/);
@@ -87,6 +92,10 @@ test("Kong receives runtime-generated keys without committing credentials", () =
   const template = read("deploy/supabase/kong.yml");
   const renderer = read("deploy/supabase/render-kong-config.js");
   const compose = read("deploy/docker-compose.staging.yml");
+  const caddy = read("deploy/Caddyfile");
+  assert.match(compose, /STORAGE_PUBLIC_URL: \$\{SUPABASE_PUBLIC_URL/);
+  assert.match(caddy, /handle \/storage\/v1\/\*/);
+  assert.match(caddy, /handle \/auth\/v1\/\*/);
   assert.match(template, /__ANON_KEY__/);
   assert.match(template, /__SERVICE_ROLE_KEY__/);
   assert.doesNotMatch(template, /ANON_KEY_VALUE_HERE|SERVICE_ROLE_KEY_VALUE_HERE/);
