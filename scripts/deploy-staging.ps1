@@ -136,7 +136,7 @@ function Validate-EnvFile {
         return $false
     }
     
-    $content = Get-Content $Path -Raw
+    $content = (Get-Content $Path -Raw).TrimStart([char]0xFEFF)
     $requiredVars = @(
         "CADDY_DOMAIN",
         "CADDY_EMAIL",
