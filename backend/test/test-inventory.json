@@ -1,6 +1,6 @@
 {
   "files": 195,
-  "total": 1638,
+  "total": 1639,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -193,7 +193,7 @@
     "verify-script-migration-chain.test.js": 18,
     "worker-boot.test.js": 2,
     "pinterest-environment.test.js": 4,
-    "secret-rotation.test.js": 17,
+    "secret-rotation.test.js": 18,
     "backup-restore-verification.test.js": 7,
     "monitoring.test.js": 12,
     "staging-deploy-contract.test.js": 9
