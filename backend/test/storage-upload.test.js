@@ -121,6 +121,23 @@ test("the bucket is created once on a fresh deployment and then cached", async (
   assert.equal(calls.upload$ ?? calls.uploads.length, 2);
 });
 
+test("managed image URLs use the public origin rather than the internal Kong hostname", async () => {
+  const previous = process.env.SUPABASE_PUBLIC_URL;
+  process.env.SUPABASE_PUBLIC_URL = "https://staging.pinposy.com";
+  try {
+    const { storage } = loadStorage({
+      buckets: [{ name: "pin-images" }],
+      publicUrl: (objectPath) => `http://kong:8000/storage/v1/object/public/pin-images/${objectPath}`,
+    });
+    const url = await storage.uploadPinImage({ buffer: imageBytes, mimetype: "image/png" });
+    assert.equal(new URL(url).origin, "https://staging.pinposy.com");
+    assert.match(new URL(url).pathname, /^\/storage\/v1\/object\/public\/pin-images\//);
+  } finally {
+    if (previous === undefined) delete process.env.SUPABASE_PUBLIC_URL;
+    else process.env.SUPABASE_PUBLIC_URL = previous;
+  }
+});
+
 test("an existing bucket is not created again", async () => {
   const { storage, calls } = loadStorage({ buckets: [{ name: "pin-images", public: true, file_size_limit: 1000, allowed_mime_types: ["image/png"] }] });
   await storage.uploadPinImage({ buffer: imageBytes, mimetype: "image/png" });
