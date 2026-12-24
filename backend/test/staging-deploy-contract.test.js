@@ -69,6 +69,20 @@ test("the Supabase Postgres image keeps its bundled configuration and runs init 
   assert.doesNotMatch(compose, /volumes\/db\/postgresql\.conf:\/etc\/postgresql\/postgresql\.conf/);
 });
 
+test("Supabase database roles follow least privilege and PostgREST uses authenticator", () => {
+  const compose = read("deploy/docker-compose.staging.yml");
+  const roles = read("deploy/supabase/volumes/db/roles.sql");
+  const grants = read("deploy/supabase/volumes/db/_volumes_settings.sql");
+  assert.match(compose, /PGRST_DB_URI: postgres:\/\/authenticator:\$\{POSTGRES_PASSWORD\}@db:5432\/postgres/);
+  assert.doesNotMatch(compose, /PGRST_DB_URI: postgres:\/\/supabase_auth_admin:/);
+  assert.match(roles, /ALTER USER authenticator WITH PASSWORD/);
+  assert.match(roles, /ALTER USER supabase_auth_admin WITH PASSWORD/);
+  assert.match(roles, /ALTER USER supabase_storage_admin WITH PASSWORD/);
+  assert.match(grants, /ALTER ROLE service_role BYPASSRLS/);
+  assert.match(grants, /REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated/);
+  assert.doesNotMatch(grants, /GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated/);
+});
+
 test("Kong receives runtime-generated keys without committing credentials", () => {
   const template = read("deploy/supabase/kong.yml");
   const renderer = read("deploy/supabase/render-kong-config.js");
