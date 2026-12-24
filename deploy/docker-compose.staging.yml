@@ -42,11 +42,10 @@ x-backend-common: &backend-common
 
 services:
   # ─── PostgreSQL (Supabase Postgres) ──────────────────────────────────────────
-  # PinPosy SQL is executed by the Supabase Postgres init migration runner on first init.
+  # Keep the image's bundled Supabase PostgreSQL config; only add idempotent init SQL.
   db:
     image: supabase/postgres:15.8.1.041
     restart: unless-stopped
-    command: postgres -c config_file=/etc/postgresql/postgresql.conf
     env_file:
       - .env.staging
     environment:
@@ -54,7 +53,6 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./supabase/volumes/db/_volumes_settings.sql:/docker-entrypoint-initdb.d/migrations/99-pinposy-settings.sql:ro
-      - ./supabase/volumes/db/postgresql.conf:/etc/postgresql/postgresql.conf:ro
       - ./supabase/volumes/db/logs:/var/log/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
@@ -219,7 +217,8 @@ services:
           curl --fail --silent http://auth:9999/health >/dev/null &&
           curl --fail --silent http://storage:5000/status >/dev/null &&
           curl --fail --silent -H "apikey: $ANON_KEY" http://kong:8000/rest/v1/ >/dev/null &&
-          curl --fail --silent http://kong:8000/auth/v1/health >/dev/null
+          curl --fail --silent http://kong:8000/auth/v1/health >/dev/null &&
+          curl --fail --silent http://kong:8000/storage/v1/status >/dev/null
       interval: 10s
       timeout: 8s
       retries: 12
