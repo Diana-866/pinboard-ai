@@ -31,6 +31,7 @@ x-backend-common: &backend-common
     SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
     # Explicitly mask any legacy DATABASE_URL inherited from an old .env.staging.
     DATABASE_URL: ""
+    MIGRATION_DATABASE_URL: ""
   depends_on:
     backend:
       condition: service_healthy
@@ -183,6 +184,7 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
       SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
       DATABASE_URL: ""
+      MIGRATION_DATABASE_URL: ""
     ports:
       - "127.0.0.1:3001:3000"
     healthcheck:
@@ -199,6 +201,24 @@ services:
       auth:
         condition: service_healthy
       storage:
+        condition: service_healthy
+    logging: *logging
+
+  # One-shot migration job. The privileged connection string is available only here.
+  migration:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.backend
+    image: pinposy-backend:staging
+    profiles: ["tools"]
+    restart: "no"
+    environment:
+      NODE_ENV: staging
+      DATABASE_URL: ""
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?set MIGRATION_DATABASE_URL in deploy/.env.staging}
+    command: ["node", "migrateStaging.js"]
+    depends_on:
+      db:
         condition: service_healthy
     logging: *logging
 
