@@ -99,6 +99,11 @@ if ($targetDatabase -ne "postgres") {
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Stop-WithError "Node.js was not found in PATH." }
 if (-not (Get-Command psql -ErrorAction SilentlyContinue)) { Stop-WithError "psql was not found in PATH." }
+$psqlVersion = & psql --version
+$psqlVersionMatch = [regex]::Match([string]$psqlVersion, 'PostgreSQL\)\s+(\d+)')
+if (-not $psqlVersionMatch.Success -or [int]$psqlVersionMatch.Groups[1].Value -lt 17) {
+    Stop-WithError "PostgreSQL client 17 or newer is required for the Supabase Postgres 17 staging database."
+}
 
 $runnerPath = Join-Path $repoRoot "deploy/apply-migrations.cjs"
 if (-not (Test-Path -LiteralPath $runnerPath -PathType Leaf)) { Stop-WithError "Canonical migration runner is missing." }
