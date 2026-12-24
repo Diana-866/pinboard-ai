@@ -227,7 +227,8 @@ function Validate-EnvFile {
             return $false
         }
     }
-    if (-not ([string]$envValues["PINTEREST_REDIRECT_URI"]).StartsWith("$publicOrigin/")) {
+    $redirectUri = [string]$envValues["PINTEREST_REDIRECT_URI"]
+    if (-not $redirectUri.StartsWith("$publicOrigin/")) {
         Write-ErrorLog "PINTEREST_REDIRECT_URI must point to the dedicated staging origin."
         return $false
     }
