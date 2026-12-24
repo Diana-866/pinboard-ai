@@ -3245,6 +3245,18 @@ backend **958/958**, frontend **308/308**, `tsc` чисто, `vite build` усп
 | `e72bb054` | 2026-12-04 | fix: improve fake-postgrest mock count handling for Content-Range headers | PROJECT_STATE |
 | `e3fd5aa9` | 2026-12-04 | fix: resolve documentation-integrity test, update fake-postgrest mock, update docs with UA-004/UA-100 resolution | PROJECT_STATE |
 | `ccc5a5b7` | 2026-12-16 | fix: resolve 38 CI failures (proxy + fake-postgrest mock) | PROJECT_STATE |
+| `a14f2774` | 2026-12-24 | docs(audit): record staging readiness implementation and evidence | §57 |
+| `5dc9e8fb` | 2026-12-24 | feat(scheduler): add non-overlapping periodic loop for VPS | §57 |
+| `6796bb53` | 2026-12-24 | test(scheduler): cover periodic loop timing and non-overlap | §57 |
+| `af19892d` | 2026-12-24 | fix(staging): run scheduler periodically without overlapping batches | §57 |
+| `9dd0b88a` | 2026-12-24 | docs(env): document VPS scheduler loop interval | §57 |
+| `803dae6e` | 2026-12-24 | docs(staging): expose periodic scheduler interval setting | §57 |
+| `ff506dff` | 2026-12-24 | test(inventory): register periodic scheduler loop regressions | §57 |
+| `a4bd5a7a` | 2026-12-24 | test(staging): assert VPS scheduler remains periodic and serialized | §57 |
+| `f58c27f9` | 2026-12-24 | test(staging): simplify scheduler contract assertions | §57 |
+| `c2580ca4` | 2026-12-24 | test(inventory): register scheduler deployment contract | §57 |
+| `4db720ef` | 2026-12-24 | fix(staging): preserve shared backend environment for scheduler loop | §57 |
+| `9a6d4354` | 2026-12-24 | test(docs): account for scheduler env documentation commits | §57 |
 | `44b9b83e` | 2026-12-24 | fix(staging): separate migration database URL from runtime | §57 |
 | `4d87e92b` | 2026-12-24 | fix(staging): keep runtime on Supabase API mode | §57 |
 | `b95627a7` | 2026-12-24 | fix(staging): use dedicated migration connection string | §57 |
