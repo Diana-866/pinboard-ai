@@ -36,6 +36,8 @@ test("staging migrations target the shared Supabase postgres database", () => {
   assert.match(deploy, /run --rm migration/);
   assert.match(dockerfile, /COPY db\/migrations\/ \.\/db\/migrations\//);
   assert.match(dockerfile, /postgresql-client/);
+  assert.match(dockerfile, /COPY deploy\/apply-migrations\.cjs \.\/deploy\/apply-migrations\.cjs/);
+  assert.match(dockerfile, /ENTRYPOINT \["node", "deploy\/apply-migrations\.cjs"\]/);
 });
 
 test("the privileged migration URL is isolated to the one-shot migration service", () => {
@@ -45,9 +47,9 @@ test("the privileged migration URL is isolated to the one-shot migration service
   assert.match(compose, /migration:[\s\S]*?profiles: \["tools"\][\s\S]*?MIGRATION_DATABASE_URL: \$\{MIGRATION_DATABASE_URL:/);
   assert.match(compose, /DATABASE_URL: ""[\s\S]*?MIGRATION_DATABASE_URL: ""/);
   assert.match(compose, /dockerfile: deploy\/Dockerfile\.migrations/);
-  assert.match(runner, /pg_advisory_lock/);
+  assert.match(runner, /checksum/);
   assert.match(runner, /001_baseline\.sql/);
-  assert.match(runner, /targetDatabase !== "postgres"/);
+  assert.match(read("scripts/staging-db-setup.ps1"), /must target the shared Supabase database/);
   assert.match(deploy, /run --rm migration/);
   assert.doesNotMatch(deploy, /run --rm backend node -e/);
 });
