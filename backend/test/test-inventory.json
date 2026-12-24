@@ -1,6 +1,6 @@
 {
-  "files": 195,
-  "total": 1639,
+  "files": 196,
+  "total": 1641,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -196,6 +196,7 @@
     "secret-rotation.test.js": 18,
     "backup-restore-verification.test.js": 7,
     "monitoring.test.js": 12,
-    "staging-deploy-contract.test.js": 9
+    "staging-deploy-contract.test.js": 9,
+    "schedule-cron-loop.test.js": 2
   }
 }
