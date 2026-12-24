@@ -172,22 +172,67 @@ function Validate-EnvFile {
         "GOTRUE_SMTP_SENDER_NAME"
     )
     
+    $envValues = @{}
+    foreach ($line in ($content -split "`r?`n")) {
+        if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$') {
+            $name = $Matches[1]
+            $value = $Matches[2].Trim()
+            if ($value.Length -ge 2 -and (($value.StartsWith('"') -and $value.EndsWith('"')) -or ($value.StartsWith("'") -and $value.EndsWith("'")))) {
+                $value = $value.Substring(1, $value.Length - 2)
+            }
+            $envValues[$name] = $value
+        }
+    }
+
     $missing = @()
     foreach ($var in $requiredVars) {
-        if ($content -notmatch "^$var\s*=\s*[^<\s]+") {
+        if (-not $envValues.ContainsKey($var) -or
+            [string]::IsNullOrWhiteSpace([string]$envValues[$var]) -or
+            [string]$envValues[$var] -match '<[^>]+>|CHANGE_ME|REPLACE_ME|PLACEHOLDER') {
             $missing += $var
         }
     }
-    
+
     if ($missing.Count -gt 0) {
-        $msg = "Missing or placeholder values in " + $Path + ":"
-        Write-ErrorLog $msg
-        $missing | ForEach-Object { Write-ErrorLog "  " + $_ }
+        Write-ErrorLog ("Missing, empty or placeholder values in " + $Path + ":")
+        $missing | ForEach-Object { Write-ErrorLog ("  " + $_) }
         return $false
     }
 
-    $safetyChecks = @(
-        @{ Pattern = '(?m)^PINTEREST_ENV\s*=\s*"?sandbox"?\s*
+    $fixedChecks = @(
+        @{ Name = "NODE_ENV"; Pattern = '^staging$'; Message = "NODE_ENV must be staging." },
+        @{ Name = "PINTEREST_ENV"; Pattern = '^sandbox$'; Message = "PINTEREST_ENV must be sandbox." },
+        @{ Name = "PRODAMUS_DEMO"; Pattern = '^(1|true)$'; Message = "PRODAMUS_DEMO must be enabled in staging." },
+        @{ Name = "MAIL_SMTP_HOST"; Pattern = '^mailpit$'; Message = "MAIL_SMTP_HOST must point to the staging Mailpit sink." },
+        @{ Name = "MAIL_SMTP_PORT"; Pattern = '^1025$'; Message = "MAIL_SMTP_PORT must be 1025 for staging Mailpit." },
+        @{ Name = "MAIL_SMTP_ALLOW_INSECURE"; Pattern = '^true$'; Message = "MAIL_SMTP_ALLOW_INSECURE must be true only for the staging Mailpit sink." },
+        @{ Name = "SUPABASE_URL"; Pattern = '^http://kong:8000$'; Message = "SUPABASE_URL must use the internal staging Kong service." }
+    )
+    foreach ($check in $fixedChecks) {
+        if ([string]$envValues[$check.Name] -notmatch $check.Pattern) {
+            Write-ErrorLog $check.Message
+            return $false
+        }
+    }
+
+    $caddyDomain = [string]$envValues["CADDY_DOMAIN"]
+    if ($caddyDomain -notmatch '^staging\.[A-Za-z0-9.-]+$') {
+        Write-ErrorLog "CADDY_DOMAIN must be a dedicated staging subdomain, never the production apex."
+        return $false
+    }
+    $publicOrigin = "https://$caddyDomain"
+    foreach ($name in @("API_EXTERNAL_URL", "FRONTEND_URL", "GOTRUE_SITE_URL", "SUPABASE_PUBLIC_URL", "PINPOSY_BACKEND_URL")) {
+        if ([string]$envValues[$name] -ne $publicOrigin) {
+            Write-ErrorLog "$name must equal the dedicated staging origin configured in CADDY_DOMAIN."
+            return $false
+        }
+    }
+    if (-not ([string]$envValues["PINTEREST_REDIRECT_URI"]).StartsWith("$publicOrigin/")) {
+        Write-ErrorLog "PINTEREST_REDIRECT_URI must point to the dedicated staging origin."
+        return $false
+    }
+
+    Write-SuccessLog "Environment file validation passed"
     return $true
 }
 
