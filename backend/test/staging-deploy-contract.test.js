@@ -56,7 +56,7 @@ test("the privileged migration URL is isolated to the one-shot migration service
 test("database and Supabase infrastructure containers receive only their required secrets", () => {
   const compose = read("deploy/docker-compose.staging.yml");
   for (const service of ["db", "kong", "rest", "auth", "storage"]) {
-    const match = compose.match(new RegExp(\`^  \${service}:([\\s\\S]*?)(?=^  [a-zA-Z0-9_-]+:|^volumes:)\`, "m"));
+    const match = compose.match(new RegExp("^  " + service + ":([\\s\\S]*?)(?=^  [a-zA-Z0-9_-]+:|^volumes:)", "m"));
     assert.ok(match, \`missing Compose service \${service}\`);
     assert.doesNotMatch(match[1], /env_file:/, \`\${service} must not receive the full staging secrets file\`);
   }
