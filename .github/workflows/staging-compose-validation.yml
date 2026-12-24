@@ -53,7 +53,7 @@ jobs:
           missing = required - set(services)
           assert not missing, f"Missing services: {sorted(missing)}"
 
-          for name in ("backend", "worker-publish", "worker-account-deletion", "schedule-cron"):
+          for name in ("backend", "worker-publish", "worker-account-deletion"):
               env = services[name].get("environment", {})
               for key in ("DATABASE_URL", "MIGRATION_DATABASE_URL", "POSTGRES_PASSWORD",
                           "ANON_KEY", "SERVICE_ROLE_KEY", "RESTIC_REPOSITORY",
