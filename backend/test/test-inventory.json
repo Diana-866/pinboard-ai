@@ -1,6 +1,6 @@
 {
   "files": 195,
-  "total": 1640,
+  "total": 1642,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -98,7 +98,7 @@
     "payment-server-error-codes.test.js": 2,
     "pin-image-access-contract.test.js": 3,
     "pin-image-compare-and-swap.test.js": 2,
-    "pin-image-lifecycle.test.js": 52,
+    "pin-image-lifecycle.test.js": 53,
     "pin-image-rate-limit-key.test.js": 5,
     "pin-patch.test.js": 5,
     "pin-status-approval-guard.test.js": 5,
@@ -175,7 +175,7 @@
     "startup-loads-env.test.js": 3,
     "storage-rehost.test.js": 8,
     "storage-server-error-codes.test.js": 3,
-    "storage-upload.test.js": 12,
+    "storage-upload.test.js": 13,
     "subscription-email-outbox.test.js": 11,
     "subscription-purchase.test.js": 11,
     "supabase-builder-catch.test.js": 2,
