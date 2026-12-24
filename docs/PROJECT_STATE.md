@@ -1,3 +1,22 @@
+## Актуальный статус staging readiness — 2026-12-24
+
+- **Основная ветка:** `main` остаётся на `bb9accd9abf9a38616d7b8259737453afb5fde6c`; staging work выполняется отдельно в draft PR #116 (`fix/staging-readiness-20261224`). Ничего не влито в main.
+- **Runtime DB:** backend и оба worker используют Supabase JS/API. Прямой PostgreSQL URL выделен только в `MIGRATION_DATABASE_URL` одноразовому migration service. Все Supabase services и приложение работают с одной БД `postgres`.
+- **Compose:** один источник истины — `deploy/docker-compose.staging.yml`; Supabase compose-файл является wrapper. PostgreSQL/Kong/PostgREST/GoTrue/Storage версии закреплены. PostgreSQL не публикует порт; Kong и Mailpit доступны только на loopback; backend не получает migration/S3/Restic secrets.
+- **Scheduler:** единственный VPS scheduler — постоянный `worker-publish` (`backend/scheduleWorker.js`): poll 30 секунд в idle, 250 мс при backlog, один claim на запрос, serialized polling. Дублирующий одноразовый `schedule-cron` удалён из VPS Compose. `Wait-Healthy` проверяет running state двух persistent workers и health status сервисов с healthchecks.
+- **Auth/mail:** GoTrue callback URL и SMTP направлены на staging origin/Mailpit. Smoke test выполняет регистрацию, ловит verification link в Mailpit, подтверждает email и логинится.
+- **Storage:** Caddy проксирует Auth/REST/Storage routes. `SUPABASE_PUBLIC_URL` задокументирован. Smoke test проверяет upload/download/delete. Backup останавливает Storage API на время файлового snapshot.
+- **Secrets:** Kong config генерируется из staging secrets в runtime-only volume. Staging preflight требует Pinterest sandbox и Prodamus demo mode. Rotation script больше не печатает ключи; защищённый файл создаётся вне Git с POSIX permissions.
+- **Backup:** Restic шифрует и отправляет PostgreSQL + Storage files в off-site S3-compatible repository; manifest/checksums проверяются. Restore drill использует disposable PostgreSQL DB от template0 и отдельный Docker volume.
+- **Проверки:** Compose validation ранее проходила на SHA `4db720ef`; scheduler-specific workflow проходил на SHA `9a6d4354`. После удаления дублирующего cron Compose workflow сначала упал из-за оставшейся ссылки на retired service в CI validator; исправление опубликовано в SHA `95021b91`. Полный CI для актуального HEAD `52b9d541` ожидает выполнения. Не считать его зелёным до результатов.
+- **НЕ ПРОВЕРЕНО:** фактический запуск Supabase stack в локальном Docker; upload/download/delete против поднятого Supabase; реальный off-site S3 backup; restore drill; SMTP E2E на staging; измерение RAM/disk/CPU на VPS. GitHub Compose config validation не заменяет эти runtime acceptance checks.
+- **Owner-only / не выполнялось:** VPS не покупался и не подключался; DNS не менялся; production DB/migrations, реальные Prodamus credentials/payments, Pinterest production OAuth и публикации не затрагивались.
+- **Следующий этап:** получить зелёный exact-head CI на PR #116, затем локально проверить Docker stack и backup/restore. Внешний VPS deployment — только после отдельного разрешения владельца.
+
+Подробные причины, изменения и ограничения: `docs/audits/2026-12-24-staging-readiness-fixes.md`.
+
+---
+
 # PinPosy — единый паспорт проекта и план работ
 
 > Назначение: единая точка правды для разработки. Обновлять этот файл после каждого завершённого пункта. Не считать задачу выполненной без проверяемого результата.
