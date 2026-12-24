@@ -177,6 +177,8 @@ const CODE_IN_DOCS_COMMITS = new Map([
   ["1e74ab51", "the docs-prefixed commit documents URL-safe staging passwords in the env template; its configuration-only scope is recorded in the staging readiness audit"],
   ["78ddb7d1", "the docs-prefixed commit corrects Supabase JWT generation comments in the env template; its configuration-only scope is recorded in the staging readiness audit"],
   ["9060ba99", "the docs-prefixed commit documents the public Storage URL in the backend env template; its configuration-only scope is recorded in the staging readiness audit"],
+  ["9dd0b88a", "the docs-prefixed commit documents the VPS scheduler interval in the backend env example; its configuration-only scope is recorded in the staging readiness audit"],
+  ["803dae6e", "the docs-prefixed commit exposes the optional scheduler interval in the staging env template; its configuration-only scope is recorded in the staging readiness audit"],
 ]);
 
 test("every change of this session has a row, and every row points at a reason", (t) => {
