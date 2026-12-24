@@ -26,11 +26,11 @@ test("staging migrations target the shared Supabase postgres database", () => {
   const runner = read("deploy/apply-migrations.cjs");
   const dockerfile = read("deploy/Dockerfile.migrations");
   assert.match(setup, /MIGRATION_DATABASE_URL/);
-  assert.match(setup, /must target database 'postgres'/);
+  assert.match(setup, /must target the shared Supabase database 'postgres'/);
   assert.doesNotMatch(setup, /CREATE DATABASE|DROP DATABASE/);
   assert.match(setup, /if \(\$DryRun\)[\s\S]*?exit 0[\s\S]*?Get-Command psql/);
   assert.match(runner, /process\.env\.MIGRATION_DATABASE_URL/);
-  assert.match(runner, /001_baseline\.sql/);
+  assert.match(runner, /MIGRATIONS_DIR/);
   assert.match(runner, /process\.env\.MIGRATION_DATABASE_URL/);
   assert.match(runner, /process\.env\.DATABASE_URL/);
   assert.match(deploy, /run --rm migration/);
@@ -48,7 +48,6 @@ test("the privileged migration URL is isolated to the one-shot migration service
   assert.match(compose, /DATABASE_URL: ""[\s\S]*?MIGRATION_DATABASE_URL: ""/);
   assert.match(compose, /dockerfile: deploy\/Dockerfile\.migrations/);
   assert.match(runner, /checksum/);
-  assert.match(runner, /001_baseline\.sql/);
   assert.match(read("scripts/staging-db-setup.ps1"), /must target the shared Supabase database/);
   assert.match(deploy, /run --rm migration/);
   assert.doesNotMatch(deploy, /run --rm backend node -e/);
