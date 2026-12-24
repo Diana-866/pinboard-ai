@@ -23,14 +23,16 @@ test("staging runtime uses Supabase API and never enables direct PostgreSQL mode
 test("staging migrations target the shared Supabase postgres database", () => {
   const setup = read("scripts/staging-db-setup.ps1");
   const deploy = read("scripts/deploy-staging.ps1");
+  const runner = read("backend/migrateStaging.js");
   const dockerfile = read("deploy/Dockerfile.backend");
   assert.match(setup, /MIGRATION_DATABASE_URL/);
   assert.match(setup, /must target database 'postgres'/);
   assert.doesNotMatch(setup, /CREATE DATABASE|DROP DATABASE/);
   assert.match(setup, /if \(\$DryRun\)[\s\S]*?exit 0[\s\S]*?Get-Command psql/);
-  assert.match(deploy, /process\.env\.MIGRATION_DATABASE_URL/);
-  assert.match(deploy, /001_baseline\.sql/);
-  assert.match(deploy, /path\.join\(process\.cwd\(\), 'migrations'\)/);
+  assert.match(runner, /process\.env\.MIGRATION_DATABASE_URL/);
+  assert.match(runner, /001_baseline\.sql/);
+  assert.match(runner, /path\.join\(__dirname, "migrations"\)/);
+  assert.match(deploy, /run --rm migration/);
   assert.match(dockerfile, /COPY db\/migrations\/ \.\/migrations\//);
 });
 
@@ -70,8 +72,8 @@ test("staging waits for API-level Supabase readiness and does not healthcheck wo
   assert.match(compose, /http:\/\/storage:5000\/status/);
   assert.match(compose, /http:\/\/kong:8000\/rest\/v1\//);
   assert.match(compose, /healthcheck:\s*\n\s*disable: true/);
-  assert.match(deploy, /$runningOnly = @\("worker-publish", "worker-account-deletion", "schedule-cron"\)/);
-  assert.match(deploy, /$services = @\("backend", "supabase-ready",[\s\S]*?"web"\)/);
+  assert.match(deploy, /\$runningOnly = @\("worker-publish", "worker-account-deletion", "schedule-cron"\)/);
+  assert.match(deploy, /\$services = @\("backend", "supabase-ready",[\s\S]*?"web"\)/);
 });
 
 test("staging migration setup does not expose secrets in its log output", () => {
