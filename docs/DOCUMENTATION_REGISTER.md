@@ -2709,3 +2709,15 @@ Code/test commits: `70d95103f92446eff4ea44ff16a315f54a9a5f2d`, `22ddd15a49eab98d
 - Frontend: 436 PASS / 0 FAIL. Typecheck PASS. Build PASS.
 **Commits:** `ccc5a5b7e4a542c2fbcb7936088246d292b0f077` (fix: resolve 38 CI failures — proxy fix + fake-postgrest mock expansion).
 **No production resources touched.** Next: Staging readiness preparation (Stage 7).
+
+
+### AUD-441 — Russian VPS staging readiness fixes (2026-12-24)
+
+| Path | Purpose |
+|---|---|
+| `docs/audits/2026-12-24-staging-readiness-fixes.md` | Record the staging architecture, migration/runtime isolation, Compose/secret/readiness changes, off-site PostgreSQL + Storage backup/restore design, smoke-test coverage, CI failures and verification boundaries |
+| `docs/PROJECT_STATE.md` | Current staging readiness state, remaining runtime acceptance gates and owner-only actions |
+| `docs/USER_ACTIONS.md` | UA-105: owner-only staging provisioning and approval boundary |
+| `docs/audits/2026-11-18-runtime-verification-session.md` | Append section 57 and the commit chronology for the staging readiness work |
+
+**Scope:** draft PR #116, branch `fix/staging-readiness-20261224`; no merge to main, VPS provisioning, DNS, production DB, live payments or Pinterest publishing. Exact-head CI and runtime Docker/S3 restore acceptance remain pending. See UA-105.
