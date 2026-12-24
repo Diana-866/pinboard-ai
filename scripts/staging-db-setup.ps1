@@ -72,7 +72,7 @@ function Parse-PostgresUrl {
 }
 function Invoke-PsqlFile {
     param([string]$FilePath, [string]$Database, [string]$HostName, [int]$Port, [string]$UserName)
-    $output = & psql -X -v ON_ERROR_STOP=1 -h $HostName -p $Port -U $UserName -d $Database -f $FilePath 2>&1
+    $output = & psql -X -1 -v ON_ERROR_STOP=1 -h $HostName -p $Port -U $UserName -d $Database -f $FilePath 2>&1
     if ($LASTEXITCODE -ne 0) {
         Write-Log ($output | Out-String) "ERROR"
         throw "psql failed while applying $([System.IO.Path]::GetFileName($FilePath))."
