@@ -6,8 +6,8 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY deploy/apply-migrations.cjs ./apply-migrations.cjs
+COPY deploy/apply-migrations.cjs ./deploy/apply-migrations.cjs
 COPY db/migrations/ ./db/migrations/
 
 USER node
-ENTRYPOINT ["node", "apply-migrations.cjs"]
+ENTRYPOINT ["node", "deploy/apply-migrations.cjs"]
