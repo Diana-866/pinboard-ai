@@ -156,6 +156,7 @@ MANIFEST
 (
   cd "$work_dir"
   sha256sum postgres.dump storage.tar.gz storage-files.sha256 manifest.json > SHA256SUMS
+  sha256sum -c SHA256SUMS
 )
 
 log "Uploading encrypted backup to the off-site S3-compatible repository."
