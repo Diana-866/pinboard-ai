@@ -53,6 +53,19 @@ test("the privileged migration URL is isolated to the one-shot migration service
   assert.doesNotMatch(deploy, /run --rm backend node -e/);
 });
 
+test("staging deploy preflight rejects placeholders and production origins", () => {
+  const deploy = read("scripts/deploy-staging.ps1");
+  assert.ok(deploy.includes('$content = (Get-Content $Path -Raw).TrimStart([char]0xFEFF)'));
+  assert.ok(deploy.includes('$content -split "\\r?\\n"'));
+  assert.ok(deploy.includes('Pattern = \'^sandbox$\''));
+  assert.ok(deploy.includes('Pattern = \'^(1|true)$\''));
+  assert.ok(deploy.includes('Pattern = \'^mailpit$\''));
+  assert.ok(deploy.includes('Pattern = \'^http://kong:8000$\''));
+  assert.ok(deploy.includes('CADDY_DOMAIN must be a dedicated staging subdomain'));
+  assert.ok(deploy.includes('must equal the dedicated staging origin'));
+  assert.ok(deploy.includes('PINTEREST_REDIRECT_URI must point to the dedicated staging origin'));
+});
+
 test("scheduler smoke fixture refuses to run when other due schedules exist", () => {
   const smoke = read("scripts/staging-smoke-test.ps1");
   assert.ok(smoke.includes("SELECT count(*) FROM public.pin_schedules WHERE status = 'scheduled' AND scheduled_at <= now()"));
