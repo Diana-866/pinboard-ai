@@ -1,6 +1,6 @@
 {
   "files": 195,
-  "total": 1642,
+  "total": 1641,
   "counts": {
     "account-deletion-retry-policy.test.js": 4,
     "account-deletion-worker-gate.test.js": 2,
@@ -31,7 +31,7 @@
     "api-wiring.test.js": 9,
     "app-boot.test.js": 2,
     "auth.test.js": 21,
-    "backup-script-contract.test.js": 5,
+    "backup-script-contract.test.js": 4,
     "bearer-token.test.js": 3,
     "billing-security-contract.test.js": 11,
     "billing-webhook-audit.test.js": 11,
