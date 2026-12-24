@@ -173,7 +173,7 @@ function Validate-EnvFile {
     )
     
     $envValues = @{}
-    foreach ($line in ($content -split "`r?`n")) {
+    foreach ($line in ($content -split "\r?\n")) {
         if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$') {
             $name = $Matches[1]
             $value = $Matches[2].Trim()
