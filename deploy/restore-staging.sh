@@ -110,7 +110,7 @@ log "Validating PostgreSQL archive format."
 docker run --rm --entrypoint pg_restore -v "$data_dir:/backup:ro" "$POSTGRES_IMAGE" --list /backup/postgres.dump >/dev/null
 
 log "Creating disposable restore database $restore_db."
-compose exec -T db createdb -U supabase_admin "$restore_db"
+compose exec -T db createdb -T template0 -U supabase_admin "$restore_db"
 db_created=1
 
 log "Restoring PostgreSQL dump into the disposable database."
