@@ -3245,6 +3245,26 @@ backend **958/958**, frontend **308/308**, `tsc` чисто, `vite build` усп
 | `e72bb054` | 2026-12-04 | fix: improve fake-postgrest mock count handling for Content-Range headers | PROJECT_STATE |
 | `e3fd5aa9` | 2026-12-04 | fix: resolve documentation-integrity test, update fake-postgrest mock, update docs with UA-004/UA-100 resolution | PROJECT_STATE |
 | `ccc5a5b7` | 2026-12-16 | fix: resolve 38 CI failures (proxy + fake-postgrest mock) | PROJECT_STATE |
+| `a7580749` | 2026-12-24 | docs(audit): extend staging readiness commit chronology | §57 |
+| `45693133` | 2026-12-24 | fix(backup): stop Storage writes during database and file snapshot | §57 |
+| `2ea144d9` | 2026-12-24 | test(backup): require Storage API quiescence during snapshots | §57 |
+| `b2ce44d2` | 2026-12-24 | test(inventory): register Storage quiescence backup assertion | §57 |
+| `7cf10b04` | 2026-12-24 | safety(smoke): isolate scheduler fixture from existing due schedules | §57 |
+| `21884ec7` | 2026-12-24 | test(smoke): ensure scheduler fixture cannot consume other due work | §57 |
+| `b19db666` | 2026-12-24 | test(inventory): register scheduler fixture isolation guard | §57 |
+| `7c46602e` | 2026-12-24 | refactor(staging): rely on the existing persistent publish worker | §57 |
+| `ea5c727a` | 2026-12-24 | fix(staging): wait on the persistent publish worker only | §57 |
+| `67c3c8f3` | 2026-12-24 | fix(backup): stop only active services in the staging stack | §57 |
+| `284c466d` | 2026-12-24 | test(backup): match the actual persistent staging services | §57 |
+| `21936665` | 2026-12-24 | test(staging): remove redundant cron service contract | §57 |
+| `11779e67` | 2026-12-24 | refactor(scheduler): remove duplicate VPS cron loop | §57 |
+| `86d34127` | 2026-12-24 | test(scheduler): remove superseded duplicate cron loop tests | §57 |
+| `cc8dba39` | 2026-12-24 | docs(env): remove unused duplicate scheduler loop setting | §57 |
+| `58ae1b46` | 2026-12-24 | docs(staging): remove unused duplicate scheduler interval | §57 |
+| `1ec8a4aa` | 2026-12-24 | test(inventory): remove superseded duplicate scheduler loop coverage | §57 |
+| `ff5292d3` | 2026-12-24 | test(staging): assert the two persistent workers only | §57 |
+| `fcc784b0` | 2026-12-24 | test(ci): validate the persistent publish worker as scheduler | §57 |
+| `b6f21311` | 2026-12-24 | test(docs): account for scheduler configuration cleanup notes | §57 |
 | `a14f2774` | 2026-12-24 | docs(audit): record staging readiness implementation and evidence | §57 |
 | `5dc9e8fb` | 2026-12-24 | feat(scheduler): add non-overlapping periodic loop for VPS | §57 |
 | `6796bb53` | 2026-12-24 | test(scheduler): cover periodic loop timing and non-overlap | §57 |
