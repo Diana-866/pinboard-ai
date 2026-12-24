@@ -6963,31 +6963,32 @@ these codes reach the customer in Russian because nothing on the client maps the
 
 - Runtime backend и оба worker используют Supabase JS через Kong/PostgREST/Storage API. Прямое подключение PostgreSQL выделено в `MIGRATION_DATABASE_URL`, доступное только одноразовому migration service.
 - Единственная staging Compose-конфигурация — `deploy/docker-compose.staging.yml`; `deploy/supabase/docker-compose.yml` делегирует ей запуск, чтобы не поддерживать два независимых стека.
-- PostgreSQL, Kong, PostgREST, GoTrue, Storage, API readiness probe, backend, worker-publish, worker-account-deletion, schedule-cron и Caddy/web собраны в один Compose-граф. Образы Supabase/Kong закреплены версиями, проверка config требует ожидаемый набор образов.
+- PostgreSQL, Kong, PostgREST, GoTrue, Storage, API readiness probe, backend, worker-publish, worker-account-deletion и Caddy/web собраны в один Compose-граф. Отдельный одноразовый `schedule-cron` исключён: существующий `worker-publish` уже является постоянным poller (30 секунд в idle, 250 мс при backlog), обрабатывает один row за запрос и сериализует claims. Это единственный scheduler runtime в VPS stack. Образы Supabase/Kong закреплены версиями, проверка config требует ожидаемый набор образов.
 - Bootstrap миграций применяет baseline и активную цепочку к той же БД `postgres`, которую используют Supabase services. Dry-run не должен создавать БД или выполнять SQL; миграционный runner работает отдельным образом/профилем и проверяет checksum.
 - Kong config генерируется из staging secrets в runtime-only volume; API keys не хранятся в Git. Infra credentials не передаются backend/workers.
 - Staging требует Pinterest sandbox, Prodamus demo mode и локальный Mailpit SMTP. Проверки запрещают production mode и реальные платежи.
 
 ### 57.2. Бэкапы и восстановление
 
-- `deploy/backup.sh` создаёт согласованный snapshot PostgreSQL + Storage files, формирует checksums и manifest, шифрует Restic repository и отправляет его в S3-compatible off-site endpoint. Локальный Docker volume не считается резервной копией.
+- `deploy/backup.sh` останавливает backend, web, оба worker и Supabase Storage API, чтобы исключить новые file writes на время согласованного snapshot PostgreSQL + Storage files; затем формирует checksums и manifest, шифрует Restic repository и отправляет его в S3-compatible off-site endpoint. Storage API поднимается обратно в cleanup. Локальный Docker volume не считается резервной копией.
 - `deploy/restore-staging.sh` восстанавливает PostgreSQL в отдельную disposable БД от template0 и Storage в отдельный disposable volume; после проверки удаляет оба ресурса, если явно не запрошено сохранить успешный drill.
 - PowerShell wrapper направляет операции к Linux backup scripts через WSL. Пароли Restic/S3 и ключи восстановления не должны попадать в Git или логи.
 - Ротация Pinterest token key/JWT key перестала выводить ключи в stdout; реальная ротация требует Linux и защищённый файл вне репозитория с POSIX permissions.
 
 ### 57.3. Smoke tests и безопасность
 
-- Smoke test использует уникальный staging email, подтверждение через Mailpit, login, authenticated project/board/pin, upload/download/delete Storage и scheduler fail-closed fixture без Pinterest account.
+- Smoke test использует уникальный staging email, подтверждение через Mailpit, login, authenticated project/board/pin, upload/download/delete Storage и scheduler fail-closed fixture без Pinterest account. Перед fixture проверяется, что в очереди нет других due schedules; иначе smoke test останавливается, не затрагивая чужие staging jobs. Fixture обрабатывает только постоянный `worker-publish` и завершается fail-closed на отсутствующей Pinterest board.
 - Smoke test не генерирует AI-картинки, не создаёт платежи, не выполняет OAuth и не публикует pins. Prodamus endpoints читаются только в read-only режиме.
 - Deploy preflight проверяет обязательные secrets, sandbox/demo mode, staging SMTP, и защищает существующий PostgreSQL volume от случайного повторного использования с несовместимой major version.
 - Worker checks отделены от Docker health status: процессы проверяются на running state; сервисы с healthcheck — на healthy. Зависимость worker — доступность backend/Supabase readiness.
 
 ### 57.4. Проверки и фактические границы
 
-- GitHub Actions staging Compose Validation: **SUCCESS** на SHA `bcfb8505` (после исправления включён profile `tools`); предыдущие успешные проверки также зафиксированы в PR #116. Это проверяет Compose interpolation/config graph и статические секретные/сетевые контракты, но не запускает полноценный Supabase runtime.
-- На SHA `c0680729` backend CI имел 6 падений из-за синтаксиса staging contract test, отсутствующего кода у Storage 500 и несовпадающего backup test contract. Все шесть причин локализованы по job logs.
-- Исправления после этого: корректный service matcher в staging contract test; Storage public URL misconfiguration использует уже локализованный `image_already_stored` code; backup contract проверяет вызов через Compose wrapper; `SUPABASE_PUBLIC_URL` задокументирован в backend env example; docs-prefix commits с изменениями env/config templates внесены в allowlist с явным обоснованием.
-- GitHub Actions для SHA `2ecba13b` ещё должны подтвердить полный backend/frontend, Prodamus webhook, atomic payment и Compose workflows. До завершения этих запусков полный CI не объявляется зелёным.
+- GitHub Actions staging Compose Validation: **SUCCESS** на SHA `4db720ef` (после перехода к единственному persistent worker будет повторно проверен актуальный HEAD). Проверка валидирует Compose interpolation/config graph и статические секретные/сетевые контракты, но не запускает полноценный Supabase runtime.
+- На SHA `c0680729` backend CI имел 6 падений; по job logs локализованы синтаксис staging contract test, Storage 500 без кода, устаревший backup test contract и документационные guard failures.
+- Исправления: service matcher в staging contract test; Storage public URL misconfiguration использует уже локализованный `image_already_stored` code; backup contract проверяет вызов через Compose wrapper; `SUPABASE_PUBLIC_URL` документирован; backup останавливает Storage API; documentation chronology обновлена.
+- Отдельный scheduler loop был добавлен на короткое время, затем удалён после проверки `backend/scheduleWorker.js`: persistent `worker-publish` уже выполняет периодический poll и умеет ускорять backlog. Одноразовый `schedule-cron` в VPS Compose был дублирующим и удалён; smoke test теперь использует только существующий worker.
+- GitHub Actions на SHA `2ecba13b` прошли Compose/atomicity, но backend упал на chronology guard: 20 коммитов этапа не имели строк в приложении. Хронология была дополнена. Более поздние workflow запуски на актуальном HEAD ещё должны подтвердить backend/frontend, Prodamus webhook, atomic payment и Compose. До завершения этих запусков полный CI не объявляется зелёным.
 - Не выполнены и не могут быть доказаны из GitHub CI: реальный запуск всех Supabase контейнеров локальным Docker, upload/download/delete Storage против поднятого stack, off-site S3 credentials и backup/restore drill, SMTP delivery через staging Mailpit, end-to-end scheduler runtime. Эти проверки требуют выделенного staging окружения/локального Docker.
 - VPS, DNS, production DB, реальные Pinterest credentials, production Prodamus и реальные публикации не затрагивались.
 
