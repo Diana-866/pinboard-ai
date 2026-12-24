@@ -281,6 +281,8 @@ try {
     Write-Host "  Storage upload/download/delete passed."
 
     Write-Step "Verifying scheduler fail-closed behavior without a Pinterest account or publication."
+    $existingDueSchedules = [int](Invoke-StagingSqlScalar -Sql "SELECT count(*) FROM public.pin_schedules WHERE status = 'scheduled' AND scheduled_at <= now();")
+    if ($existingDueSchedules -ne 0) { throw "Scheduler smoke test requires an empty due-schedule queue so it cannot process another staging user's schedule." }
     $scheduleSql = "INSERT INTO public.pin_schedules (user_id, pin_id, scheduled_at, timezone, pinterest_board_id, status) VALUES ('$createdUserId', '$createdPinId', now() - interval '1 minute', 'UTC', NULL, 'scheduled') RETURNING id;"
     $createdScheduleId = Invoke-StagingSqlScalar -Sql $scheduleSql
     if ($createdScheduleId -notmatch "^[0-9a-fA-F-]{36}$") { throw "Could not create the scheduler test fixture." }
