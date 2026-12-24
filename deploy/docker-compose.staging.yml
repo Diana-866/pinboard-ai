@@ -221,8 +221,7 @@ services:
       start_period: 10s
     logging: *logging
 
-  # API-level readiness probe for the pinned Supabase images. PostgREST 12.2
-  # has no --ready CLI flag, so the probe checks real HTTP endpoints externally.
+  # API-level readiness probe validates the public gateway routes as well as native container healthchecks.
   supabase-ready:
     image: curlimages/curl:8.12.1
     restart: unless-stopped
