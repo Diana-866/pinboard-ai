@@ -63,7 +63,9 @@ param(
     [switch]$NoCache,
     
     [Parameter(Mandatory=$false)]
-    [switch]$PullBaseImages
+    [switch]$PullBaseImages,
+
+    [switch]$ConfirmExistingPostgres17Volume
 )
 
 # ─── Safety Preflight ────────────────────────────────────────────────────────
@@ -185,6 +187,23 @@ function Validate-EnvFile {
     return $true
 }
 
+function Test-ExistingPostgresVolume {
+    param([switch]$ConfirmExistingPostgres17Volume)
+
+    $volumeName = "pinposy-staging_db_data"
+    $null = & docker volume inspect $volumeName 2>$null
+    if ($LASTEXITCODE -eq 0 -and -not $ConfirmExistingPostgres17Volume) {
+        Write-ErrorLog "Existing PostgreSQL volume '$volumeName' detected. The staging image is PostgreSQL 17; do not reuse a PostgreSQL 15 volume."
+        Write-Log "Inspect it with: docker run --rm -v $($volumeName):/data:ro alpine:3.21 cat /data/PG_VERSION"
+        Write-Log "Back up and migrate existing data separately, or rerun only after confirming the volume is PostgreSQL 17 with -ConfirmExistingPostgres17Volume."
+        return $false
+    }
+    if ($LASTEXITCODE -eq 0) {
+        Write-Warning "Existing PostgreSQL volume explicitly accepted; verify PG_VERSION=17 and a recent off-site backup before proceeding."
+    }
+    return $true
+}
+
 function Build-Images {
     param([string]$ComposeFile, [string]$EnvFile, [bool]$NoCache, [bool]$PullBaseImages)
     
@@ -243,7 +262,7 @@ function Deploy-Services {
 }
 
 function Wait-Healthy {
-    param([string]$ComposeFile, [string]$EnvFile, [int]$TimeoutSeconds = 120)
+    param([string]$ComposeFile, [string]$EnvFile, [int]$TimeoutSeconds = 300)
     
     Write-Log "Waiting for services to become healthy (timeout: ${TimeoutSeconds}s)..."
     
@@ -311,6 +330,7 @@ Write-Log "Started at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 if (-not (Test-DockerAvailable)) { exit 1 }
 if (-not (Test-ComposeAvailable)) { exit 1 }
 if (-not (Validate-EnvFile -Path $EnvFile)) { exit 1 }
+if (-not (Test-ExistingPostgresVolume -ConfirmExistingPostgres17Volume:$ConfirmExistingPostgres17Volume)) { exit 1 }
 
 # Resolve paths
 $composeFile = Resolve-Path $ComposeFile
