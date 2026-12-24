@@ -54,7 +54,7 @@ test("backup is encrypted and off-site, applies retention only after upload, and
 test("restore drill uses a disposable database and a separate Storage volume", () => {
   const script = read("deploy/restore-staging.sh");
   assert.match(script, /pinposy_restore_/);
-  assert.match(script, /createdb -U supabase_admin "\$restore_db"/);
+  assert.match(script, /createdb -T template0 -U supabase_admin "\$restore_db"/);
   assert.match(script, /pg_restore -U supabase_admin -d "\$restore_db"/);
   assert.match(script, /docker volume create "\$restore_volume"/);
   assert.match(script, /tar -xzf \/backup\/storage\.tar\.gz/);
