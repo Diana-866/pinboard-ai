@@ -45,6 +45,7 @@ test("backup is encrypted and off-site, applies retention only after upload, and
   assert.match(script, /RESTIC_PASSWORD/);
   assert.match(script, /restic\/restic:0\.18\.1/);
   assert.match(script, /compose stop "\$\{running_services\[@\]\}"/);
+  assert.match(script, /for service in web backend worker-publish worker-account-deletion schedule-cron storage/);
   assert.match(script, /compose up -d "\$\{running_services\[@\]\}"/);
   assert.ok(script.indexOf("restic_backup --tag") < script.indexOf("restic forget --keep-daily"));
   assert.match(script, /--keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune/);
