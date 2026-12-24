@@ -34,11 +34,19 @@ function extractManagedPinImagePath(publicUrl, supabaseUrl, bucket = "pin-images
   if (!publicUrl || !supabaseUrl) return null;
   try {
     const objectUrl = new URL(String(publicUrl));
-    const projectUrl = new URL(String(supabaseUrl));
-    if (objectUrl.origin !== projectUrl.origin) return null;
-    const basePath = projectUrl.pathname.replace(/\/$/, "");
-    const prefix = `${basePath}/storage/v1/object/public/${bucket}/`;
-    if (!objectUrl.pathname.startsWith(prefix)) return null;
+    const allowedBases = (Array.isArray(supabaseUrl) ? supabaseUrl : [supabaseUrl]).filter(Boolean);
+    let prefix = null;
+    for (const base of allowedBases) {
+      const projectUrl = new URL(String(base));
+      if (objectUrl.origin !== projectUrl.origin) continue;
+      const basePath = projectUrl.pathname.replace(/\/$/, "");
+      const candidate = `${basePath}/storage/v1/object/public/${bucket}/`;
+      if (objectUrl.pathname.startsWith(candidate)) {
+        prefix = candidate;
+        break;
+      }
+    }
+    if (!prefix) return null;
     const objectPath = decodeURIComponent(objectUrl.pathname.slice(prefix.length));
     // Only remove objects created by uploadPinImage; leave legacy or foreign
     // object names untouched rather than guessing their ownership.
