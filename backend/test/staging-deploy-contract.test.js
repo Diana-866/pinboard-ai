@@ -53,6 +53,12 @@ test("the privileged migration URL is isolated to the one-shot migration service
   assert.doesNotMatch(deploy, /run --rm backend node -e/);
 });
 
+test("scheduler smoke fixture refuses to run when other due schedules exist", () => {
+  const smoke = read("scripts/staging-smoke-test.ps1");
+  assert.ok(smoke.includes("SELECT count(*) FROM public.pin_schedules WHERE status = 'scheduled' AND scheduled_at <= now()"));
+  assert.ok(smoke.includes("empty due-schedule queue"));
+});
+
 test("VPS scheduler is a persistent non-overlapping periodic process", () => {
   const compose = read("deploy/docker-compose.staging.yml");
   const loop = read("backend/scheduleCronLoop.js");
