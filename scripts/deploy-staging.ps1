@@ -183,7 +183,7 @@ function Run-Migrations {
 
     Write-Log "Running isolated staging migration job..."
 
-    $result = & docker compose -f $ComposeFile --env-file $EnvFile run --rm --no-deps migration 2>&1
+    $result = & docker compose -f $ComposeFile --env-file $EnvFile run --rm migration 2>&1
     if ($LASTEXITCODE -ne 0) {
         Write-ErrorLog "Migrations failed: $result"
         return $false
@@ -214,18 +214,27 @@ function Wait-Healthy {
     Write-Log "Waiting for services to become healthy (timeout: ${TimeoutSeconds}s)..."
     
     $startTime = Get-Date
-    $services = @("backend", "worker-publish", "worker-account-deletion", "schedule-cron", "web")
-    
+    $services = @("backend", "supabase-ready", "worker-publish", "worker-account-deletion", "schedule-cron", "web")
+    $runningOnly = @("worker-publish", "worker-account-deletion", "schedule-cron")
+
     do {
         $allHealthy = $true
         foreach ($service in $services) {
             $result = docker compose -f $ComposeFile --env-file $EnvFile ps --format json $service 2>$null
             if ($LASTEXITCODE -eq 0 -and $result) {
                 $status = $result | ConvertFrom-Json
-                $health = if ($status.Health) { $status.Health } else { "unknown" }
-                if ($health -ne "healthy") {
-                    $allHealthy = $false
-                    Write-Log ("  " + $service + ": " + $health)
+                if ($service -in $runningOnly) {
+                    $state = if ($status.State) { $status.State } else { "unknown" }
+                    if ($state -ne "running") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": state=" + $state)
+                    }
+                } else {
+                    $health = if ($status.Health) { $status.Health } else { "unknown" }
+                    if ($health -ne "healthy") {
+                        $allHealthy = $false
+                        Write-Log ("  " + $service + ": health=" + $health)
+                    }
                 }
             } else {
                 $allHealthy = $false
