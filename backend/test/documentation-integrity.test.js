@@ -179,6 +179,8 @@ const CODE_IN_DOCS_COMMITS = new Map([
   ["9060ba99", "the docs-prefixed commit documents the public Storage URL in the backend env template; its configuration-only scope is recorded in the staging readiness audit"],
   ["9dd0b88a", "the docs-prefixed commit documents the VPS scheduler interval in the backend env example; its configuration-only scope is recorded in the staging readiness audit"],
   ["803dae6e", "the docs-prefixed commit exposes the optional scheduler interval in the staging env template; its configuration-only scope is recorded in the staging readiness audit"],
+  ["cc8dba39", "the docs-prefixed commit removes an unused scheduler setting from the backend env template after consolidating on the persistent worker"],
+  ["58ae1b46", "the docs-prefixed commit removes the unused scheduler interval from the staging env template after consolidating on the persistent worker"],
 ]);
 
 test("every change of this session has a row, and every row points at a reason", (t) => {
