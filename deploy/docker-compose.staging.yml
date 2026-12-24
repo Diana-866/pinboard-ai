@@ -350,7 +350,9 @@ services:
   # Cron для расписания (отдельный контейнер для изоляции)
   schedule-cron:
     <<: *backend-common
-    command: ["node", "scheduleCron.js"]
+    command: ["node", "scheduleCronLoop.js"]
+    environment:
+      SCHEDULE_CRON_INTERVAL_MS: ${SCHEDULE_CRON_INTERVAL_MS:-60000}
 
   # ─── Frontend (Caddy + static files) ────────────────────────────────────────
   web:
