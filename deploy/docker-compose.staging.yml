@@ -46,8 +46,6 @@ services:
   db:
     image: supabase/postgres:15.8.1.041
     restart: unless-stopped
-    env_file:
-      - .env.staging
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env.staging}
     volumes:
@@ -66,8 +64,6 @@ services:
   kong:
     image: kong:2.8.1
     restart: unless-stopped
-    env_file:
-      - .env.staging
     environment:
       KONG_DATABASE: "off"
       KONG_DECLARATIVE_CONFIG: /var/lib/kong/kong.yml
@@ -113,8 +109,6 @@ services:
   rest:
     image: postgrest/postgrest:v12.2.0
     restart: unless-stopped
-    env_file:
-      - .env.staging
     environment:
       PGRST_DB_URI: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
       PGRST_DB_SCHEMAS: public,storage
@@ -131,8 +125,6 @@ services:
   auth:
     image: supabase/gotrue:v2.164.0
     restart: unless-stopped
-    env_file:
-      - .env.staging
     environment:
       GOTRUE_API_HOST: "0.0.0.0"
       GOTRUE_API_PORT: "9999"
@@ -164,8 +156,6 @@ services:
   storage:
     image: supabase/storage-api:v1.24.0
     restart: unless-stopped
-    env_file:
-      - .env.staging
     environment:
       ANON_KEY: ${ANON_KEY:?set ANON_KEY in deploy/.env.staging}
       SERVICE_KEY: ${SERVICE_ROLE_KEY:?set SERVICE_ROLE_KEY in deploy/.env.staging}
