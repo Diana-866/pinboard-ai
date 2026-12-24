@@ -15,6 +15,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Add-Type -AssemblyName System.Net.Http
 $BaseUrl = $BaseUrl.TrimEnd("/")
 $MailpitUrl = $MailpitUrl.TrimEnd("/")
 $ComposeFile = (Resolve-Path $ComposeFile).Path
@@ -82,7 +83,7 @@ function Invoke-HttpRequest {
             try { $stream.CopyTo($file) } finally { $file.Dispose() }
         }
         elseif ($stream) {
-            $reader = New-Object System.IO.StreamReader($stream, [Text.Encoding]::UTF8)
+            $reader = [System.IO.StreamReader]::new($stream, [Text.Encoding]::UTF8)
             try { $raw = $reader.ReadToEnd() } finally { $reader.Dispose() }
         }
         if ($ExpectedStatus -notcontains $status) {
@@ -151,13 +152,13 @@ function Get-MailpitVerificationToken([string]$Email) {
 }
 
 function Upload-SmokeImage([string]$PinId, [string]$Token, [string]$FilePath) {
-    $client = New-Object System.Net.Http.HttpClient
+    $client = [System.Net.Http.HttpClient]::new()
     $client.Timeout = [TimeSpan]::FromSeconds(30)
-    $client.DefaultRequestHeaders.Authorization = New-Object System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", $Token)
-    $multipart = New-Object System.Net.Http.MultipartFormDataContent
+    $client.DefaultRequestHeaders.Authorization = [System.Net.Http.Headers.AuthenticationHeaderValue]::new("Bearer", $Token)
+    $multipart = [System.Net.Http.MultipartFormDataContent]::new()
     $bytes = [System.IO.File]::ReadAllBytes($FilePath)
-    $fileContent = New-Object System.Net.Http.ByteArrayContent($bytes)
-    $fileContent.Headers.ContentType = New-Object System.Net.Http.Headers.MediaTypeHeaderValue("image/png")
+    $fileContent = [System.Net.Http.ByteArrayContent]::new($bytes)
+    $fileContent.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::new("image/png")
     $multipart.Add($fileContent, "image", "staging-smoke.png")
     try {
         $response = $client.PostAsync("$BaseUrl/api/pins/$PinId/image", $multipart).GetAwaiter().GetResult()
@@ -197,7 +198,7 @@ try {
     $health = Invoke-HttpRequest -Uri "$BaseUrl/health" -ExpectedStatus @(200)
     Write-Host "  GET /health -> HTTP $($health.StatusCode)"
     $security = Invoke-HttpRequest -Uri "$BaseUrl/" -ExpectedStatus @(200)
-    foreach ($header in @("Strict-Transport-Security", "X-Content-Type-Options", "Content-Security-Policy")) {
+    foreach ($header in @("Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy")) {
         if (-not $security.Headers.ContainsKey($header)) { throw "Missing security header: $header" }
     }
     Write-Host "  Security headers present."
@@ -219,6 +220,8 @@ try {
     $testPassword = "StagingSmoke!" + $suffix
     $registration = Invoke-ApiRequest -Path "/api/register" -Method "POST" -Body @{ email = $testEmail; password = $testPassword; name = "PinPosy Staging Smoke"; surname = "Test"; preferred_language = "ru"; terms_accepted = $true }
     if (-not $registration.Body) { throw "Registration response was empty." }
+    $createdUserId = [string]$registration.Body.user.id
+    if (-not $registration.Body.verificationEmailSent) { throw "Registration did not send the verification email to Mailpit." }
 
     $unverifiedLogin = Invoke-ApiRequest -Path "/api/login" -Method "POST" -Body @{ email = $testEmail; password = $testPassword } -ExpectedStatus @(403)
     if ($unverifiedLogin.StatusCode -ne 403) { throw "Unverified account was not blocked from login." }
@@ -234,7 +237,7 @@ try {
 
     Write-Step "Creating project and board using the authenticated API."
     $project = Invoke-ApiRequest -Path "/api/projects" -Method "POST" -Token $accessToken -ExpectedStatus @(201) -Body @{
-        website_url = "https://example.com"; niche = "Staging smoke test"; tone = "neutral"
+        website_url = $null; niche = "Staging smoke test"; tone = "neutral"
         goal = "Validate authenticated project persistence without AI calls"; language = "ru"
     }
     $createdProjectId = [string]$project.Body.id
