@@ -3245,6 +3245,23 @@ backend **958/958**, frontend **308/308**, `tsc` чисто, `vite build` усп
 | `e72bb054` | 2026-12-04 | fix: improve fake-postgrest mock count handling for Content-Range headers | PROJECT_STATE |
 | `e3fd5aa9` | 2026-12-04 | fix: resolve documentation-integrity test, update fake-postgrest mock, update docs with UA-004/UA-100 resolution | PROJECT_STATE |
 | `ccc5a5b7` | 2026-12-16 | fix: resolve 38 CI failures (proxy + fake-postgrest mock) | PROJECT_STATE |
+| `1d3b0f4b` | 2026-12-24 | docs(audit): append final scheduler consolidation chronology | §57 |
+| `f5259a1f` | 2026-12-24 | docs(state): point staging status at latest exact-head CI | §57 |
+| `c9dc51bd` | 2026-12-24 | fix(security): validate complete staging env and reject production origins | §57 |
+| `d572391f` | 2026-12-24 | fix(deploy): parse staging env file without PowerShell escape expansion | §57 |
+| `d0380af6` | 2026-12-24 | fix(deploy): tolerate UTF-8 BOM in staging env files | §57 |
+| `cde577be` | 2026-12-24 | test(security): assert staging env rejects production endpoints and placeholders | §57 |
+| `40b286a3` | 2026-12-24 | test(inventory): register staging origin safety assertions | §57 |
+| `f089d9fd` | 2026-12-24 | ci(staging): parse all deployment PowerShell scripts | §57 |
+| `11faea81` | 2026-12-24 | ci(staging): validate PowerShell changes on pull requests | §57 |
+| `579c31bd` | 2026-12-24 | fix(ci): make PowerShell parser error interpolation unambiguous | §57 |
+| `cc897ce2` | 2026-12-24 | fix(deploy): simplify staging Pinterest redirect URI validation | §57 |
+| `534ae305` | 2026-12-24 | fix(deploy): restore single script body and enforce staging-only environment | §57 |
+| `7c2a4a2e` | 2026-12-24 | test(deploy): guard against duplicate staging function bodies | §57 |
+| `7ecdbaf8` | 2026-12-24 | docs(audit): record strict staging preflight and PowerShell script repair | §57 |
+| `b568f185` | 2026-12-24 | ci(staging): print PowerShell parser token details on failure | §57 |
+| `04ad59ff` | 2026-12-24 | test(inventory): correct backup contract declaration count | §57 |
+| `bb9accd9` | 2026-12-16 | feat: staging readiness - full self-hosted Supabase stack for staging | §57 |
 | `b2e539bc` | 2026-12-24 | docs(audit): record scheduler consolidation and backup consistency fixes | §57 |
 | `95021b91` | 2026-12-24 | test(ci): remove retired one-shot cron from secret checks | §57 |
 | `52b9d541` | 2026-12-24 | docs(audit): record single-worker scheduler and Storage quiescence | §57 |
