@@ -8,7 +8,7 @@
     
     This script is for STAGING ONLY. It assumes:
     - Staging server with Docker and Docker Compose
-    - Staging database already set up (run staging-db-setup.ps1 first)
+    - Staging migrations are applied by the isolated migration service
     - deploy/.env.staging configured with all secrets
     
 .PREREQUISITES
@@ -104,7 +104,18 @@ function Test-ComposeAvailable {
     try {
         $result = docker compose version 2>$null
         if ($LASTEXITCODE -eq 0) {
-            Write-Log "Docker Compose found"
+            $versionMatch = [regex]::Match([string]$result, 'v?(\d+)\.(\d+)\.(\d+)')
+            if (-not $versionMatch.Success) {
+                Write-ErrorLog "Could not parse Docker Compose version: $result"
+                return $false
+            }
+            $major = [int]$versionMatch.Groups[1].Value
+            $minor = [int]$versionMatch.Groups[2].Value
+            if ($major -lt 2 -or ($major -eq 2 -and $minor -lt 20)) {
+                Write-ErrorLog "Docker Compose v2.20+ is required for the staging Compose include wrapper."
+                return $false
+            }
+            Write-Log "Docker Compose found: $result"
             return $true
         }
     } catch {
