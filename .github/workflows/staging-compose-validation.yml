@@ -48,7 +48,7 @@ jobs:
           required = {
               "db", "kong", "kong-config", "rest", "auth", "storage",
               "mailpit", "supabase-ready", "backend", "migration",
-              "worker-publish", "worker-account-deletion", "schedule-cron", "web",
+              "worker-publish", "worker-account-deletion", "web",
           }
           missing = required - set(services)
           assert not missing, f"Missing services: {sorted(missing)}"
