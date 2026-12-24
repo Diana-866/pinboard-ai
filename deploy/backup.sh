@@ -42,6 +42,16 @@ restic() {
     -e AWS_DEFAULT_REGION \
     "$RESTIC_IMAGE" "$@"
 }
+restic_backup() {
+  docker run --rm \
+    -e RESTIC_REPOSITORY \
+    -e RESTIC_PASSWORD \
+    -e AWS_ACCESS_KEY_ID \
+    -e AWS_SECRET_ACCESS_KEY \
+    -e AWS_DEFAULT_REGION \
+    -v "$work_dir:/data:ro" \
+    "$RESTIC_IMAGE" backup /data "$@"
+}
 
 case "${1:-}" in
   --help|-h)
@@ -149,7 +159,7 @@ MANIFEST
 )
 
 log "Uploading encrypted backup to the off-site S3-compatible repository."
-restic backup /data --tag pinposy --tag staging --host pinposy-staging \
+restic_backup --tag pinposy --tag staging --host pinposy-staging \
   --exclude-caches --json >/dev/null
 # Retention is applied only after a successful new snapshot.
 restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
