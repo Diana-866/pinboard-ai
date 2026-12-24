@@ -23,26 +23,28 @@ test("staging runtime uses Supabase API and never enables direct PostgreSQL mode
 test("staging migrations target the shared Supabase postgres database", () => {
   const setup = read("scripts/staging-db-setup.ps1");
   const deploy = read("scripts/deploy-staging.ps1");
-  const runner = read("backend/migrateStaging.js");
-  const dockerfile = read("deploy/Dockerfile.backend");
+  const runner = read("deploy/apply-migrations.cjs");
+  const dockerfile = read("deploy/Dockerfile.migrations");
   assert.match(setup, /MIGRATION_DATABASE_URL/);
   assert.match(setup, /must target database 'postgres'/);
   assert.doesNotMatch(setup, /CREATE DATABASE|DROP DATABASE/);
   assert.match(setup, /if \(\$DryRun\)[\s\S]*?exit 0[\s\S]*?Get-Command psql/);
   assert.match(runner, /process\.env\.MIGRATION_DATABASE_URL/);
   assert.match(runner, /001_baseline\.sql/);
-  assert.match(runner, /path\.join\(__dirname, "migrations"\)/);
+  assert.match(runner, /process\.env\.MIGRATION_DATABASE_URL/);
+  assert.match(runner, /process\.env\.DATABASE_URL/);
   assert.match(deploy, /run --rm migration/);
-  assert.match(dockerfile, /COPY db\/migrations\/ \.\/migrations\//);
+  assert.match(dockerfile, /COPY db\/migrations\/ \.\/db\/migrations\//);
+  assert.match(dockerfile, /postgresql-client/);
 });
 
 test("the privileged migration URL is isolated to the one-shot migration service", () => {
   const compose = read("deploy/docker-compose.staging.yml");
-  const runner = read("backend/migrateStaging.js");
+  const runner = read("deploy/apply-migrations.cjs");
   const deploy = read("scripts/deploy-staging.ps1");
   assert.match(compose, /migration:[\s\S]*?profiles: \["tools"\][\s\S]*?MIGRATION_DATABASE_URL: \$\{MIGRATION_DATABASE_URL:/);
   assert.match(compose, /DATABASE_URL: ""[\s\S]*?MIGRATION_DATABASE_URL: ""/);
-  assert.match(compose, /command: \["node", "migrateStaging\.js"\]/);
+  assert.match(compose, /dockerfile: deploy\/Dockerfile\.migrations/);
   assert.match(runner, /pg_advisory_lock/);
   assert.match(runner, /001_baseline\.sql/);
   assert.match(runner, /targetDatabase !== "postgres"/);
