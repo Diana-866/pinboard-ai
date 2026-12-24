@@ -312,16 +312,22 @@ async function main() {
         await rotateJwtSecret(supabaseUrl, serviceRoleKey, { dryRun, outputFile });
         break;
       case "all": {
+        if (dryRun) {
+          await rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, { dryRun: true });
+          console.log("");
+          await rotateJwtSecret(supabaseUrl, serviceRoleKey, { dryRun: true });
+          break;
+        }
         const basePath = path.resolve(outputFile);
         const directory = path.dirname(basePath);
         const baseName = path.basename(basePath, path.extname(basePath));
         await rotatePinterestTokenEncryptionKey(supabaseUrl, serviceRoleKey, {
-          dryRun,
+          dryRun: false,
           outputFile: path.join(directory, baseName + ".pinterest.json"),
         });
         console.log("");
         await rotateJwtSecret(supabaseUrl, serviceRoleKey, {
-          dryRun,
+          dryRun: false,
           outputFile: path.join(directory, baseName + ".jwt.json"),
         });
         break;
