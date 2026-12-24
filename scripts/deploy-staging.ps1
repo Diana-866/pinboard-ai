@@ -127,7 +127,7 @@ function Validate-EnvFile {
     $requiredVars = @(
         "CADDY_DOMAIN",
         "CADDY_EMAIL", 
-        "DATABASE_URL",
+        "MIGRATION_MIGRATION_DATABASE_URL",
         "JWT_SECRET",
         "GPTUNNEL_API_KEY",
         "PRODAMUS_SHOP_ID",
@@ -189,9 +189,9 @@ function Run-Migrations {
         const fs = require('fs');
         const path = require('path');
         
-        const databaseUrl = process.env.DATABASE_URL;
+        const databaseUrl = process.env.MIGRATION_MIGRATION_DATABASE_URL;
         if (!databaseUrl) {
-            console.error('DATABASE_URL not set');
+            console.error('MIGRATION_MIGRATION_DATABASE_URL not set');
             process.exit(1);
         }
         
